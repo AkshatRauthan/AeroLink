@@ -38,7 +38,7 @@ export async function up(knex: Knex): Promise<void> {
         table.json('payload').notNullable();
         table.timestamp('occurred_at').defaultTo(knex.fn.now());
         table.timestamp('published_at').nullable();
-        table.integer('publish_attempts').notNullable().defaultTo(0);
+        table.smallint('publish_attempts').notNullable().defaultTo(0);
         table.string('last_error', 1024).nullable();
         table.index(['published_at', 'occurred_at']);
     });

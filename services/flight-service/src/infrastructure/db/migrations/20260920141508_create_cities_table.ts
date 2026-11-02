@@ -1,10 +1,10 @@
-import type { Knex} from "knex";
+import type { Knex } from "knex";
 
 export async function up(knex: Knex): Promise<void> {
     await knex.schema.createTable('cities', (table) => {
         table.binary('id', 16).primary();
         table.string('name', 100).notNullable();
-        table.string("timezone", 50).notNullable();
+        table.string("timezone", 64).notNullable();
         table.string('city_code', 3).notNullable().unique();
         table.string("country_code", 2).notNullable();
 
