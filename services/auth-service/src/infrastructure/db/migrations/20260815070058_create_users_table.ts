@@ -21,7 +21,7 @@ export async function up(knex: Knex): Promise<void> {
 
     await knex.schema.createTable('user_profiles', (table) => {
         table.binary('id', 16).primary()
-            .references('id').inTable('users').onDelete('CASCADE');
+            .references('id').inTable('users').onDelete('RESTRICT');
 
         table.string('first_name', 100).notNullable();
         table.string('middle_name', 100).nullable();

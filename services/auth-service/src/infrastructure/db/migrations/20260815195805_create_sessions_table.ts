@@ -4,7 +4,7 @@ export async function up(knex: Knex): Promise<void> {
     await knex.schema.createTable('sessions', (table) => {
         table.binary('id', 16).primary();
         table.binary('user_id', 16).notNullable()
-            .references('id').inTable('users').onDelete('CASCADE');
+            .references('id').inTable('users').onDelete('RESTRICT');
 
         table.string('ip_address', 45).nullable();
         table.string('device_info', 255).nullable();

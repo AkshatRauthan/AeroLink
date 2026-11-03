@@ -4,7 +4,7 @@ export async function up(knex: Knex): Promise<void> {
     await knex.schema.createTable('refresh_tokens', (table) => {
         table.binary('id', 16).primary();
         table.binary('session_id', 16).notNullable()
-            .references('id').inTable('sessions').onDelete('CASCADE');
+            .references('id').inTable('sessions').onDelete('RESTRICT');
 
         table.string('token_hash', 255).notNullable().unique();
         table.binary('replaced_by', 16).nullable()
