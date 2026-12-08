@@ -1,4 +1,5 @@
 import { uuidToBinary } from '@aerolink/shared';
+import { flightCache, FlightCacheKeys, FlightCacheTTL } from '@root/infrastructure/cache';
 import { getFlightReadPool, runFlightAllShardsTransaction } from '@root/infrastructure/db';
 
 import {
@@ -23,8 +24,12 @@ export const CabinLayoutRepository = {
     },
 
 
-    /** Layout + zones + seats: three plain queries on one pool, no joins. */
+    /** Layout + zones + seats: three plain queries on one pool, no joins. Cached in Redis. */
     async findFullById(id: string): Promise<ICabinLayoutFull | null> {
+        const cacheKey = FlightCacheKeys.cabinLayoutFull(id);
+        const cached = await flightCache.get<ICabinLayoutFull>(cacheKey);
+        if (cached) return cached;
+
         const db = getFlightReadPool(0);
         const layoutId = uuidToBinary(id);
 
@@ -35,11 +40,13 @@ export const CabinLayoutRepository = {
         ]);
 
         if (!layout) return null;
-        return {
+        const full: ICabinLayoutFull = {
             ...toCabinLayout(layout),
             zones: zones.map(toCabinZone),
             seats: seats.map(toSeatDefinition),
         };
+        await flightCache.set(cacheKey, full, FlightCacheTTL.referenceData);
+        return full;
     },
 
 
@@ -65,5 +72,7 @@ export const CabinLayoutRepository = {
                     .ignore();
             }
         });
+
+        await flightCache.invalidate(FlightCacheKeys.cabinLayoutFull(layout.id));
     },
 }

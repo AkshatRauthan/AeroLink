@@ -8,8 +8,8 @@ export async function up(knex: Knex): Promise<void> {
         table.binary('cabin_layout_id', 16).notNullable()
             .references('id').inTable('cabin_layouts').onDelete('RESTRICT');
 
-        table.enum('deck', []).defaultTo('');
-        table.enum('class', []).defaultTo('');
+        table.enum('deck', ['MAIN', 'UPPER']).notNullable().defaultTo('MAIN');
+        table.enum('class', ['ECONOMY', 'PREMIUM_ECONOMY', 'BUSINESS', 'FIRST']).notNullable().defaultTo('ECONOMY');
 
         table.smallint('row_start').unsigned().notNullable();
         table.smallint('row_end').unsigned().notNullable();
@@ -24,5 +24,5 @@ export async function up(knex: Knex): Promise<void> {
 }
 
 export async function down(knex: Knex): Promise<void> {
-    await knex.schema.dropTableIfExists('cabin_');
+    await knex.schema.dropTableIfExists('cabin_zones');
 }

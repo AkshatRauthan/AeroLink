@@ -1,8 +1,8 @@
 import type { Knex } from 'knex';
 
-import { CustomError } from '@aerolink/shared';
-import { uuidToBinary, binaryToUuid } from '@aerolink/shared';
-import { getFlightReadPool, getAllFlightPrimaryPools } from '@root/infrastructure/db';
+import { uuidToBinary } from '@aerolink/shared';
+import { flightCache, FlightCacheKeys, FlightCacheTTL } from '@root/infrastructure/cache';
+import { getFlightReadPool, onAllFlightShards } from '@root/infrastructure/db';
 
 import { toAirport, toAirportRow } from './airport.mapper';
 import type { IAirport, IAirportRow, ICreateAirport, IAirportWriteRow } from './airport.types';
@@ -32,11 +32,18 @@ export const AirportRepository = {
 
 
     async findByIataCode(iataCode: string): Promise<IAirport | null> {
+        const cacheKey = FlightCacheKeys.airportByIata(iataCode);
+        const cached = await flightCache.get<IAirport>(cacheKey);
+        if (cached) return cached;
+
         const row = await selectAirport(getFlightReadPool(0))
             .where({ iata_code: iataCode })
             .first<IAirportRow | undefined>();
 
-        return row ? toAirport(row) : null;
+        if (!row) return null;
+        const airport = toAirport(row);
+        await flightCache.set(cacheKey, airport, FlightCacheTTL.referenceData);
+        return airport;
     },
 
 
@@ -58,26 +65,20 @@ export const AirportRepository = {
         if (airports.length === 0) return;
 
         const rows = airports.map(toAirportRow);
-        const pools = getAllFlightPrimaryPools();
-
-        const results = await Promise.allSettled(
-            pools.map((db) =>
-                db(AIRPORT_TABLE)
-                    .insert(
-                        rows.map(({ latitude, longitude, ...rest }) => ({
-                            ...rest,
-                            coordinates: toPoint(db, { latitude, longitude }),
-                        }))
-                    )
-                    .onConflict('id')
-                    .merge(['city_id', 'name', 'timezone', 'iata_code', 'coordinates'])
-            )
+        await onAllFlightShards((db) =>
+            db(AIRPORT_TABLE)
+                .insert(
+                    rows.map(({ latitude, longitude, ...rest }) => ({
+                        ...rest,
+                        coordinates: toPoint(db, { latitude, longitude }),
+                    }))
+                )
+                .onConflict('id')
+                .merge(['city_id', 'name', 'timezone', 'iata_code', 'coordinates'])
         );
 
-        const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
-        if (failed.length > 0) {
-            const reasons = failed.map(({ reason }) => (reason instanceof Error ? reason.message : String(reason)));
-            throw new CustomError(`Airport upsert failed on ${failed.length}/${pools.length} shards: ${reasons.join('; ')}`, 500);
-        }
+        await Promise.allSettled(
+            airports.map((a) => flightCache.invalidate(FlightCacheKeys.airportByIata(a.iataCode))),
+        );
     },
 }

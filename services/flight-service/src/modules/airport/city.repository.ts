@@ -1,4 +1,5 @@
 import { uuidToBinary } from '@aerolink/shared';
+import { flightCache, FlightCacheKeys, FlightCacheTTL } from '@root/infrastructure/cache';
 import { getFlightReadPool, onAllFlightShards } from '@root/infrastructure/db';
 
 import { toCity, toCityRow } from './city.mapper';
@@ -18,11 +19,18 @@ export const CityRepository = {
 
 
     async findByCode(cityCode: string): Promise<ICity | null> {
+        const cacheKey = FlightCacheKeys.cityByCode(cityCode);
+        const cached = await flightCache.get<ICity>(cacheKey);
+        if (cached) return cached;
+
         const row = await getFlightReadPool(0)<ICityRow>(CITY_TABLE)
             .where({ city_code: cityCode })
             .first();
 
-        return row ? toCity(row) : null;
+        if (!row) return null;
+        const city = toCity(row);
+        await flightCache.set(cacheKey, city, FlightCacheTTL.referenceData);
+        return city;
     },
 
 
@@ -40,6 +48,10 @@ export const CityRepository = {
                 .insert(rows)
                 .onConflict('id')
                 .merge(['name', 'timezone', 'city_code', 'country_code'])
+        );
+
+        await Promise.allSettled(
+            cities.map((c) => flightCache.invalidate(FlightCacheKeys.cityByCode(c.cityCode))),
         );
     },
 }

@@ -81,4 +81,11 @@ export interface UpdateFlightStatusInput {
     status: FlightStatus;
     /** undefined = leave as is, null = clear, object = set. */
     delayReason?: FlightDelayReason | null;
+    actualDepartureUtc?: Date | null;
+    actualArrivalUtc?: Date | null;
+}
+
+export interface UpdateFlightScheduleInput {
+    scheduledDepartureUtc: Date;
+    scheduledArrivalUtc: Date;
 }

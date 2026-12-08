@@ -1,7 +1,7 @@
 import type { Knex } from "knex";
 
 export async function up(knex: Knex): Promise<void> {
-    await knex.schema.createTable('cabin_layouts', (table) => {
+    await knex.schema.createTable('seat_definitions', (table) => {
         table.binary('id', 16).primary();
 
         table.binary('cabin_layout_id', 16).notNullable()
@@ -19,7 +19,7 @@ export async function up(knex: Knex): Promise<void> {
         table.boolean('is_exit_row').notNullable().defaultTo(false);
         table.boolean('has_extra_legroom').notNullable().defaultTo(false);
 
-        table.enum('seat_type', []).defaultTo('');
+        table.enum('seat_type', ['WINDOW', 'MIDDLE', 'AISLE']).notNullable().defaultTo('MIDDLE');
 
         table.timestamp('created_at').notNullable().defaultTo(knex.fn.now());
         table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now());
@@ -38,5 +38,5 @@ export async function up(knex: Knex): Promise<void> {
 
 
 export async function down(knex: Knex): Promise<void> {
-    await knex.schema.dropTableIfExists('cabin_layouts');
+    await knex.schema.dropTableIfExists('seat_definitions');
 }
