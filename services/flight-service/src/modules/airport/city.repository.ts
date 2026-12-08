@@ -1,6 +1,5 @@
-import { CustomError } from '@aerolink/shared';
-import { uuidToBinary, binaryToUuid } from '@aerolink/shared';
-import { getFlightReadPool, getAllFlightPrimaryPools } from '@root/infrastructure/db';
+import { uuidToBinary } from '@aerolink/shared';
+import { getFlightReadPool, onAllFlightShards } from '@root/infrastructure/db';
 
 import { toCity, toCityRow } from './city.mapper';
 import type { ICity, ICityRow, ICreateCity } from './city.types';
@@ -36,21 +35,11 @@ export const CityRepository = {
         if (cities.length === 0) return;
 
         const rows = cities.map(toCityRow);
-        const pools = getAllFlightPrimaryPools();
-
-        const results = await Promise.allSettled(
-            pools.map((db) =>
-                db<ICityRow>(CITY_TABLE)
-                    .insert(rows)
-                    .onConflict('id')
-                    .merge(['name', 'timezone', 'city_code', 'country_code'])
-            )
+        await onAllFlightShards((db) =>
+            db<ICityRow>(CITY_TABLE)
+                .insert(rows)
+                .onConflict('id')
+                .merge(['name', 'timezone', 'city_code', 'country_code'])
         );
-
-        const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
-        if (failed.length > 0) {
-            const reasons = failed.map(({ reason }) => (reason instanceof Error ? reason.message : String(reason)));
-            throw new CustomError(`City upsert failed on ${failed.length}/${pools.length} shards: ${reasons.join('; ')}`, 500);
-        }
     },
 }

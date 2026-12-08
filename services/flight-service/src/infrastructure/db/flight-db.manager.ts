@@ -1,7 +1,8 @@
 import knex, { Knex } from 'knex';
 
 import { createHash } from 'crypto';
-import { CustomError } from "@aerolink/shared"
+import { CustomError } from "@aerolink/shared";
+import { runTransaction, runOnAllShards, runTransactionOnAllShards } from "@aerolink/shared/db";
 import { FlightShardPool } from './flight-shard.types';
 import { buildFlightKnexConfig, FLIGHT_READ_REPLICA_ENABLED, FLIGHT_SHARD_COUNT, flightShardConfigs } from './flight-shard.config';
 import { StatusCodes } from 'http-status-codes';
@@ -75,13 +76,14 @@ export const resolveDatabase = (flightId: string, isRead = false): Knex => {
     return isRead ? getFlightReadPool(shard) : getFlightShardPool(shard).primary;
 };
 
-export async function onAllFlightShards<T>(fn: (db: Knex) => Promise<T>): Promise<T[]> {
-    const pools = getAllFlightPrimaryPools();
-    const results = await Promise.allSettled(pools.map(fn));
-    const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
-    if (failed.length > 0) {
-        const reasons = failed.map(({ reason }) => (reason instanceof Error ? reason.message : String(reason)));
-        throw new CustomError(`Fan-out write failed on ${failed.length}/${pools.length} shards: ${reasons.join('; ')}`, 500);
-    }
-    return (results as PromiseFulfilledResult<T>[]).map((r) => r.value);
-}
+export const runFlightShardTransaction = <T>(
+    flightId: string,
+    work: (trx: Knex.Transaction) => Promise<T>,
+): Promise<T> => runTransaction(resolveDatabase(flightId, false), work);
+
+export const onAllFlightShards = <T>(fn: (db: Knex) => Promise<T>): Promise<T[]> =>
+    runOnAllShards(getAllFlightPrimaryPools(), fn);
+
+export const runFlightAllShardsTransaction = <T>(
+    work: (trx: Knex.Transaction) => Promise<T>,
+): Promise<T[]> => runTransactionOnAllShards(getAllFlightPrimaryPools(), work);

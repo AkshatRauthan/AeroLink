@@ -1,5 +1,5 @@
 import { uuidToBinary } from '@aerolink/shared';
-import { getFlightReadPool, onAllFlightShards } from '@root/infrastructure/db';
+import { getFlightReadPool, runFlightAllShardsTransaction } from '@root/infrastructure/db';
 
 import {
     toCabinLayout, toCabinZone, toSeatDefinition, toCabinLayoutRow, toCabinZoneRow, toSeatDefinitionRow
@@ -53,19 +53,17 @@ export const CabinLayoutRepository = {
         const zoneRows = layout.zones.map(toCabinZoneRow);
         const seatRows = layout.seats.map(toSeatDefinitionRow);
 
-        await onAllFlightShards((db) =>
-            db.transaction(async (trx) => {
-                await trx(LAYOUT_TABLE).insert(layoutRow).onConflict('id').ignore();
-                if (zoneRows.length > 0) {
-                    await trx(ZONE_TABLE).insert(zoneRows).onConflict('id').ignore();
-                }
-                for (let i = 0; i < seatRows.length; i += SEAT_INSERT_CHUNK) {
-                    await trx(SEAT_TABLE)
-                        .insert(seatRows.slice(i, i + SEAT_INSERT_CHUNK))
-                        .onConflict('id')
-                        .ignore();
-                }
-            })
-        );
+        await runFlightAllShardsTransaction(async (trx) => {
+            await trx(LAYOUT_TABLE).insert(layoutRow).onConflict('id').ignore();
+            if (zoneRows.length > 0) {
+                await trx(ZONE_TABLE).insert(zoneRows).onConflict('id').ignore();
+            }
+            for (let i = 0; i < seatRows.length; i += SEAT_INSERT_CHUNK) {
+                await trx(SEAT_TABLE)
+                    .insert(seatRows.slice(i, i + SEAT_INSERT_CHUNK))
+                    .onConflict('id')
+                    .ignore();
+            }
+        });
     },
 }
