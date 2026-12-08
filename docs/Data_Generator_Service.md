@@ -10,13 +10,7 @@ development.
 It is deliberately separate from the AeroLink monorepo. The useful architectural
 boundary is the Kafka event contract, not the implementation language.
 
-```text
-Today
-Go Data Generator ──> Kafka ──> Flight Service
-
-Later
-Airline APIs ──> Go ingestion adapter ──> Kafka ──> Flight Service
-```
+![Go Data Generator & Event Flow](assets/datagen-event-flow.jpg)
 
 The Flight Service should not need to change when the simulated provider is
 replaced with real airline API adapters, provided both publish the same
@@ -40,18 +34,7 @@ The generator is not responsible for:
 
 ## Data Ownership and Event Flow
 
-```text
-Go Data Generator
-       │
-       │ flight catalogue / schedule / price events
-       ▼
-     Kafka
-       │
-       ▼
-Flight Service ──> Flight catalogue and search projection
-
-Booking Service ──> Seat allocation, booking lifecycle, idempotency, outbox
-```
+See [Go Data Generator & Event Flow](assets/datagen-event-flow.jpg) above for the full boundary between `data-gen`, Kafka, `flight-service`, and `booking-service`.
 
 After Booking Service owns a seat map, it is authoritative for live seat
 allocation. The generator may seed initial inventory if needed, but it must not

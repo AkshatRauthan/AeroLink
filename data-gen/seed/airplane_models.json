@@ -1,0 +1,4 @@
+[
+  { "modelName": "Airbus A320neo", "manufacturer": "Airbus", "maxDecks": 1, "maxCapacity": 180 },
+  { "modelName": "Boeing 787-9", "manufacturer": "Boeing", "maxDecks": 1, "maxCapacity": 290 }
+]

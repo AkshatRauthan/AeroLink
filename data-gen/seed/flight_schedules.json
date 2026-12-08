@@ -1,0 +1,20 @@
+[
+  {
+    "flightNumber": "AI-303",
+    "returnFlightNumber": "AI-304",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-ANB",
+    "firstDepartureUtc": "2026-12-10T06:00:00Z",
+    "periodHours": 72,
+    "hasReturn": true,
+    "returnAfterHours": 10,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": { "ECONOMY": "12500.00", "BUSINESS": "45000.00" },
+    "defaultSeatAddons": { "WINDOW": "400.00", "AISLE": "300.00", "MIDDLE": "0.00", "EXIT_ROW": "900.00", "EXTRA_LEGROOM": "650.00" },
+    "legs": [
+      { "originIata": "DEL", "destinationIata": "BOM", "durationMinutes": 120, "layoverAfterMinutes": 360, "distanceKm": 1150 },
+      { "originIata": "BOM", "destinationIata": "SIN", "durationMinutes": 330, "layoverAfterMinutes": 600, "distanceKm": 3900 },
+      { "originIata": "SIN", "destinationIata": "JFK", "durationMinutes": 1080, "layoverAfterMinutes": 0, "distanceKm": 15300 }
+    ]
+  }
+]

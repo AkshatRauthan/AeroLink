@@ -1,0 +1,27 @@
+[
+  {
+    "airlineIata": "AI",
+    "modelName": "Boeing 787-9",
+    "name": "AI 787-9 Long Haul",
+    "layoutVersion": 1,
+    "exitRows": [12, 13],
+    "extraLegroomRows": [4, 12, 13],
+    "blockedSeats": ["36J"],
+    "zones": [
+      { "name": "Business", "class": "BUSINESS", "deck": "MAIN", "rowStart": 1, "rowEnd": 3, "displayOrder": 1, "columns": ["A", "C", "D", "F", "G", "J"], "aislesAfterColumns": ["C", "F"] },
+      { "name": "Economy", "class": "ECONOMY", "deck": "MAIN", "rowStart": 4, "rowEnd": 36, "displayOrder": 2, "columns": ["A", "B", "C", "D", "E", "F", "G", "H", "J"], "aislesAfterColumns": ["C", "F"] }
+    ]
+  },
+  {
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "name": "6E A320neo Standard",
+    "layoutVersion": 1,
+    "exitRows": [12, 13],
+    "extraLegroomRows": [1, 12, 13],
+    "blockedSeats": ["30F"],
+    "zones": [
+      { "name": "Economy", "class": "ECONOMY", "deck": "MAIN", "rowStart": 1, "rowEnd": 30, "displayOrder": 1, "columns": ["A", "B", "C", "D", "E", "F"], "aislesAfterColumns": ["C"] }
+    ]
+  }
+]

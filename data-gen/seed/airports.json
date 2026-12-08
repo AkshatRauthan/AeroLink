@@ -1,0 +1,8 @@
+[
+  { "cityCode": "DEL", "name": "Indira Gandhi International Airport", "timezone": "Asia/Kolkata", "iataCode": "DEL", "latitude": 28.5562, "longitude": 77.1000 },
+  { "cityCode": "BOM", "name": "Chhatrapati Shivaji Maharaj International Airport", "timezone": "Asia/Kolkata", "iataCode": "BOM", "latitude": 19.0896, "longitude": 72.8656 },
+  { "cityCode": "BLR", "name": "Kempegowda International Airport", "timezone": "Asia/Kolkata", "iataCode": "BLR", "latitude": 13.1986, "longitude": 77.7066 },
+  { "cityCode": "SIN", "name": "Singapore Changi Airport", "timezone": "Asia/Singapore", "iataCode": "SIN", "latitude": 1.3644, "longitude": 103.9915 },
+  { "cityCode": "DXB", "name": "Dubai International Airport", "timezone": "Asia/Dubai", "iataCode": "DXB", "latitude": 25.2532, "longitude": 55.3657 },
+  { "cityCode": "NYC", "name": "John F. Kennedy International Airport", "timezone": "America/New_York", "iataCode": "JFK", "latitude": 40.6413, "longitude": -73.7781 }
+]

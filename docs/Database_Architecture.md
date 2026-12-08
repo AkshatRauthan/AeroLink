@@ -42,21 +42,7 @@ failure isolation.
 Booking is the only initially sharded domain because seat allocation is both
 write-heavy and contention-sensitive. The shard key is `flight_id`.
 
-```text
-
-Client booking request ────────────────────────────┐
-                                                   │ (hash(flight_id)%2)
-              ┌────────────────────────────────────┴────────────────────────────────────┐
-              │                                                                         │
-              ▼                                                                         ▼
-     Booking shard 0                                                       Booking shard 1
-  aerolink_booking_shard0                                              aerolink_booking_shard1
-              │                                                                         │
-      ┌───────┴────────┐                                                       ┌────────┴────────┐
-      ▼                ▼                                                       ▼                 ▼
-   primary          replica                                                 primary           replica
- reads/writes     browse reads                                            reads/write       browse reads
-```
+![AeroLink Database & Outbox](assets/database-sharding-outbox.jpg)
 
 All seats and bookings for one `flight_id` land on the same shard. This is
 essential: a seat lock and the resulting booking write must occur inside one

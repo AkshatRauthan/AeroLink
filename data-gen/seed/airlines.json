@@ -1,0 +1,4 @@
+[
+  { "name": "Air India", "icaoCode": "AIC", "iataCode": "AI", "countryCode": "IN", "status": "ACTIVE" },
+  { "name": "IndiGo", "icaoCode": "IGO", "iataCode": "6E", "countryCode": "IN", "status": "ACTIVE" }
+]

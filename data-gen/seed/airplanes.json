@@ -1,0 +1,4 @@
+[
+  { "tailNumber": "VT-ANB", "airlineIata": "AI", "modelName": "Boeing 787-9", "cabinLayoutName": "AI 787-9 Long Haul", "status": "ACTIVE" },
+  { "tailNumber": "VT-IJA", "airlineIata": "6E", "modelName": "Airbus A320neo", "cabinLayoutName": "6E A320neo Standard", "status": "ACTIVE" }
+]

@@ -26,30 +26,7 @@ welcome here.
 
 ## The Project in One Picture
 
-```text
-                     ┌───────────────────────────┐
-                     │    Go Data-Gen Service    │
-                     │ (simulates airline feeds) │
-                     └──────────────┬────────────┘
-                                  Kafka
-                                    │
-                                    ▼
-Client ──REST──> API Gateway ──> Flight Service
-                    │                    │
-                    │                    ▼
-                    │              Flight projection
-                    │
-                    ├──────────────> Auth Service (gRPC)
-                    │
-                    └──────────────> Booking Service ──> Booking database
-                                                │
-                                                │ transactional outbox
-                                                ▼
-                                             RabbitMQ
-                                                │
-                                                ▼
-                                      Notification Service
-```
+![AeroLink System Architecture](docs/assets/aerolink-architecture.jpg)
 
 Payment Service fits into the Booking lifecycle as the project grows. It is
 shown in the repository because payments are where idempotency stops being a
@@ -89,11 +66,7 @@ Booking uses `flight_id` as its logical shard key. Every seat and booking for a
 flight resolves to the same Booking shard, allowing checkout to use one MySQL
 transaction and `SELECT ... FOR UPDATE` safely.
 
-```text
-flight_id ──hash──> booking_shard0 or booking_shard1
-                         │
-                         └── lock seat → create booking → write outbox event
-```
+![AeroLink Database & Outbox](docs/assets/database-sharding-outbox.jpg)
 
 The important rule: cache state and stale replica data never decide whether a
 seat can be sold. The authoritative Booking database does.
@@ -105,15 +78,7 @@ Booking creation eventually needs to write both a booking record and a
 the event if RabbitMQ is down at exactly the wrong moment—because of course it
 will be down at exactly the wrong moment.
 
-The intended solution is a **transactional outbox**:
-
-```text
-Booking transaction
-├── update seat / create booking
-└── insert booking_outbox event
-
-Outbox publisher ──> RabbitMQ ──> Notification consumer
-```
+The intended solution is a **transactional outbox** (illustrated in the diagram above): booking creation writes both the booking row and the `booking_outbox` row inside one shard transaction, and the outbox publisher relays it to RabbitMQ for `Notification Service`.
 
 ### Idempotency
 
@@ -173,10 +138,7 @@ Read the full explanation in [Database Architecture](docs/Database_Architecture.
 The Go generator is a fake airline provider today and can become an API
 ingestion adapter tomorrow:
 
-```text
-Today:  Go generator ──> Kafka ──> Flight Service
-Later:  Airline APIs ──> Go adapter ──> Kafka ──> Flight Service
-```
+![Go Data Generator & Event Flow](docs/assets/datagen-event-flow.jpg)
 
 Suggested profiles:
 

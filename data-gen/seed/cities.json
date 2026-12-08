@@ -1,0 +1,8 @@
+[
+  { "name": "Delhi", "timezone": "Asia/Kolkata", "cityCode": "DEL", "countryCode": "IN" },
+  { "name": "Mumbai", "timezone": "Asia/Kolkata", "cityCode": "BOM", "countryCode": "IN" },
+  { "name": "Bengaluru", "timezone": "Asia/Kolkata", "cityCode": "BLR", "countryCode": "IN" },
+  { "name": "Singapore", "timezone": "Asia/Singapore", "cityCode": "SIN", "countryCode": "SG" },
+  { "name": "Dubai", "timezone": "Asia/Dubai", "cityCode": "DXB", "countryCode": "AE" },
+  { "name": "New York", "timezone": "America/New_York", "cityCode": "NYC", "countryCode": "US" }
+]
