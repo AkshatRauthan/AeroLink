@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import { CustomError } from '@aerolink/shared';
 import { resolveDatabase, convertToCamelCase, uuidToBinary } from '@root/utils';
 import { IRefreshToken, IRefreshTokenRow, CreateNewTokenInput, CreateNewRowInput } from './token.types';
@@ -16,8 +17,8 @@ const TABLE = "refresh_tokens";
 
 export const RefreshTokenRepository = {
 
-    async findById(id: string, userId: string): Promise<IRefreshToken | null> {
-        const db = resolveDatabase(userId);
+    async findById(id: string, userId: string, trx?: Knex.Transaction): Promise<IRefreshToken | null> {
+        const db = resolveDatabase(userId, false, trx);
         const refreshToken = await db<IRefreshTokenRow>(TABLE).where({ id: uuidToBinary(id) }).first();
 
         if (!refreshToken) return null;
@@ -25,17 +26,26 @@ export const RefreshTokenRepository = {
     },
 
 
-    async findByTokenHash(tokenHash: string, userId: string): Promise<IRefreshToken | null> {
-        const db = resolveDatabase(userId);
-        const refreshToken = await db<IRefreshTokenRow>(TABLE).where({ token_hash: tokenHash }).first();
+    async findByTokenHash(
+        tokenHash: string,
+        userId: string,
+        trx?: Knex.Transaction,
+        forUpdate = false,
+    ): Promise<IRefreshToken | null> {
+        const db = resolveDatabase(userId, false, trx);
+        const query = db<IRefreshTokenRow>(TABLE).where({ token_hash: tokenHash });
+        if (forUpdate && trx) {
+            query.forUpdate();
+        }
+        const refreshToken = await query.first();
 
         if (!refreshToken) return null;
         return convertToCamelCase(refreshToken);
     },
 
 
-    async findAllBySessionId(sessionId: string, userId: string): Promise<IRefreshToken[]> {
-        const db = resolveDatabase(userId);
+    async findAllBySessionId(sessionId: string, userId: string, trx?: Knex.Transaction): Promise<IRefreshToken[]> {
+        const db = resolveDatabase(userId, false, trx);
         const rows = await db<IRefreshTokenRow>(TABLE).where({ session_id: uuidToBinary(sessionId) }).orderBy("created_at", "desc");
         return rows.map(row => convertToCamelCase(row));
     },
@@ -46,8 +56,8 @@ export const RefreshTokenRepository = {
      * @param userId
      * @returns The newly generated refreshToken
      */
-    async create(data: CreateNewTokenInput, userId: string): Promise<IRefreshToken> {
-        const db = resolveDatabase(userId);
+    async create(data: CreateNewTokenInput, userId: string, trx?: Knex.Transaction): Promise<IRefreshToken> {
+        const db = resolveDatabase(userId, false, trx);
         const row: CreateNewRowInput = {
             id: uuidToBinary(data.id),
             session_id: uuidToBinary(data.sessionId),
@@ -65,8 +75,8 @@ export const RefreshTokenRepository = {
     /**
      *  Updates the following fields of the refresh token: replacedBy, revokedAt, expiresAt, tokenHash
      */
-    async update(id: string, data: Partial<IRefreshToken>, userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async update(id: string, data: Partial<IRefreshToken>, userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const row: Partial<IRefreshTokenRow> = {};
 
         if (data.replacedBy !== undefined) row.replaced_by = uuidToBinary(data.replacedBy!);
@@ -83,8 +93,8 @@ export const RefreshTokenRepository = {
     },
 
 
-    async revoke(id: string, userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async revoke(id: string, userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const matchedCount = await db<IRefreshTokenRow>(TABLE)
             .where({ id: uuidToBinary(id) })
             .update({ revoked_at: new Date() });
@@ -96,8 +106,8 @@ export const RefreshTokenRepository = {
     /**
      *  Sets revokedId of all refresh tokens tied to the given sessionId where it is currently NULL
      */
-    async revokeAllBySessionId(sessionId: string, userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async revokeAllBySessionId(sessionId: string, userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const matchedCount = await db<IRefreshTokenRow>(TABLE)
             .where({ session_id: uuidToBinary(sessionId) })
             .whereNull('revoked_at')

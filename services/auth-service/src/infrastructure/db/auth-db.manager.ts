@@ -1,6 +1,7 @@
 import knex, { Knex } from 'knex';
 
 import { CustomError } from '@aerolink/shared';
+import { runOnAllShards, runTransactionOnAllShards } from '@aerolink/shared/db';
 import { StatusCodes } from 'http-status-codes';
 import type { AuthShardPool } from './auth-shard.types';
 import { buildAuthKnexConfig, AUTH_READ_REPLICA_ENABLED, AUTH_SHARD_COUNT, authShardConfigs } from './auth-shard.config';
@@ -27,8 +28,16 @@ export const getAuthReadPool = (shardIndex: number): Knex => {
     return AUTH_READ_REPLICA_ENABLED && replica ? replica : primary;
 };
 
-/** Used only by Auth Service's migration runner. Replicas are never migrated directly. */
+/** Used only by Auth Service's migration runner and all-shard fan-out helpers. Replicas are never migrated directly. */
 export const getAllAuthPrimaryPools = (): Knex[] => pools.map(({ primary }) => primary);
+
+/** Fans out an idempotent operation across every Auth primary shard. */
+export const runAuthAllShards = <T>(work: (db: Knex) => Promise<T>): Promise<T[]> =>
+    runOnAllShards(getAllAuthPrimaryPools(), work);
+
+/** Runs a local ACID transaction on every Auth primary shard in parallel. */
+export const runAuthAllShardsTransaction = <T>(work: (trx: Knex.Transaction) => Promise<T>): Promise<T[]> =>
+    runTransactionOnAllShards(getAllAuthPrimaryPools(), work);
 
 /**
  * Verifies every Auth pool (primary, and replica if configured) can

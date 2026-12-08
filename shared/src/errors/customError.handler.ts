@@ -25,38 +25,38 @@ export default function ErrorHandler(
 
     // Errors that are either (thrown) or (catched + bundled) by us....
     if (err instanceof CustomError) {
-        Logger.error(`${err.message}`, {
-            requestId,
-            stack: err.stack,
-            message: err.message,
-            errorCode: err.errorCode,
-            isOperational: err.isOperational,
-        });
-        
-        // isOperational: false => So log everything but don't expose error to client.
+        const baseMeta = {
+            ...(requestId ? { requestId } : {}),
+            status: err.errorCode,
+            path: `${req.method} ${req.originalUrl}`,
+        };
+
+        // isOperational: false => Internal/unexpected error wrapped in CustomError.
+        // Log stack and mask details from the client.
         if (err.isOperational === false) {
+            Logger.error(err.message, { ...baseMeta, stack: err.stack });
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Something went wrong while processing your request",
             });
-        } 
-        
-        // isOperational: true => So log everything and also tell client what went wrong.
+        }
+        // isOperational: true => Expected/handled error (4xx, business rule, auth).
+        // Keep the log to a single concise line without a stack trace.
         else {
+            Logger.warn(err.message, baseMeta);
             res.status(err.errorCode).json({
                 success: false,
                 message: err.message
             });
         }
         return;
-    } 
+    }
     else { // Unhandled errors that missed our all safety checks....
-        
-        Logger.error( err instanceof Error? err.name: "[unhandled-error]", {
-            requestId,
-            stack: err instanceof Error ? err.stack : null,
-            message: err instanceof Error ? err.message : String(err),
-            isOperational: null,
+        const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+        Logger.error(errorMessage, {
+            ...(requestId ? { requestId } : {}),
+            path: `${req.method} ${req.originalUrl}`,
+            ...(err instanceof Error && err.stack ? { stack: err.stack } : {}),
         });
 
         res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({

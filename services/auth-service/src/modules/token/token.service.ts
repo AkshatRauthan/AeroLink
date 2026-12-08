@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import type { Knex } from 'knex';
 import { uuidv7 } from 'uuidv7';
 import { createHmac, timingSafeEqual } from 'crypto';
 
@@ -6,6 +7,7 @@ import { ServerConfig } from '@root/config';
 import { CustomError } from '@aerolink/shared';
 import { hashToken, generateRawToken } from '@root/utils';
 import { AuthCache, AuthCacheKeys } from '@root/infrastructure/cache';
+import { runAuthShardTransaction } from '@root/infrastructure/db';
 import { RefreshTokenRepository } from './token.repository';
 import { IRefreshToken, IAccessToken } from './token.types';
 
@@ -38,7 +40,11 @@ function verifyRefreshTokenSignature(signedToken: string): string {
 
 export const TokenService = {
 
-    async issueRefreshToken(sessionId: string, userId: string): Promise<{ signedToken: string, tokenId: string }> {
+    async issueRefreshToken(
+        sessionId: string,
+        userId: string,
+        trx?: Knex.Transaction,
+    ): Promise<{ signedToken: string, tokenId: string }> {
         const rawToken = generateRawToken();
         const tokenHash = hashToken(rawToken);
         const id = uuidv7();
@@ -47,16 +53,22 @@ export const TokenService = {
         await RefreshTokenRepository.create(
             { id, sessionId, tokenHash, expiresAt },
             userId,
+            trx,
         )
 
         return { signedToken: signRefreshToken(rawToken), tokenId: id };
     },
 
 
-    async validateRefreshToken(signedToken: string, userId: string): Promise<IRefreshToken> {
+    async validateRefreshToken(
+        signedToken: string,
+        userId: string,
+        trx?: Knex.Transaction,
+        forUpdate = false,
+    ): Promise<IRefreshToken> {
         const rawToken = verifyRefreshTokenSignature(signedToken);
         const tokenHash = hashToken(rawToken);
-        const token = await RefreshTokenRepository.findByTokenHash(tokenHash, userId);
+        const token = await RefreshTokenRepository.findByTokenHash(tokenHash, userId, trx, forUpdate);
 
         if (!token) {
             throw new CustomError('Invalid refresh token', 401, true);
@@ -72,26 +84,35 @@ export const TokenService = {
     },
 
 
-    async rotateRefreshToken(oldSignedToken: string, sessionId: string, userId: string,): Promise<string> {
-        const oldToken = await this.validateRefreshToken(oldSignedToken, userId);
-        const { signedToken: newSignedToken, tokenId: newTokenId } = await this.issueRefreshToken(sessionId, userId);
+    async rotateRefreshToken(
+        oldSignedToken: string,
+        sessionId: string,
+        userId: string,
+        trx?: Knex.Transaction,
+    ): Promise<string> {
+        const execute = async (activeTrx: Knex.Transaction): Promise<string> => {
+            const oldToken = await this.validateRefreshToken(oldSignedToken, userId, activeTrx, true);
+            const { signedToken: newSignedToken, tokenId: newTokenId } = await this.issueRefreshToken(sessionId, userId, activeTrx);
 
-        await RefreshTokenRepository.update(oldToken.id, { replacedBy: newTokenId, revokedAt: new Date() }, userId);
-        return newSignedToken;
+            await RefreshTokenRepository.update(oldToken.id, { replacedBy: newTokenId, revokedAt: new Date() }, userId, activeTrx);
+            return newSignedToken;
+        };
+
+        return trx ? execute(trx) : runAuthShardTransaction(userId, execute);
     },
 
 
-    async revokeRefreshToken(tokenId: string, userId: string): Promise<void> {
-        await RefreshTokenRepository.revoke(tokenId, userId);
+    async revokeRefreshToken(tokenId: string, userId: string, trx?: Knex.Transaction): Promise<void> {
+        await RefreshTokenRepository.revoke(tokenId, userId, trx);
     },
 
 
-    async revokeAllRefreshTokensForSession(sessionId: string, userId: string): Promise<void> {
-        await RefreshTokenRepository.revokeAllBySessionId(sessionId, userId);
+    async revokeAllRefreshTokensForSession(sessionId: string, userId: string, trx?: Knex.Transaction): Promise<void> {
+        await RefreshTokenRepository.revokeAllBySessionId(sessionId, userId, trx);
     },
 
 
-    async detectTokenTheft(signedToken: string, userId: string): Promise<string | null> {
+    async detectTokenTheft(signedToken: string, userId: string, trx?: Knex.Transaction): Promise<string | null> {
         let rawToken: string;
         try {
             rawToken = verifyRefreshTokenSignature(signedToken);
@@ -100,7 +121,7 @@ export const TokenService = {
         }
 
         const tokenHash = hashToken(rawToken);
-        const token = await RefreshTokenRepository.findByTokenHash(tokenHash, userId);
+        const token = await RefreshTokenRepository.findByTokenHash(tokenHash, userId, trx);
 
         if (!token) return null; // unknown token, not a reuse case
         if (token.revokedAt === null) return null; // still active, no reuse

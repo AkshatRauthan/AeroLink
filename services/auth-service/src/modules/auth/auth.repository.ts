@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import { CustomError } from '@aerolink/shared';
 import { getAllAuthPrimaryPools } from '@root/infrastructure/db';
 import { AuthCache, AuthCacheKeys, AuthCacheTTL } from '@root/infrastructure/cache';
@@ -14,8 +15,8 @@ const PROFILE_TABLE = 'user_profiles';
 
 export const UserRepository = {
 
-    async findById(userId: string): Promise<IUser | null> {
-        const db = resolveDatabase(userId);
+    async findById(userId: string, trx?: Knex.Transaction): Promise<IUser | null> {
+        const db = resolveDatabase(userId, false, trx);
         const userRow = await db<IUserRow>(USER_TABLE)
             .where({ id: uuidToBinary(userId) })
             .first();
@@ -156,8 +157,8 @@ export const UserRepository = {
      * Warms both lookup caches immediately on creation, so this user's very
      * next login is a cache hit rather than a cold all-shard fan-out.
      */
-    async create(data: CreateNewUserInput): Promise<IUser> {
-        const db = resolveDatabase(data.id);
+    async create(data: CreateNewUserInput, trx?: Knex.Transaction): Promise<IUser> {
+        const db = resolveDatabase(data.id, false, trx);
         const row: CreateNewUserRowInput = {
             id: uuidToBinary(data.id),
             email: data.email,
@@ -171,19 +172,12 @@ export const UserRepository = {
 
         const insertedUser = await db<IUserRow>(USER_TABLE).where({ id: row.id }).first();
         if (!insertedUser) throw new CustomError('Failed to create a new user', 500);
-        const sanitisedUser = convertToCamelCase(insertedUser);
-
-        await Promise.allSettled([
-            AuthCache.set(AuthCacheKeys.userIdByEmail(sanitisedUser.email), sanitisedUser.id, AuthCacheTTL.userIdByEmailTTL),
-            AuthCache.set(AuthCacheKeys.userIdByPhone(sanitisedUser.phoneNo), sanitisedUser.id, AuthCacheTTL.userIdByPhoneTTL),
-        ]);
-
-        return sanitisedUser;
+        return convertToCamelCase(insertedUser);
     },
 
 
-    async updatePassword(userId: string, newPassword: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async updatePassword(userId: string, newPassword: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const matchedCount = await db<IUserRow>(USER_TABLE)
             .where({ id: uuidToBinary(userId) })
             .update({ password: newPassword });
@@ -198,10 +192,13 @@ export const UserRepository = {
      * invalidate the stale key, which the DB update alone can't give us
      * since it only knows the new value. Fetch the current row first, do
      * the update, then swap the cache entries: delete old key, set new one.
+     *
+     * When called inside a transaction (`trx` provided), cache mutation is
+     * skipped here so the caller can swap cache keys only after commit.
      */
-    async markEmailVerified(userId: string, email: string): Promise<void> {
-        const db = resolveDatabase(userId);
-        const existingUser = await UserRepository.findById(userId);
+    async markEmailVerified(userId: string, email: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
+        const existingUser = await UserRepository.findById(userId, trx);
 
         const matchedCount = await db<IUserRow>(USER_TABLE)
             .where({ id: uuidToBinary(userId) })
@@ -209,19 +206,21 @@ export const UserRepository = {
 
         if (matchedCount === 0) throw new CustomError("User to be updated is not found", 404);
 
-        const invalidations: Promise<unknown>[] = [];
-        if (existingUser && existingUser.email !== email) {
-            invalidations.push(AuthCache.invalidate(AuthCacheKeys.userIdByEmail(existingUser.email)));
+        if (!trx) {
+            const invalidations: Promise<unknown>[] = [];
+            if (existingUser && existingUser.email !== email) {
+                invalidations.push(AuthCache.invalidate(AuthCacheKeys.userIdByEmail(existingUser.email)));
+            }
+            invalidations.push(AuthCache.set(AuthCacheKeys.userIdByEmail(email), userId, AuthCacheTTL.userIdByEmailTTL));
+            await Promise.allSettled(invalidations);
         }
-        invalidations.push(AuthCache.set(AuthCacheKeys.userIdByEmail(email), userId, AuthCacheTTL.userIdByEmailTTL));
-        await Promise.allSettled(invalidations);
     },
 
 
     /** Same old-key/new-key swap as markEmailVerified, for phoneNo instead. */
-    async markPhoneNoVerified(userId: string, phoneNo: string): Promise<void> {
-        const db = resolveDatabase(userId);
-        const existingUser = await UserRepository.findById(userId);
+    async markPhoneNoVerified(userId: string, phoneNo: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
+        const existingUser = await UserRepository.findById(userId, trx);
 
         const matchedCount = await db<IUserRow>(USER_TABLE)
             .where({ id: uuidToBinary(userId) })
@@ -229,17 +228,19 @@ export const UserRepository = {
 
         if (matchedCount === 0) throw new CustomError("User to be updated is not found", 404);
 
-        const invalidations: Promise<unknown>[] = [];
-        if (existingUser && existingUser.phoneNo !== phoneNo) {
-            invalidations.push(AuthCache.invalidate(AuthCacheKeys.userIdByPhone(existingUser.phoneNo)));
+        if (!trx) {
+            const invalidations: Promise<unknown>[] = [];
+            if (existingUser && existingUser.phoneNo !== phoneNo) {
+                invalidations.push(AuthCache.invalidate(AuthCacheKeys.userIdByPhone(existingUser.phoneNo)));
+            }
+            invalidations.push(AuthCache.set(AuthCacheKeys.userIdByPhone(phoneNo), userId, AuthCacheTTL.userIdByPhoneTTL));
+            await Promise.allSettled(invalidations);
         }
-        invalidations.push(AuthCache.set(AuthCacheKeys.userIdByPhone(phoneNo), userId, AuthCacheTTL.userIdByPhoneTTL));
-        await Promise.allSettled(invalidations);
     },
 
 
-    async updateLastLoginAt(userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async updateLastLoginAt(userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const matchedCount = await db<IUserRow>(USER_TABLE)
             .where({ id: uuidToBinary(userId) })
             .update({ last_login_at: db.fn.now() })
@@ -248,8 +249,8 @@ export const UserRepository = {
     },
 
 
-    async markProfileCreated(userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async markProfileCreated(userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const matchedCount = await db<IUserRow>(USER_TABLE)
             .where({ id: uuidToBinary(userId) })
             .update({ profile_created: true })
@@ -261,8 +262,8 @@ export const UserRepository = {
 
 export const UserProfileRepository = {
 
-    async findById(userId: string): Promise<IUserProfile | null> {
-        const db = resolveDatabase(userId);
+    async findById(userId: string, trx?: Knex.Transaction): Promise<IUserProfile | null> {
+        const db = resolveDatabase(userId, false, trx);
         const userProfile = await db<IUserProfileRow>(PROFILE_TABLE)
             .where({ id: uuidToBinary(userId) })
             .first()
@@ -272,8 +273,8 @@ export const UserProfileRepository = {
     },
 
 
-    async create(data: CreateNewProfileInput): Promise<IUserProfile> {
-        const db = resolveDatabase(data.id);
+    async create(data: CreateNewProfileInput, trx?: Knex.Transaction): Promise<IUserProfile> {
+        const db = resolveDatabase(data.id, false, trx);
         const row: CreateNewProfileRowInput = {
             id: uuidToBinary(data.id),
             address: data.address,
@@ -290,8 +291,8 @@ export const UserProfileRepository = {
     },
 
 
-    async update(userId: string, data: Partial<CreateNewProfileInput>): Promise<void> {
-        const db = resolveDatabase(userId);
+    async update(userId: string, data: Partial<CreateNewProfileInput>, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const row: Partial<IUserProfileRow> = {};
         if (data.firstName !== undefined) row.first_name = data.firstName;
         if (data.middleName !== undefined) row.middle_name = data.middleName;

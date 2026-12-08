@@ -6,7 +6,8 @@ import type { ISession, ISessionRow } from "@root/modules/session";
 import type { IRefreshToken, IRefreshTokenRow } from "@root/modules/token";
 import type { IUser, IUserRow, IUserProfile, IUserProfileRow } from "@root/modules/auth";
 
-export function resolveDatabase(userId: string, isRead: boolean = false): Knex {
+export function resolveDatabase(userId: string, isRead: boolean = false, trx?: Knex.Transaction): Knex {
+    if (trx) return trx;
     const currShard = getAuthDatabaseShard(userId);
     if (isRead && currShard.replica) return currShard.replica;
     return currShard.primary;

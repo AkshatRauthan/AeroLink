@@ -60,14 +60,32 @@ const jsonFormat = winston.format.combine(
     winston.format.json(),
 );
 
-// Development: colorized, human-readable single line.
+const MAX_DEV_STACK_FRAMES = 5;
+
+function formatDevStack(stack: unknown): string {
+    if (typeof stack !== 'string' || !stack.trim()) return '';
+    const lines = stack.split('\n');
+    const frames = lines
+        .slice(1)
+        .filter((line) => !line.includes('node_modules'))
+        .slice(0, MAX_DEV_STACK_FRAMES);
+    const selected = frames.length > 0 ? frames : lines.slice(1, 1 + MAX_DEV_STACK_FRAMES);
+    return selected.length > 0 ? '\n' + selected.join('\n') : '';
+}
+
+// Development: colorized, human-readable single line with compact metadata
+// and trimmed stack traces (never JSON-escaped onto the main log line).
 const devFormat = winston.format.combine(
     winston.format.timestamp({ format: 'HH:mm:ss' }),
     winston.format.errors({ stack: true }),
     winston.format.colorize({ all: true }),
-    winston.format.printf(({ timestamp, level, message, service, ...meta }) => {
-        const metaStr = Object.keys(meta).length ? ' ' + JSON.stringify(meta) : '';
-        return `[${timestamp}] [${service}] ${level}: ${message}${metaStr}`;
+    winston.format.printf(({ timestamp, level, message, service, stack, ...meta }) => {
+        const cleanMeta = Object.fromEntries(
+            Object.entries(meta).filter(([, v]) => v !== undefined && v !== null),
+        );
+        const metaStr = Object.keys(cleanMeta).length ? ' ' + JSON.stringify(cleanMeta) : '';
+        const stackStr = formatDevStack(stack);
+        return `[${timestamp}] [${service}] ${level}: ${message}${metaStr}${stackStr}`;
     }),
 );
 

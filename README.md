@@ -1,4 +1,4 @@
-  # AeroLink ✈️
+# AeroLink ✈️
 
 > A backend engineering playground for building the awkward, failure-prone,
 > surprisingly fun parts of a flight-booking system.
@@ -20,7 +20,7 @@ backend work interesting:
 - scaling reads without letting stale data sell the same seat twice.
 
 The objective is to learn the trade-offs, implement the safety rails, and be
-able to explain *why* each decision exists. Production-grade aspirations,
+able to explain _why_ each decision exists. Production-grade aspirations,
 portfolio-project budget, and a healthy respect for distributed systems are all
 welcome here.
 
@@ -57,29 +57,29 @@ nice word and starts being a personality trait.
 
 ## Architecture at a Glance
 
-| Area | Choice | Why it is interesting |
-|---|---|---|
-| Language | Node.js + TypeScript | Product-facing services stay quick to build and strongly typed. |
-| Synthetic provider | Go Data Generator | Simulates an external airline feed without coupling the project to a real API. |
-| External API | REST through API Gateway | A single edge for routing, authentication, CORS, and rate limiting. |
-| Internal auth | gRPC | Typed, low-latency service-to-service token validation. |
-| Flight-event stream | Kafka | Replayable, partitioned event stream for catalogue and price updates. |
-| Notification work | RabbitMQ | Durable task-queue semantics with retry and DLQ support. |
-| Relational data | MySQL + Knex | Explicit SQL, transactions, locks, and direct topology control. |
-| Cache | Redis | Read optimisation and rate-limit counters, never booking truth. |
-| Database ownership | Service-owned schemas/users | Stops "shared DB" from quietly becoming the real monolith. |
+| Area                | Choice                      | Why it is interesting                                                          |
+| ------------------- | --------------------------- | ------------------------------------------------------------------------------ |
+| Language            | Node.js + TypeScript        | Product-facing services stay quick to build and strongly typed.                |
+| Synthetic provider  | Go Data Generator           | Simulates an external airline feed without coupling the project to a real API. |
+| External API        | REST through API Gateway    | A single edge for routing, authentication, CORS, and rate limiting.            |
+| Internal auth       | gRPC                        | Typed, low-latency service-to-service token validation.                        |
+| Flight-event stream | Kafka                       | Replayable, partitioned event stream for catalogue and price updates.          |
+| Notification work   | RabbitMQ                    | Durable task-queue semantics with retry and DLQ support.                       |
+| Relational data     | MySQL + Knex                | Explicit SQL, transactions, locks, and direct topology control.                |
+| Cache               | Redis                       | Read optimisation and rate-limit counters, never booking truth.                |
+| Database ownership  | Service-owned schemas/users | Stops "shared DB" from quietly becoming the real monolith.                     |
 
 ## Services and Ownership
 
-| Service | Owns | Main job |
-|---|---|---|
-| API Gateway | Edge concerns | Routes requests and becomes the security/rate-limit boundary. |
-| Auth Service | Identity and sessions | Issues and validates JWTs. |
-| Flight Service | Flight catalogue/search projection | Consumes provider events and serves flight discovery. |
-| Booking Service | Seats, bookings, idempotency, outbox | Protects seat allocation and runs the booking lifecycle. |
-| Payment Service | Payment attempts/provider references | Handles idempotent payment processing when implemented. |
-| Notification Service | Notification preferences/delivery attempts | Sends asynchronous booking updates. |
-| Go Data Generator *(external)* | Synthetic provider behaviour | Publishes realistic and occasionally annoying flight events. |
+| Service                        | Owns                                       | Main job                                                      |
+| ------------------------------ | ------------------------------------------ | ------------------------------------------------------------- |
+| API Gateway                    | Edge concerns                              | Routes requests and becomes the security/rate-limit boundary. |
+| Auth Service                   | Identity and sessions                      | Issues and validates JWTs.                                    |
+| Flight Service                 | Flight catalogue/search projection         | Consumes provider events and serves flight discovery.         |
+| Booking Service                | Seats, bookings, idempotency, outbox       | Protects seat allocation and runs the booking lifecycle.      |
+| Payment Service                | Payment attempts/provider references       | Handles idempotent payment processing when implemented.       |
+| Notification Service           | Notification preferences/delivery attempts | Sends asynchronous booking updates.                           |
+| Go Data Generator _(external)_ | Synthetic provider behaviour               | Publishes realistic and occasionally annoying flight events.  |
 
 ## The Hard Problems This Project Is Built to Explore
 
@@ -180,12 +180,12 @@ Later:  Airline APIs ──> Go adapter ──> Kafka ──> Flight Service
 
 Suggested profiles:
 
-| Mode | Suggested rate | Use |
-|---|---:|---|
-| `seed` | 500–2,000 flights over 1–2 minutes | Populate local projections. |
-| `normal` | 1–5 events/second | Routine price and schedule updates. |
-| `burst` | 50–100 events/second for 30–120 seconds | Consumer/backpressure testing. |
-| `chaos` | Variable with duplicates and delays | Idempotency and observability testing. |
+| Mode     |                          Suggested rate | Use                                    |
+| -------- | --------------------------------------: | -------------------------------------- |
+| `seed`   |      500–2,000 flights over 1–2 minutes | Populate local projections.            |
+| `normal` |                       1–5 events/second | Routine price and schedule updates.    |
+| `burst`  | 50–100 events/second for 30–120 seconds | Consumer/backpressure testing.         |
+| `chaos`  |     Variable with duplicates and delays | Idempotency and observability testing. |
 
 It may accept protected operational controls—mode, rate, seed, pause/resume,
 and injected delays/cancellations—but it must not accept booking requests or

@@ -3,6 +3,8 @@ import { uuidv7 } from 'uuidv7';
 import { StatusCodes } from 'http-status-codes';
 
 import { CustomError } from '@aerolink/shared';
+import { AuthCache, AuthCacheKeys, AuthCacheTTL } from '@root/infrastructure/cache';
+import { runAuthShardTransaction } from '@root/infrastructure/db';
 import { CreateSessionInput, SessionService, SessionTokenPair } from '@root/modules/session';
 
 import { UserProfileRepository, UserRepository } from './auth.repository';
@@ -33,16 +35,28 @@ export const AuthService = {
             timeCost: 2,
             parallelism: 1,
         });
-        const user = await UserRepository.create({ id: uuidv7(), ...userData, password: hashedPassword });
 
-        const sessionData: CreateSessionInput = {
-            userId: user.id,
-            role: user.role,
-            ipAddress,
-            deviceInfo,
-        }
-        const tokens = await SessionService.createSession(sessionData);
-        const sanitisedUser: ISanitisedUser =  { email: user.email, phoneNo: user.phoneNo, id: user.id, role: user.role };
+        const userId = uuidv7();
+        const { user, tokens } = await runAuthShardTransaction(userId, async (trx) => {
+            const createdUser = await UserRepository.create({ id: userId, ...userData, password: hashedPassword }, trx);
+
+            const sessionData: CreateSessionInput = {
+                userId: createdUser.id,
+                role: createdUser.role,
+                ipAddress,
+                deviceInfo,
+            };
+            const createdTokens = await SessionService.createSession(sessionData, trx);
+            return { user: createdUser, tokens: createdTokens };
+        });
+
+        await Promise.allSettled([
+            AuthCache.set(AuthCacheKeys.userIdByEmail(user.email), user.id, AuthCacheTTL.userIdByEmailTTL),
+            AuthCache.set(AuthCacheKeys.userIdByPhone(user.phoneNo), user.id, AuthCacheTTL.userIdByPhoneTTL),
+            AuthCache.push(AuthCacheKeys.userSessions(user.id), tokens.session.id, Date.now(), AuthCacheTTL.userSessionTTL),
+        ]);
+
+        const sanitisedUser: ISanitisedUser = { email: user.email, phoneNo: user.phoneNo, id: user.id, role: user.role };
         return { tokens, user: sanitisedUser }
     },
 
@@ -73,13 +87,17 @@ export const AuthService = {
 
 
     async createUserProfile(profileData: CreateNewProfileReqBody): Promise<ISanitisedUserProfile> {
-        const user = await UserRepository.findById(profileData.id);
-        if (user === null) {
-            throw new CustomError("User profile creation request denied", StatusCodes.FORBIDDEN);
-        }
+        const profile = await runAuthShardTransaction(profileData.id, async (trx) => {
+            const user = await UserRepository.findById(profileData.id, trx);
+            if (user === null) {
+                throw new CustomError("User profile creation request denied", StatusCodes.FORBIDDEN);
+            }
 
-        const profile = await UserProfileRepository.create({ middleName: null, address: null, ...profileData });
-        await UserRepository.markProfileCreated(profileData.id);
+            const createdProfile = await UserProfileRepository.create({ middleName: null, address: null, ...profileData }, trx);
+            await UserRepository.markProfileCreated(profileData.id, trx);
+            return createdProfile;
+        });
+
         return {
             id: profile.id, firstName: profile.firstName, middleName: profile.middleName,
             lastName: profile.lastName, address: profile.address

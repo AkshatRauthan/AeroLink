@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import { CustomError } from '@aerolink/shared';
 import { uuidToBinary, binaryToUuid, resolveDatabase, convertToCamelCase } from '@root/utils';
 import { ISession, ISessionRow, CreateNewSessionInput, CreateNewSessionRowInput } from './session.types';
@@ -6,8 +7,8 @@ const TABLE = 'sessions';
 
 export const SessionRepository = {
 
-    async findById(id: string, userId: string): Promise<ISession | null> {
-        const db = resolveDatabase(userId);
+    async findById(id: string, userId: string, trx?: Knex.Transaction): Promise<ISession | null> {
+        const db = resolveDatabase(userId, false, trx);
         const row = await db<ISessionRow>(TABLE)
             .where({ id: uuidToBinary(id) })
             .first();
@@ -17,8 +18,8 @@ export const SessionRepository = {
     },
 
 
-    async findAllByUserId(userId: string): Promise<ISession[]> {
-        const db = resolveDatabase(userId, true);
+    async findAllByUserId(userId: string, trx?: Knex.Transaction): Promise<ISession[]> {
+        const db = resolveDatabase(userId, true, trx);
         const rows = await db<ISessionRow>(TABLE)
             .where({ user_id: uuidToBinary(userId), revoked_at: null })
             .where('expires_at', '>', new Date())
@@ -32,8 +33,8 @@ export const SessionRepository = {
      * @param data The session data object having fields: id, userId, ipAddress, deviceInfo, expiresAt
      * @returns The newly created session
      */
-    async create(data: CreateNewSessionInput): Promise<ISession> {
-        const db = resolveDatabase(data.userId);
+    async create(data: CreateNewSessionInput, trx?: Knex.Transaction): Promise<ISession> {
+        const db = resolveDatabase(data.userId, false, trx);
         const row: CreateNewSessionRowInput = {
             id: uuidToBinary(data.id),
             user_id: uuidToBinary(data.userId),
@@ -51,8 +52,8 @@ export const SessionRepository = {
 
 
     /** Bumps lastActiveAt to now — call on each authenticated request/refresh to track session activity. */
-    async touch(id: string, userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async touch(id: string, userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const matchedCount = await db<ISessionRow>(TABLE)
             .where({ id: uuidToBinary(id) })
             .update({ last_active_at: new Date() });
@@ -61,8 +62,8 @@ export const SessionRepository = {
     },
 
 
-    async revoke(id: string, userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
+    async revoke(id: string, userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
         const matchedCount = await db<ISessionRow>(TABLE)
             .where({ id: uuidToBinary(id) })
             .update({ revoked_at: new Date() });
@@ -72,9 +73,9 @@ export const SessionRepository = {
 
 
     /** Revokes every active session belonging to a user — used for "logout everywhere". */
-    async revokeAllByUserId(userId: string): Promise<void> {
-        const db = resolveDatabase(userId);
-        const matchedCount = await db<ISessionRow>(TABLE)
+    async revokeAllByUserId(userId: string, trx?: Knex.Transaction): Promise<void> {
+        const db = resolveDatabase(userId, false, trx);
+        await db<ISessionRow>(TABLE)
             .where({ user_id: uuidToBinary(userId) })
             .whereNull('revoked_at')
             .update({ revoked_at: new Date() });
