@@ -135,11 +135,31 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
   return (
     <div className="stack-md">
       <section className="hero-band">
-        <h1 className="hero-headline">Book your exact seat before takeoff.</h1>
-        <p className="hero-lede">
-          Compare live flight schedules, filter aircraft cabins by extra legroom or exit row, and
-          lock your seat on a real-time fuselage map.
-        </p>
+        <div className="hero-top">
+          <div>
+            <h1 className="hero-headline">Book your exact seat before takeoff.</h1>
+            <p className="hero-lede">
+              Compare live flight schedules, filter aircraft cabins by extra legroom or exit row,
+              and lock your seat on a real-time fuselage map.
+            </p>
+          </div>
+
+          <div className="hero-preview-card" aria-hidden="true">
+            <div className="hero-preview-route">
+              <span>{from || 'DXB'}</span>
+              <span className="hero-preview-track" />
+              <span>{to || 'BLR'}</span>
+            </div>
+            <div style={{ fontSize: '0.84rem', color: 'rgba(248,250,252,0.85)' }}>
+              Live cabin seat maps · 10-minute atomic seat holds
+            </div>
+            <div className="hero-preview-pills">
+              <span className="hero-pill">Extra legroom</span>
+              <span className="hero-pill">Exit row</span>
+              <span className="hero-pill">Window &amp; aisle</span>
+            </div>
+          </div>
+        </div>
 
         <form className="search-dock stack-md" onSubmit={handleSubmit}>
           <div className="search-dock-grid">

@@ -25,6 +25,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return json as T;
 }
 
+export type BulkEntity =
+  | 'cities'
+  | 'airports'
+  | 'airlines'
+  | 'airplane-models'
+  | 'airplanes'
+  | 'schedules';
+
 export interface HealthResponse {
   status: string;
   paused?: boolean;
@@ -73,4 +81,10 @@ export const datagenApi = {
   listAirlines: () => request<Array<Record<string, unknown>>>('/admin/airlines'),
   listModels: () => request<Array<Record<string, unknown>>>('/admin/airplane-models'),
   listAirplanes: () => request<Array<Record<string, unknown>>>('/admin/airplanes'),
+
+  bulkUpsert: (entity: BulkEntity, items: unknown[]) =>
+    request<unknown>(`/admin/${entity}/bulk`, {
+      method: 'POST',
+      body: JSON.stringify(items),
+    }),
 };
