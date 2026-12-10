@@ -4,7 +4,8 @@
     "private": true,
     "scripts": {
         "dev": "ts-node-dev --respawn --require tsconfig-paths/register --project tsconfig.json src/index.ts",
-        "build": "tsc && tsc-alias"
+        "build": "tsc && tsc-alias",
+        "db:migrate": "ts-node-dev --exit-child --require tsconfig-paths/register --project tsconfig.json src/infrastructure/db/migrate.ts"
     },
     "dependencies": {
         "@aerolink/shared": "workspace:*",
