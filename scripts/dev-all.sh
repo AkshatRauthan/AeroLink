@@ -13,6 +13,8 @@ SERVICES=(
   "notification-service|http://127.0.0.1:7005/health|pnpm --filter @aerolink/notification-service dev"
   "gateway-service|http://127.0.0.1:7000/health|pnpm --filter @aerolink/gateway-service dev"
   "data-gen|http://127.0.0.1:7900/health|cd $ROOT_DIR/data-gen && go run ./cmd/datagen"
+  "frontend|http://127.0.0.1:3000|pnpm --filter @aerolink/frontend dev"
+  "data-gen-ui|http://127.0.0.1:3001|pnpm --filter @aerolink/data-gen-ui dev"
 )
 
 cmd="${1:-health}"
@@ -46,6 +48,17 @@ case "$cmd" in
       fi
     done
     ;;
+  status)
+    for entry in "${SERVICES[@]}"; do
+      IFS="|" read -r name _ _ <<< "$entry"
+      pid_file="$RUN_DIR/$name.pid"
+      if [[ -f "$pid_file" ]] && kill -0 "$(cat "$pid_file")" 2>/dev/null; then
+        echo "[UP]   $name (pid $(cat "$pid_file"))"
+      else
+        echo "[DOWN] $name"
+      fi
+    done
+    ;;
   health)
     failed=0
     for entry in "${SERVICES[@]}"; do
@@ -61,7 +74,7 @@ case "$cmd" in
     exit "$failed"
     ;;
   *)
-    echo "Usage: $0 {start|stop|health}"
+    echo "Usage: $0 {start|stop|status|health}"
     exit 1
     ;;
 esac
