@@ -1,53 +1,31 @@
-import { Router } from "express";
-import { createProxyMiddleware } from "http-proxy-middleware";
-
+import { Router } from 'express';
+import { CorrelationIdUtils } from '@aerolink/shared';
+import { ServerConfig } from '@root/config';
+import { requireAuth } from '@root/middlewares/auth.middleware';
+import { rateLimitMiddleware } from '@root/middlewares/rateLimit.middleware';
+import { proxyTo } from '@root/proxy/service-proxy';
 import healthRoutes from './health';
-import { ServerConfig } from "@root/config";
-import { CorrelationIdUtils } from "@aerolink/shared";
 
 const {
-    AUTH_SERVICE, BOOKING_SERVICE, FLIGHT_SERVICE,
-    PAYMENT_SERVICE, NOTIFICATION_SERVICE,
+    AUTH_SERVICE,
+    FLIGHT_SERVICE,
+    BOOKING_SERVICE,
+    PAYMENT_SERVICE,
 } = ServerConfig;
 
 const router: Router = Router();
 
-router.use("/health",
-    healthRoutes
-);
+router.use('/health', healthRoutes);
 
-router.use(
-    CorrelationIdUtils.requestIdMiddleware
-);
+router.use(CorrelationIdUtils.requestIdMiddleware);
+router.use(rateLimitMiddleware);
 
-router.use("/auth", createProxyMiddleware({
-    target: AUTH_SERVICE as string,
-    changeOrigin: true,
-    pathRewrite: { '^/auth': '' }
-}));
+// Public edge routes
+router.use('/api/v1/auth', proxyTo(AUTH_SERVICE));
+router.use('/api/v1/flights', proxyTo(FLIGHT_SERVICE));
 
-router.use("/bookings", createProxyMiddleware({
-    target: BOOKING_SERVICE as string,
-    changeOrigin: true,
-    pathRewrite: { '^/bookings': '' }
-}));
-
-router.use("/flights", createProxyMiddleware({
-    target: FLIGHT_SERVICE as string,
-    changeOrigin: true,
-    pathRewrite: { '^/flights': '' }
-}));
-
-router.use("/payments", createProxyMiddleware({
-    target: PAYMENT_SERVICE as string,
-    changeOrigin: true,
-    pathRewrite: { '^/payments': '' }
-}));
-
-router.use("/notifications", createProxyMiddleware({
-    target: NOTIFICATION_SERVICE as string,
-    changeOrigin: true,
-    pathRewrite: { '^/notifications': '' }
-}));
+// Protected routes (validated via auth-service gRPC ValidateToken)
+router.use('/api/v1/bookings', requireAuth, proxyTo(BOOKING_SERVICE));
+router.use('/api/v1/payments', requireAuth, proxyTo(PAYMENT_SERVICE));
 
 export default router;

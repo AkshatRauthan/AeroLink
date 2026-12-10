@@ -19,3 +19,25 @@ export const connectGatewayCache = async (): Promise<void> => {
 export const closeGatewayCacheConnection = async (): Promise<void> => {
     await gatewayRedisClient.quit();
 };
+
+const RATE_LIMIT_LUA = `
+local current = redis.call('INCR', KEYS[1])
+if current == 1 then
+    redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1]))
+end
+return current
+`;
+
+export const consumeRateLimit = async (
+    key: string,
+    limit: number,
+    windowSec: number,
+): Promise<{ allowed: boolean; current: number; remaining: number }> => {
+    const current = Number(await gatewayRedisClient.eval(RATE_LIMIT_LUA, 1, key, windowSec));
+    const remaining = Math.max(0, limit - current);
+    return {
+        allowed: current <= limit,
+        current,
+        remaining,
+    };
+};
