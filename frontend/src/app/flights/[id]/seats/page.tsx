@@ -24,7 +24,6 @@ export default function FlightSeatMapPage({
 
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
 
-  // Seat filters
   const [availableOnly, setAvailableOnly] = useState(false);
   const [extraLegroomOnly, setExtraLegroomOnly] = useState(false);
   const [exitRowOnly, setExitRowOnly] = useState(false);
@@ -103,6 +102,14 @@ export default function FlightSeatMapPage({
 
   const fareBreakdown = computeSeatFare(selectedSeat);
 
+  function resetFilters() {
+    setAvailableOnly(false);
+    setExtraLegroomOnly(false);
+    setExitRowOnly(false);
+    setSeatTypeFilter('ALL');
+    setCabinFilter('ALL');
+  }
+
   async function handleBookSeat() {
     if (!selectedSeat) return;
     if (!user) {
@@ -153,17 +160,17 @@ export default function FlightSeatMapPage({
       <div className="page-head">
         <div>
           <h1 className="page-title">
-            Seat map {flight ? `— ${flight.flightNumber}` : ''}
+            Choose your seat {flight ? `— ${flight.flightNumber}` : ''}
           </h1>
           <p className="page-sub">
             {seatData?.layout
-              ? `${seatData.layout.name} (${seatData.layout.totalSeats} seats) · ${matchingCount} matching`
+              ? `${seatData.layout.name} (${seatData.layout.totalSeats} seats) · ${matchingCount} matching filters`
               : `${matchingCount} matching seats`}
           </p>
         </div>
-        <Link href="/" className="btn btn--sm">
-          New search
-        </Link>
+        <button type="button" className="btn btn--sm" onClick={resetFilters}>
+          Reset seat filters
+        </button>
       </div>
 
       <div className="filter-bar" role="region" aria-label="Seat filters">
@@ -231,7 +238,9 @@ export default function FlightSeatMapPage({
       {error && <p className="notice notice--error">{error}</p>}
 
       <div className="seat-workspace">
-        <div>
+        <div className="aircraft-fuselage">
+          <div className="cockpit-nose">Front of aircraft · Cockpit</div>
+
           {zones.map((zone) => {
             const rowMap = seatsByZone.get(zone.id);
             const aisleSet = new Set(zone.aislesAfterColumns || []);
@@ -254,7 +263,7 @@ export default function FlightSeatMapPage({
                     <span className="row-label" />
                     {zone.columns.map((col) => (
                       <span key={col} style={{ display: 'contents' }}>
-                        <span className="row-label" style={{ width: 46, textAlign: 'center' }}>
+                        <span className="row-label" style={{ width: 48, textAlign: 'center' }}>
                           {col}
                         </span>
                         {aisleSet.has(col) && <span className="aisle-gap" />}
@@ -264,6 +273,9 @@ export default function FlightSeatMapPage({
 
                   {rows.map((rowNo) => {
                     const cols = rowMap?.get(rowNo);
+                    const rowSeats = Array.from(cols?.values() ?? []);
+                    const hasExitInRow = rowSeats.some((s) => s.isExitRow);
+
                     return (
                       <div key={rowNo} className="seat-row">
                         <span className="row-label">{rowNo}</span>
@@ -281,6 +293,7 @@ export default function FlightSeatMapPage({
                           const unavailable = seat.status !== 'available' || seat.isBlocked;
                           const isSelected = seat.seatDefinitionId === selectedSeatId;
                           const isDimmed = !matchesFilters(seat);
+                          const seatFare = computeSeatFare(seat);
                           const classes = [
                             'seat-btn',
                             seat.hasExtraLegroom ? 'is-extra' : '',
@@ -301,7 +314,7 @@ export default function FlightSeatMapPage({
                                 className={classes}
                                 disabled={unavailable}
                                 aria-pressed={isSelected}
-                                title={`${seat.seatNumber} · ${seat.cabinClass} · ${seat.seatType}${seat.hasExtraLegroom ? ' · Extra legroom' : ''}${seat.isExitRow ? ' · Exit row' : ''} · ${seat.isBlocked ? 'blocked' : seat.status}`}
+                                title={`${seat.seatNumber} · ${seat.cabinClass} · ${seat.seatType} · ${seatFare.currency} ${seatFare.total}${seat.hasExtraLegroom ? ' · Extra legroom' : ''}${seat.isExitRow ? ' · Exit row' : ''} · ${seat.isBlocked ? 'blocked' : seat.status}`}
                                 onClick={() => setSelectedSeatId(seat.seatDefinitionId)}
                               >
                                 <span>{seat.seatNumber}</span>
@@ -311,6 +324,7 @@ export default function FlightSeatMapPage({
                             </span>
                           );
                         })}
+                        {hasExitInRow && <span className="exit-tag">Exit</span>}
                       </div>
                     );
                   })}
@@ -323,7 +337,10 @@ export default function FlightSeatMapPage({
         <aside className="plate sticky-summary stack-md">
           <h2>Seat selection</h2>
           {!selectedSeat ? (
-            <p>Select any available seat from the cabin map to inspect tags and lock your fare.</p>
+            <p>
+              Tap any available seat on the aircraft map to preview legroom tags, exit status, and
+              exact fare.
+            </p>
           ) : (
             <div className="stack-sm">
               <div className="row-between">
@@ -380,7 +397,7 @@ export default function FlightSeatMapPage({
             {holding
               ? 'Locking seat...'
               : user
-                ? 'Hold seat and checkout'
+                ? 'Proceed to checkout'
                 : 'Sign in to hold seat'}
           </button>
         </aside>

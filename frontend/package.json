@@ -1,5 +1,5 @@
 {
-  "name": "@aerolink/web",
+  "name": "@aerolink/frontend",
   "version": "1.0.0",
   "private": true,
   "scripts": {
