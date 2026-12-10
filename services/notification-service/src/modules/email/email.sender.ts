@@ -35,7 +35,10 @@ export interface SendEmailInput {
 }
 
 export async function sendEmail(input: SendEmailInput): Promise<{ messageId: string }> {
-    const from = process.env.SMTP_FROM || 'AeroLink <no-reply@aerolink.dev>';
+    const from =
+        process.env.MAIL_FROM?.trim() ||
+        process.env.SMTP_FROM?.trim() ||
+        'AeroLink <no-reply@aerolink.dev>';
     const info = await getTransporter().sendMail({
         from,
         to: input.to,
