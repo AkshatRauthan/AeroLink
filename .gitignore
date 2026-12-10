@@ -93,3 +93,4 @@ test-results/
 .tmp/
 *.tgz
 *.tar.gz
+.hallmark
