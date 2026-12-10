@@ -167,7 +167,7 @@ export const PaymentService = {
             currency: existing.currency,
         });
 
-        return runPaymentShardTransaction(bookingId, async (trx) => {
+        const refunded = await runPaymentShardTransaction(bookingId, async (trx) => {
             const locked = await PaymentRepository.findById(trx, paymentId, true);
             if (!locked) {
                 throw new CustomError(`Payment ${paymentId} not found`, StatusCodes.NOT_FOUND);
@@ -182,5 +182,15 @@ export const PaymentService = {
                 attemptNo: 3,
             });
         });
+
+        try {
+            await BookingClient.cancelBooking(bookingId, existing.flightId, userId);
+        } catch (cancelErr) {
+            Logger.warn(`[payment-refund] cancelBooking skipped or failed for ${bookingId}`, {
+                message: cancelErr instanceof Error ? cancelErr.message : String(cancelErr),
+            });
+        }
+
+        return refunded;
     },
 };
