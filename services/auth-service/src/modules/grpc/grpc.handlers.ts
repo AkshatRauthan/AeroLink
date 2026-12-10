@@ -110,10 +110,10 @@ export const getUserHandler: grpc.handleUnaryCall<AuthProto.GetUserRequest, Auth
             email: user.email,
             phoneNo: user.phoneNo,
             role: user.role,
-            firstName: profile.firstName,
-            middleName: profile.middleName ?? '',
-            lastName: profile.lastName,
-            address: profile.address ?? '',
+            firstName: profile?.firstName ?? '',
+            middleName: profile?.middleName ?? '',
+            lastName: profile?.lastName ?? '',
+            address: profile?.address ?? '',
         });
     } catch (error) {
         Logger.warn('gRPC GetUser failed', {

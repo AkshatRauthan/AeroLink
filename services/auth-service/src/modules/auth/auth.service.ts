@@ -107,25 +107,24 @@ export const AuthService = {
     },
 
 
-    async getMe(userId: string): Promise<{ user: ISanitisedUser, profile: ISanitisedUserProfile }> {
+    async getMe(userId: string): Promise<{ user: ISanitisedUser, profile: ISanitisedUserProfile | null }> {
         const user = await UserRepository.findById(userId);
         if (!user) {
             throw new CustomError("User with the given id do not exist", StatusCodes.NOT_FOUND);
         }
 
         const profile = await UserProfileRepository.findById(userId);
-        if (!profile) {
-            throw new CustomError("User profile creation request failed", StatusCodes.INTERNAL_SERVER_ERROR);
-        }
 
         return {
             user: {
                 id: userId, email: user.email, phoneNo: user.phoneNo, role: user.role
             },
-            profile: {
-                id: userId, address: profile.address,
-                firstName: profile.firstName, middleName: profile.middleName, lastName: profile.lastName
-            },
+            profile: profile
+                ? {
+                    id: userId, address: profile.address,
+                    firstName: profile.firstName, middleName: profile.middleName, lastName: profile.lastName
+                }
+                : null,
         };
     },
 
