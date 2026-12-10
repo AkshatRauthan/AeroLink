@@ -25,6 +25,31 @@ importers:
         specifier: 20.11.5
         version: 20.11.5
 
+  data-gen-ui:
+    dependencies:
+      next:
+        specifier: ^15.1.0
+        version: 15.5.29(@types/node@20.11.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^20.11.5
+        version: 20.11.5
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.3.0(@types/react@19.3.3)
+      typescript:
+        specifier: ^5.3.3
+        version: 5.3.3
+
   frontend:
     dependencies:
       next:
