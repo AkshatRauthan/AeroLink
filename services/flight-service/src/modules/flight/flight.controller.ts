@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { StatusCodes } from 'http-status-codes';
 import type { Request, Response, NextFunction } from 'express';
 import { CustomError } from '@aerolink/shared';
+import { AirportRepository } from '@root/modules/airport/airport.repository';
 import { FlightService } from './flight.service';
 
 const SearchQuerySchema = z.object({
@@ -59,6 +60,19 @@ export const FlightController = {
 
             const seats = await FlightService.getFlightSeats(parsed.data.id);
             res.status(StatusCodes.OK).json({ success: true, data: seats });
+        } catch (err) {
+            next(err);
+        }
+    },
+
+    async listAirports(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+            const limitRaw = typeof req.query.limit === 'string' ? Number(req.query.limit) : 50;
+            const limit = Number.isFinite(limitRaw) ? limitRaw : 50;
+
+            const airports = await AirportRepository.searchWithCity(q, limit);
+            res.status(StatusCodes.OK).json({ success: true, data: airports });
         } catch (err) {
             next(err);
         }

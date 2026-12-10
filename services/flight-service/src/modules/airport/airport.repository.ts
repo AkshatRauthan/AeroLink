@@ -1,6 +1,6 @@
 import type { Knex } from 'knex';
 
-import { uuidToBinary } from '@aerolink/shared';
+import { binaryToUuid, uuidToBinary } from '@aerolink/shared';
 import { flightCache, FlightCacheKeys, FlightCacheTTL } from '@root/infrastructure/cache';
 import { getFlightReadPool, onAllFlightShards } from '@root/infrastructure/db';
 
@@ -80,5 +80,63 @@ export const AirportRepository = {
         await Promise.allSettled(
             airports.map((a) => flightCache.invalidate(FlightCacheKeys.airportByIata(a.iataCode))),
         );
+    },
+
+
+    async searchWithCity(query?: string, limit = 50): Promise<Array<{
+        id: string;
+        iataCode: string;
+        name: string;
+        timezone: string;
+        cityName: string;
+        cityCode: string;
+        countryCode: string;
+    }>> {
+        const db = getFlightReadPool(0);
+        const q = query?.trim().toLowerCase();
+
+        const builder = db(AIRPORT_TABLE)
+            .join('cities', 'airports.city_id', 'cities.id')
+            .select(
+                'airports.id',
+                'airports.iata_code',
+                'airports.name',
+                'airports.timezone',
+                'cities.name as city_name',
+                'cities.city_code',
+                'cities.country_code',
+            )
+            .orderBy('airports.iata_code')
+            .limit(Math.min(Math.max(limit, 1), 200));
+
+        if (q) {
+            const pattern = `%${q}%`;
+            builder.where((qb) => {
+                qb.whereRaw('LOWER(airports.iata_code) LIKE ?', [pattern])
+                    .orWhereRaw('LOWER(airports.name) LIKE ?', [pattern])
+                    .orWhereRaw('LOWER(cities.name) LIKE ?', [pattern])
+                    .orWhereRaw('LOWER(cities.city_code) LIKE ?', [pattern]);
+            });
+        }
+
+        const rows = await builder as Array<{
+            id: Buffer;
+            iata_code: string;
+            name: string;
+            timezone: string;
+            city_name: string;
+            city_code: string;
+            country_code: string;
+        }>;
+
+        return rows.map((row) => ({
+            id: binaryToUuid(row.id),
+            iataCode: row.iata_code,
+            name: row.name,
+            timezone: row.timezone,
+            cityName: row.city_name,
+            cityCode: row.city_code,
+            countryCode: row.country_code,
+        }));
     },
 }

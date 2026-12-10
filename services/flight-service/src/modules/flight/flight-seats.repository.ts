@@ -44,13 +44,14 @@ export const FlightSeatRepository = {
     async updateSeatStatus(
         db: DbHandle,
         flightId: string,
-        seatDefinitionId: string,
+        seatIdOrDefId: string,
         status: FlightSeatStatus,
     ): Promise<number> {
+        const seatBin = uuidToBinary(seatIdOrDefId);
         return db(TABLE)
-            .where({
-                flight_id: uuidToBinary(flightId),
-                seat_definition_id: uuidToBinary(seatDefinitionId),
+            .where({ flight_id: uuidToBinary(flightId) })
+            .andWhere((qb) => {
+                qb.where({ seat_definition_id: seatBin }).orWhere({ id: seatBin });
             })
             .update({
                 status,

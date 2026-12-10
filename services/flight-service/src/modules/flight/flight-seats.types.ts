@@ -1,3 +1,5 @@
+import type { CabinClassType, DeckType, SeatTypeType } from '@root/modules/cabin-layout/cabin-layout.types';
+
 export enum FlightSeatStatus {
     AVAILABLE = 'available',
     HELD = 'held',
@@ -35,4 +37,19 @@ export interface FlightSeat {
     heldUntil: Date | null;
     createdAt: Date;
     updatedAt: Date;
+}
+
+export interface EnrichedFlightSeat extends FlightSeat {
+    cabinZoneId: string | null;
+    zoneName: string | null;
+    cabinClass: CabinClassType | null;
+    deck: DeckType | null;
+    seatNumber: string | null;
+    rowNumber: number | null;
+    columnLetter: string | null;
+    columnOrder: number | null;
+    seatType: SeatTypeType | null;
+    isBlocked: boolean;
+    isExitRow: boolean;
+    hasExtraLegroom: boolean;
 }

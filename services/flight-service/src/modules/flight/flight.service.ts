@@ -8,13 +8,15 @@ import {
     runFlightShardTransaction,
 } from '@root/infrastructure/db';
 import { AirportRepository } from '@root/modules/airport/airport.repository';
+import { AirplaneRepository } from '@root/modules/airplane/airplane.repository';
 import { CabinLayoutRepository } from '@root/modules/cabin-layout/cabin-layout.repository';
+import type { ICabinZone } from '@root/modules/cabin-layout/cabin-layout.types';
 import { ProcessedEventRepository } from '@root/modules/ingestion/processed-event.repository';
 import { FlightRepository } from './flight.repository';
 import { FlightSeatRepository } from './flight-seats.repository';
 import { FlightFareRepository, type FlightFare } from './flight-fares.repository';
 import type { Flight, FlightStatus } from './flight.types';
-import { FlightSeatStatus, type FlightSeat } from './flight-seats.types';
+import { FlightSeatStatus, type EnrichedFlightSeat } from './flight-seats.types';
 
 export interface FlightCreatedEventPayload {
     id: string;
@@ -186,11 +188,19 @@ export const FlightService = {
 
     async getFlightSeats(flightId: string): Promise<{
         flightId: string;
-        seats: FlightSeat[];
+        layout: { id: string; name: string; totalSeats: number } | null;
+        zones: ICabinZone[];
+        seats: EnrichedFlightSeat[];
         fare: FlightFare | null;
     }> {
         const cacheKey = FlightCacheKeys.seatAvailability(flightId);
-        const cached = await flightCache.get<{ flightId: string; seats: FlightSeat[]; fare: FlightFare | null }>(cacheKey);
+        const cached = await flightCache.get<{
+            flightId: string;
+            layout: { id: string; name: string; totalSeats: number } | null;
+            zones: ICabinZone[];
+            seats: EnrichedFlightSeat[];
+            fare: FlightFare | null;
+        }>(cacheKey);
         if (cached) return cached;
 
         const db = resolveDatabase(flightId, true);
@@ -199,12 +209,54 @@ export const FlightService = {
             throw new CustomError(`Flight ${flightId} not found`, StatusCodes.NOT_FOUND);
         }
 
-        const [seats, fare] = await Promise.all([
+        const [seats, fare, airplane] = await Promise.all([
             FlightSeatRepository.findByFlightId(db, flightId),
             FlightFareRepository.findByFlightId(db, flightId),
+            AirplaneRepository.findById(flight.airplaneId),
         ]);
 
-        const result = { flightId, seats, fare };
+        const layoutFull = airplane?.cabinLayoutId
+            ? await CabinLayoutRepository.findFullById(airplane.cabinLayoutId)
+            : null;
+
+        const zoneById = new Map((layoutFull?.zones ?? []).map((z) => [z.id, z]));
+        const defById = new Map((layoutFull?.seats ?? []).map((s) => [s.id, s]));
+
+        const enrichedSeats: EnrichedFlightSeat[] = seats
+            .map((seat) => {
+                const def = defById.get(seat.seatDefinitionId);
+                const zone = def ? zoneById.get(def.cabinZoneId) : undefined;
+                return {
+                    ...seat,
+                    cabinZoneId: def?.cabinZoneId ?? null,
+                    zoneName: zone?.name ?? null,
+                    cabinClass: zone?.class ?? null,
+                    deck: zone?.deck ?? null,
+                    seatNumber: def?.seatNumber ?? null,
+                    rowNumber: def?.rowNumber ?? null,
+                    columnLetter: def?.columnLetter ?? null,
+                    columnOrder: def?.columnOrder ?? null,
+                    seatType: def?.seatType ?? null,
+                    isBlocked: def?.isBlocked ?? false,
+                    isExitRow: def?.isExitRow ?? false,
+                    hasExtraLegroom: def?.hasExtraLegroom ?? false,
+                };
+            })
+            .sort((a, b) => {
+                const rowDiff = (a.rowNumber ?? 9999) - (b.rowNumber ?? 9999);
+                if (rowDiff !== 0) return rowDiff;
+                return (a.columnOrder ?? 9999) - (b.columnOrder ?? 9999);
+            });
+
+        const result = {
+            flightId,
+            layout: layoutFull
+                ? { id: layoutFull.id, name: layoutFull.name, totalSeats: layoutFull.totalSeats }
+                : null,
+            zones: layoutFull?.zones ?? [],
+            seats: enrichedSeats,
+            fare,
+        };
         await flightCache.set(cacheKey, result, FlightCacheTTL.seatAvailability);
         return result;
     },
