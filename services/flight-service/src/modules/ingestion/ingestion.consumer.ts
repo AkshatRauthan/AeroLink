@@ -81,6 +81,26 @@ async function handlePriceMessage(raw: unknown): Promise<void> {
     await FlightService.ingestPriceUpdated(env.eventId, env.flightId, env.payload as never, new Date(env.occurredAt));
 }
 
+async function handleBookingEventMessage(raw: unknown): Promise<void> {
+    const env = EnvelopeSchema.parse(raw);
+    const payload = (env.payload && typeof env.payload === 'object' ? env.payload : {}) as {
+        flightId?: string;
+        seatId?: string;
+        seatDefinitionId?: string;
+    };
+    const flightId = env.flightId || payload.flightId;
+    const seatId = payload.seatDefinitionId || payload.seatId;
+    if (!flightId || !seatId) return;
+
+    if (
+        env.eventType === 'booking.confirmed' ||
+        env.eventType === 'booking.cancelled' ||
+        env.eventType === 'booking.expired'
+    ) {
+        await FlightService.ingestBookingSeatEvent(env.eventId, env.eventType, flightId, seatId);
+    }
+}
+
 async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 5, baseDelayMs = 150): Promise<T> {
     let lastErr: unknown;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -104,5 +124,6 @@ export async function startIngestionConsumers(): Promise<void> {
         KafkaConsumer.consumeTopic(Topics.airlineConfig, `${GROUP_ID}-airline`, (msg) => withRetry(() => handleAirlineConfigMessage(msg))),
         KafkaConsumer.consumeTopic(Topics.flightDataGenerated, `${GROUP_ID}-flights`, (msg) => withRetry(() => handleFlightMessage(msg))),
         KafkaConsumer.consumeTopic(Topics.priceUpdated, `${GROUP_ID}-prices`, (msg) => withRetry(() => handlePriceMessage(msg))),
+        KafkaConsumer.consumeTopic(Topics.bookingEvents, `${GROUP_ID}-bookings`, (msg) => withRetry(() => handleBookingEventMessage(msg))),
     ]);
 }

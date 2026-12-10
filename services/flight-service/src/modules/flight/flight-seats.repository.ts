@@ -40,4 +40,22 @@ export const FlightSeatRepository = {
         const rows = await query.orderBy('id');
         return rows.map(toFlightSeats);
     },
+
+    async updateSeatStatus(
+        db: DbHandle,
+        flightId: string,
+        seatDefinitionId: string,
+        status: FlightSeatStatus,
+    ): Promise<number> {
+        return db(TABLE)
+            .where({
+                flight_id: uuidToBinary(flightId),
+                seat_definition_id: uuidToBinary(seatDefinitionId),
+            })
+            .update({
+                status,
+                held_until: null,
+                updated_at: db.fn.now(),
+            });
+    },
 };

@@ -14,7 +14,7 @@ import { FlightRepository } from './flight.repository';
 import { FlightSeatRepository } from './flight-seats.repository';
 import { FlightFareRepository, type FlightFare } from './flight-fares.repository';
 import type { Flight, FlightStatus } from './flight.types';
-import type { FlightSeat } from './flight-seats.types';
+import { FlightSeatStatus, type FlightSeat } from './flight-seats.types';
 
 export interface FlightCreatedEventPayload {
     id: string;
@@ -341,6 +341,28 @@ export const FlightService = {
                 flightCache.invalidate(FlightCacheKeys.flightDetails(flightId)),
                 flightCache.invalidate(FlightCacheKeys.seatAvailability(flightId)),
             ]);
+        }
+    },
+
+    async ingestBookingSeatEvent(
+        eventId: string,
+        eventType: 'booking.confirmed' | 'booking.cancelled' | 'booking.expired',
+        flightId: string,
+        seatId: string,
+    ): Promise<void> {
+        const nextStatus =
+            eventType === 'booking.confirmed' ? FlightSeatStatus.BOOKED : FlightSeatStatus.AVAILABLE;
+
+        let updatedCount = 0;
+        await runFlightShardTransaction(flightId, async (trx) => {
+            const firstTime = await ProcessedEventRepository.markProcessed(trx, eventId, eventType);
+            if (!firstTime) return;
+
+            updatedCount = await FlightSeatRepository.updateSeatStatus(trx, flightId, seatId, nextStatus);
+        });
+
+        if (updatedCount > 0) {
+            await flightCache.invalidate(FlightCacheKeys.seatAvailability(flightId));
         }
     },
 };
