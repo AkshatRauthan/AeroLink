@@ -13,6 +13,9 @@ export const AuthCacheKeys = {
 
     // UserId -> Sessions: Sorted Set
     userSessions: (userId: string) => `AUTH_SERVICE::sessions:${userId}`,
+
+    // UserId -> Email OTP hash
+    emailOtp: (userId: string) => `AUTH_SERVICE::otp:email:${userId}`,
 };
 
 export const AuthCacheTTL = {
@@ -25,4 +28,7 @@ export const AuthCacheTTL = {
 
     // UserId -> Sessions: Sorted Set
     userSessionTTL: AuthCacheTTLConfig.UserSessionsLookupTTL,
+
+    // Email OTP: 10 minutes
+    emailOtpTTL: 600,
 };

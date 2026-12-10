@@ -117,4 +117,31 @@ export const AuthController = {
         }
     },
 
+
+    async requestEmailOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const user = req.user as AuthenticatedUser;
+            const result = await AuthService.requestEmailVerificationOtp(user.userId);
+            res
+                .status(StatusCodes.OK)
+                .json(successResponse(result, "Verification OTP sent to your email"));
+        } catch (error) {
+            next(error);
+        }
+    },
+
+
+    async verifyEmailOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const user = req.user as AuthenticatedUser;
+            const { otp } = req.body as { otp: string };
+            const result = await AuthService.verifyEmailOtp(user.userId, otp);
+            res
+                .status(StatusCodes.OK)
+                .json(successResponse(result, "Email verified successfully"));
+        } catch (error) {
+            next(error);
+        }
+    },
+
 }

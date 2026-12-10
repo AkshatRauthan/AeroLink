@@ -54,4 +54,18 @@ router.post(
 );
 
 
+// POST /api/v1/auth/verify-email/request -> Send 6-digit email verification OTP
+router.post(
+   "/verify-email/request",
+   AuthController.requestEmailOtp,
+);
+
+
+// POST /api/v1/auth/verify-email/confirm -> Confirm 6-digit email verification OTP
+router.post(
+   "/verify-email/confirm",
+   AuthController.verifyEmailOtp,
+);
+
+
 export default router;

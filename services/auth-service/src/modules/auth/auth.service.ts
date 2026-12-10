@@ -1,8 +1,10 @@
+import crypto from 'crypto';
 import argon2 from 'argon2';
 import { uuidv7 } from 'uuidv7';
 import { StatusCodes } from 'http-status-codes';
 
 import { CustomError } from '@aerolink/shared';
+import { RabbitMQPublisher, RebbitMQConfig } from '@aerolink/shared/messaging';
 import { AuthCache, AuthCacheKeys, AuthCacheTTL } from '@root/infrastructure/cache';
 import { runAuthShardTransaction } from '@root/infrastructure/db';
 import { CreateSessionInput, SessionService, SessionTokenPair } from '@root/modules/session';
@@ -136,6 +138,70 @@ export const AuthService = {
 
     async logoutUser(sessionId: string, userId: string): Promise<void> {
         await SessionService.revokeSession(sessionId, userId);
+    },
+
+
+    async requestEmailVerificationOtp(userId: string): Promise<{ expiresInSeconds: number }> {
+        const user = await UserRepository.findById(userId);
+        if (!user) {
+            throw new CustomError("User not found", StatusCodes.NOT_FOUND, true);
+        }
+        if (user.emailVerified) {
+            throw new CustomError("Email is already verified", StatusCodes.BAD_REQUEST, true);
+        }
+
+        const otp = crypto.randomInt(100000, 1000000).toString();
+        const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+
+        await AuthCache.set(AuthCacheKeys.emailOtp(userId), otpHash, AuthCacheTTL.emailOtpTTL);
+
+        await RabbitMQPublisher.publishToQueue(RebbitMQConfig.Queues.authEmailOtp, {
+            eventId: `auth.email.otp:${userId}:${Date.now()}`,
+            eventType: 'auth.email.otp',
+            payload: {
+                userId,
+                email: user.email,
+                otp,
+                expiresMinutes: Math.floor(AuthCacheTTL.emailOtpTTL / 60),
+            },
+        });
+
+        return { expiresInSeconds: AuthCacheTTL.emailOtpTTL };
+    },
+
+
+    async verifyEmailOtp(userId: string, otp: string): Promise<{ emailVerified: boolean }> {
+        const cleanOtp = String(otp ?? '').trim();
+        if (!/^\d{6}$/.test(cleanOtp)) {
+            throw new CustomError("Invalid 6-digit OTP format", StatusCodes.BAD_REQUEST, true);
+        }
+
+        const user = await UserRepository.findById(userId);
+        if (!user) {
+            throw new CustomError("User not found", StatusCodes.NOT_FOUND, true);
+        }
+        if (user.emailVerified) {
+            return { emailVerified: true };
+        }
+
+        const storedHash = await AuthCache.get<string>(AuthCacheKeys.emailOtp(userId));
+        if (!storedHash) {
+            throw new CustomError("OTP expired or not requested", StatusCodes.BAD_REQUEST, true);
+        }
+
+        const incomingHash = crypto.createHash('sha256').update(cleanOtp).digest('hex');
+        const matches =
+            storedHash.length === incomingHash.length &&
+            crypto.timingSafeEqual(Buffer.from(storedHash, 'hex'), Buffer.from(incomingHash, 'hex'));
+
+        if (!matches) {
+            throw new CustomError("Invalid OTP", StatusCodes.BAD_REQUEST, true);
+        }
+
+        await UserRepository.markEmailVerified(userId, user.email);
+        await AuthCache.invalidate(AuthCacheKeys.emailOtp(userId));
+
+        return { emailVerified: true };
     },
 
 }

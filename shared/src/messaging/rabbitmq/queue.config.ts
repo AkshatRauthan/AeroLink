@@ -5,6 +5,7 @@
 export const Queues = {
     bookingConfirmed: 'booking.confirmed',
     bookingCancelled: 'booking.cancelled',
+    authEmailOtp: 'auth.email.otp',
 };
 
 // Every primary queue gets a matching retry and dead-letter queue.
