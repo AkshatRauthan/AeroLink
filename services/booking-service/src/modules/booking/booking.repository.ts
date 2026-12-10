@@ -80,4 +80,23 @@ export const BookingRepository = {
 
         return rows.map(toBookingRecord);
     },
+
+    async findByUserId(
+        db: Knex,
+        userId: string,
+        status?: BookingStatus,
+        limit = 50,
+    ): Promise<BookingRecord[]> {
+        const query = db<BookingRow>(TABLE)
+            .where({ user_id: uuidToBinary(userId) })
+            .orderBy('created_at', 'desc')
+            .limit(Math.min(Math.max(limit, 1), 100));
+
+        if (status) {
+            query.andWhere({ status });
+        }
+
+        const rows = await query;
+        return rows.map(toBookingRecord);
+    },
 };

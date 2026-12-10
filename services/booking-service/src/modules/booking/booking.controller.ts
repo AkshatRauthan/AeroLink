@@ -117,4 +117,26 @@ export const BookingController = {
             next(err);
         }
     },
+
+    async listByUser(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const userId = resolveUserId(req);
+            const statusParam = typeof req.query.status === 'string' ? req.query.status.toUpperCase() : undefined;
+            const StatusSchema = z
+                .enum(['PENDING', 'PAYMENT_PROCESSING', 'CONFIRMED', 'CANCELLED', 'EXPIRED'])
+                .optional();
+            const parsedStatus = StatusSchema.safeParse(statusParam);
+            if (!parsedStatus.success) {
+                throw new CustomError('Invalid booking status filter', StatusCodes.BAD_REQUEST);
+            }
+
+            const limitRaw = typeof req.query.limit === 'string' ? Number(req.query.limit) : 50;
+            const limit = Number.isFinite(limitRaw) ? limitRaw : 50;
+
+            const bookings = await BookingService.listUserBookings(userId, parsedStatus.data, limit);
+            res.status(StatusCodes.OK).json({ success: true, data: bookings });
+        } catch (err) {
+            next(err);
+        }
+    },
 };

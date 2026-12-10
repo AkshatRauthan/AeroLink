@@ -4,6 +4,7 @@ import { CustomError, Logger } from '@aerolink/shared';
 import { ServerConfig } from '@root/config';
 import {
     getBookingReadDatabase,
+    onAllBookingShards,
     runBookingAllShardsTransaction,
     runBookingShardTransaction,
 } from '@root/infrastructure/db';
@@ -12,7 +13,7 @@ import { SeatRepository } from './seat.repository';
 import { IdempotencyRepository } from './idempotency.repository';
 import { OutboxRepository } from './outbox.repository';
 import { CABIN_CLASS_CODE, FlightClient } from './flight-client';
-import type { BookingRecord, CreateBookingInput } from './booking.types';
+import type { BookingRecord, BookingStatus, CreateBookingInput } from './booking.types';
 
 export const BookingService = {
     async createBooking(input: CreateBookingInput): Promise<{ booking: BookingRecord; replayed: boolean }> {
@@ -59,7 +60,7 @@ export const BookingService = {
             }
 
             const claimedSeat = await SeatRepository.lockAndClaimSeat(trx, {
-                seatId: input.seatDefinitionId,
+                seatId: remoteSeat.id,
                 flightId: input.flightId,
                 seatNo: input.seatNo,
                 seatClass,
@@ -83,6 +84,7 @@ export const BookingService = {
                     flightId: booking.flightId,
                     userId: booking.userId,
                     seatId: claimedSeat.id,
+                    seatDefinitionId: input.seatDefinitionId,
                     seatNo: input.seatNo,
                     seatCount: 1,
                     totalAmount: authoritativePrice,
@@ -109,6 +111,16 @@ export const BookingService = {
             throw new CustomError(`Booking ${bookingId} not found`, StatusCodes.NOT_FOUND);
         }
         return booking;
+    },
+
+    async listUserBookings(userId: string, status?: BookingStatus, limit = 50): Promise<BookingRecord[]> {
+        const shardResults = await onAllBookingShards((db) =>
+            BookingRepository.findByUserId(db, userId, status, limit),
+        );
+        return shardResults
+            .flat()
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, limit);
     },
 
     async confirmBooking(bookingId: string, flightId: string): Promise<BookingRecord> {
