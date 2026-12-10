@@ -16,7 +16,7 @@ export async function up(knex: Knex): Promise<void> {
         table.datetime('held_until').nullable();
 
         table.datetime('created_at').defaultTo(knex.fn.now());
-        table.datetime('created_at').defaultTo(knex.fn.now());
+        table.datetime('updated_at').defaultTo(knex.fn.now());
 
         table.foreign('flight_id', 'fk_flight_seats_flight_id').references('id').inTable('flights');
         table.foreign('seat_definition_id', 'fk_flight_seats_seat_definition_id').references('id').inTable('seat_definitions');

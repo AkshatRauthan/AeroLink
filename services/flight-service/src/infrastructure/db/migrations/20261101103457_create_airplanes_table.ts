@@ -1,11 +1,11 @@
 import type { Knex } from "knex";
 
 export async function up(knex: Knex): Promise<void> {
-    await knex.schema.createTable('airplane_models', (table) => {
+    await knex.schema.createTable('airplanes', (table) => {
         table.binary('id', 16).primary();
         table.string('tail_number', 12).notNullable().unique();
 
-        table.string('airline_id', 100).notNullable()
+        table.binary('airline_id', 16).notNullable()
             .references('id').inTable('airlines').onDelete('RESTRICT');
 
         table.binary('airplane_model_id', 16).notNullable()
@@ -14,7 +14,7 @@ export async function up(knex: Knex): Promise<void> {
         table.binary('cabin_layout_id', 16).notNullable()
             .references('id').inTable('cabin_layouts').onDelete('RESTRICT');
 
-        table.enum('status', []).defaultTo('');
+        table.enum('status', ['ACTIVE', 'MAINTENANCE', 'RETIRED']).notNullable().defaultTo('ACTIVE');
         table.timestamp('created_at').notNullable().defaultTo(knex.fn.now());
         table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now());
     });
@@ -22,5 +22,5 @@ export async function up(knex: Knex): Promise<void> {
 
 
 export async function down(knex: Knex): Promise<void> {
-    await knex.schema.dropTableIfExists('airplane_models');
+    await knex.schema.dropTableIfExists('airplanes');
 }

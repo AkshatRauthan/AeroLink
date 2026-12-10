@@ -19,7 +19,7 @@ func NewProducer(brokers []string, pool *pgxpool.Pool) (*Producer, error) {
 	client, err := kgo.NewClient(
 		kgo.SeedBrokers(brokers...),
 		kgo.AllowAutoTopicCreation(),
-		kgo.ProducerBatchCompression(kgo.SnappyCompression()),
+		kgo.ProducerBatchCompression(kgo.GzipCompression()),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("create kafka client: %w", err)

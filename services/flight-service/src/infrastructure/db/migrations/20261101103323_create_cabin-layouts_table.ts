@@ -8,7 +8,7 @@ export async function up(knex: Knex): Promise<void> {
             .references('id').inTable('airplane_models').onDelete('RESTRICT');
 
         table.string('name', 100).notNullable();
-        table.string('airline_id', 100).notNullable()
+        table.binary('airline_id', 16).notNullable()
             .references('id').inTable('airlines').onDelete('RESTRICT');
 
         table.smallint('total_seats').unsigned().notNullable();
