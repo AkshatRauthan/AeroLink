@@ -1,4 +1,6 @@
 import { createHash } from 'crypto';
+import type { Knex } from 'knex';
+import { runTransaction } from '@aerolink/shared/db';
 import { BOOKING_SHARD_COUNT } from './booking-shard.config';
 import { getBookingReadPool, getBookingShardPool } from './booking-db.manager';
 
@@ -14,3 +16,9 @@ export const getBookingShard = (flightId: string) =>
 /** Use only for stale-tolerant Booking reads such as booking history. */
 export const getBookingReadDatabase = (flightId: string) =>
     getBookingReadPool(getBookingShardIndex(flightId));
+
+/** Runs work inside an ACID transaction on the primary pool for flightId's shard. */
+export const runBookingShardTransaction = <T>(
+    flightId: string,
+    work: (trx: Knex.Transaction) => Promise<T>,
+): Promise<T> => runTransaction(getBookingShard(flightId).primary, work);
