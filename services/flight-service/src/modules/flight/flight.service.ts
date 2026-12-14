@@ -1,5 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import { CustomError, Logger } from '@aerolink/shared';
+import { ServerConfig } from '@root/config';
 import { flightCache, FlightCacheKeys, FlightCacheTTL } from '@root/infrastructure/cache';
 import {
     FLIGHT_SHARD_COUNT,
@@ -416,5 +417,150 @@ export const FlightService = {
         if (updatedCount > 0) {
             await flightCache.invalidate(FlightCacheKeys.seatAvailability(flightId));
         }
+    },
+
+    /**
+     * Authoritatively verifies seat availability & live flexi pricing back from data-gen
+     * before a booking locks/claims the seat, syncing any upstream changes to MySQL & Redis.
+     */
+    async verifySeatWithDataGen(
+        flightId: string,
+        seatDefinitionId: string,
+    ): Promise<{
+        flightId: string;
+        seat: {
+            id: string;
+            seatDefinitionId: string;
+            seatNumber: string;
+            seatType: string;
+            cabinClass: string;
+            isExitRow: boolean;
+            hasExtraLegroom: boolean;
+            status: 'available';
+        };
+        fare: FlightFare;
+    }> {
+        const db = resolveDatabase(flightId, false);
+        const flight = await FlightRepository.findById(db, flightId);
+        if (!flight) {
+            throw new CustomError(`Flight ${flightId} not found`, StatusCodes.NOT_FOUND);
+        }
+
+        const localSeats = await FlightSeatRepository.findByFlightId(db, flightId);
+        const localSeat = localSeats.find((s) => s.seatDefinitionId === seatDefinitionId);
+        if (!localSeat) {
+            throw new CustomError(`Seat ${seatDefinitionId} not found on flight ${flightId}`, StatusCodes.NOT_FOUND);
+        }
+        if (localSeat.status !== FlightSeatStatus.AVAILABLE) {
+            throw new CustomError(`Seat ${seatDefinitionId} is not available`, StatusCodes.CONFLICT);
+        }
+
+        const url = `${ServerConfig.DATA_GEN_URL}/internal/flights/${flightId}/verify?seatDefinitionId=${encodeURIComponent(seatDefinitionId)}`;
+        let res: Response;
+        try {
+            res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+        } catch (err) {
+            throw new CustomError(
+                `Upstream inventory (data-gen) unreachable: ${err instanceof Error ? err.message : String(err)}`,
+                StatusCodes.SERVICE_UNAVAILABLE,
+            );
+        }
+
+        if (res.status === StatusCodes.NOT_FOUND) {
+            throw new CustomError(`Flight or seat not found on upstream inventory`, StatusCodes.NOT_FOUND);
+        }
+        if (!res.ok) {
+            throw new CustomError(`Upstream inventory returned ${res.status}`, StatusCodes.BAD_GATEWAY);
+        }
+
+        const body = (await res.json()) as {
+            success: boolean;
+            data?: {
+                flightId: string;
+                status: string;
+                currency: string;
+                cabinFares: Record<string, string>;
+                seatAddons: Record<string, string>;
+                seat?: {
+                    seatDefinitionId: string;
+                    seatNumber: string;
+                    seatType: string;
+                    isBlocked: boolean;
+                    isExitRow: boolean;
+                    hasExtraLegroom: boolean;
+                    cabinClass: string;
+                    available: boolean;
+                };
+            };
+        };
+
+        if (!body.success || !body.data || !body.data.seat) {
+            throw new CustomError('Invalid verification payload from data-gen', StatusCodes.BAD_GATEWAY);
+        }
+
+        const upstream = body.data;
+        const upstreamSeat = upstream.seat;
+        if (!upstreamSeat) {
+            throw new CustomError('Invalid seat verification payload from data-gen', StatusCodes.BAD_GATEWAY);
+        }
+        const now = new Date();
+
+        // Sync authoritative live flexi fares into MySQL & Redis
+        await runFlightShardTransaction(flightId, async (trx) => {
+            await FlightFareRepository.upsertIfFresher(trx, {
+                flightId,
+                currency: upstream.currency || 'INR',
+                cabinFares: upstream.cabinFares,
+                seatAddons: upstream.seatAddons ?? {},
+                occurredAt: now,
+            });
+            if (!upstreamSeat.available) {
+                await FlightSeatRepository.updateSeatStatus(trx, flightId, seatDefinitionId, FlightSeatStatus.BOOKED);
+            }
+        });
+
+        await Promise.all([
+            flightCache.set(
+                FlightCacheKeys.priceFeedSnapshot(flightId),
+                {
+                    flightId,
+                    currency: upstream.currency || 'INR',
+                    cabinFares: upstream.cabinFares,
+                    seatAddons: upstream.seatAddons ?? {},
+                    priceUpdatedAt: now,
+                },
+                FlightCacheTTL.priceFeedSnapshot,
+            ),
+            flightCache.invalidate(FlightCacheKeys.flightDetails(flightId)),
+            flightCache.invalidate(FlightCacheKeys.seatAvailability(flightId)),
+        ]);
+
+        if (!upstreamSeat.available) {
+            throw new CustomError(
+                `Seat ${upstreamSeat.seatNumber} is no longer available on upstream inventory`,
+                StatusCodes.CONFLICT,
+            );
+        }
+
+        return {
+            flightId,
+            seat: {
+                id: localSeat.id,
+                seatDefinitionId,
+                seatNumber: upstreamSeat.seatNumber,
+                seatType: upstreamSeat.seatType,
+                cabinClass: upstreamSeat.cabinClass,
+                isExitRow: upstreamSeat.isExitRow,
+                hasExtraLegroom: upstreamSeat.hasExtraLegroom,
+                status: 'available',
+            },
+            fare: {
+                flightId,
+                currency: upstream.currency || 'INR',
+                cabinFares: upstream.cabinFares,
+                seatAddons: upstream.seatAddons ?? {},
+                priceUpdatedAt: now,
+            },
+        };
     },
 };

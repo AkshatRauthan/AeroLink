@@ -89,7 +89,25 @@ func (r *Replayer) ReplayBetween(ctx context.Context, req ReplayRequest) (Replay
 	}
 
 	if !req.DryRun {
+		prevStage := ""
 		for _, it := range items {
+			stage := ""
+			switch it.eventType {
+			case "reference.airplanes.upserted":
+				stage = "airplanes"
+			case "flight.created":
+				stage = "flights"
+			}
+			// Cross-topic barrier: wait briefly before publishing child entities on a different topic
+			// so downstream consumers commit parent rows (cabin_layouts -> airplanes -> flights).
+			if stage != "" && stage != prevStage {
+				select {
+				case <-ctx.Done():
+					return ReplayResult{}, ctx.Err()
+				case <-time.After(1200 * time.Millisecond):
+				}
+				prevStage = stage
+			}
 			if err := r.producer.Publish(ctx, it.topic, it.partKey, it.eventID, it.eventType, it.occurredAt, it.payload); err != nil {
 				return ReplayResult{}, err
 			}

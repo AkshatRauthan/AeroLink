@@ -16,6 +16,10 @@ const FlightIdParamsSchema = z.object({
     id: z.string().uuid('invalid flight id'),
 });
 
+const VerifySeatBodySchema = z.object({
+    seatDefinitionId: z.string().uuid('invalid seatDefinitionId'),
+});
+
 export const FlightController = {
     async search(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
@@ -60,6 +64,24 @@ export const FlightController = {
 
             const seats = await FlightService.getFlightSeats(parsed.data.id);
             res.status(StatusCodes.OK).json({ success: true, data: seats });
+        } catch (err) {
+            next(err);
+        }
+    },
+
+    async verifySeat(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const params = FlightIdParamsSchema.safeParse(req.params);
+            if (!params.success) {
+                throw new CustomError(params.error.errors[0]?.message ?? 'Invalid flight id', StatusCodes.BAD_REQUEST);
+            }
+            const body = VerifySeatBodySchema.safeParse(req.body);
+            if (!body.success) {
+                throw new CustomError(body.error.errors[0]?.message ?? 'Invalid seatDefinitionId', StatusCodes.BAD_REQUEST);
+            }
+
+            const verified = await FlightService.verifySeatWithDataGen(params.data.id, body.data.seatDefinitionId);
+            res.status(StatusCodes.OK).json({ success: true, data: verified });
         } catch (err) {
             next(err);
         }

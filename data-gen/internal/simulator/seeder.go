@@ -624,11 +624,25 @@ func (s *Seeder) publishAll(
 		}
 	}
 
+	// Cross-topic barrier: let flight-service commit cabin_layouts before airplanes arrive.
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-time.After(1500 * time.Millisecond):
+	}
+
 	// Airplanes -> flight.reference.updated (emitted after models & layouts)
 	if env, err := kafka.NewEnvelope(kafka.EventReferenceAirplanesUpserted, "", now, airplanes); err == nil {
 		if err := kafka.PublishJSON(ctx, s.producer, refTopic, "ref:airplanes", env); err != nil {
 			return err
 		}
+	}
+
+	// Cross-topic barrier: let flight-service commit airplanes before flights arrive.
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-time.After(1000 * time.Millisecond):
 	}
 
 	// Flights -> flight.data.generated
@@ -651,4 +665,249 @@ func contains(items []string, target string) bool {
 		}
 	}
 	return false
+}
+
+// SyncFromSeedDir idempotently upserts/appends all 7 JSON seed files from SEED_DIR
+// without truncating existing data, and publishes updates to Kafka in topological order.
+func (s *Seeder) SyncFromSeedDir(ctx context.Context) (map[string]int, error) {
+	loaded, usedJSON, err := loadSeedFromDir(s.cfg.SeedDir, s.rng)
+	if err != nil {
+		return nil, err
+	}
+	if !usedJSON {
+		return nil, fmt.Errorf("no seed JSON files found in %s", s.cfg.SeedDir)
+	}
+
+	// Build reverse lookup maps from loaded deterministic IDs to natural keys
+	cityCodeBySeedID := make(map[string]string, len(loaded.cities))
+	for _, c := range loaded.cities {
+		cityCodeBySeedID[c.ID] = c.CityCode
+	}
+	airportIATABySeedID := make(map[string]string, len(loaded.airports))
+	for _, a := range loaded.airports {
+		airportIATABySeedID[a.ID] = a.IataCode
+	}
+	airlineIATABySeedID := make(map[string]string, len(loaded.airlines))
+	for _, al := range loaded.airlines {
+		airlineIATABySeedID[al.ID] = al.IataCode
+	}
+	modelNameBySeedID := make(map[string]string, len(loaded.models))
+	for _, m := range loaded.models {
+		modelNameBySeedID[m.ID] = m.ModelName
+	}
+	layoutNameBySeedID := make(map[string]string, len(loaded.layouts))
+	for _, l := range loaded.layouts {
+		layoutNameBySeedID[l.ID] = l.Name
+	}
+	tailBySeedID := make(map[string]string, len(loaded.airplanes))
+	for _, p := range loaded.airplanes {
+		tailBySeedID[p.ID] = p.TailNumber
+	}
+
+	var (
+		outCities    = make([]kafka.CityItem, 0, len(loaded.cities))
+		outAirports  = make([]kafka.AirportItem, 0, len(loaded.airports))
+		outAirlines  = make([]kafka.AirlineItem, 0, len(loaded.airlines))
+		outModels    = make([]kafka.AirplaneModelItem, 0, len(loaded.models))
+		outLayouts   = make([]kafka.CabinLayoutPayload, 0, len(loaded.layouts))
+		outAirplanes = make([]kafka.AirplaneItem, 0, len(loaded.airplanes))
+		schedAdded   = 0
+	)
+
+	if err := db.RunTransaction(ctx, s.pool, func(tx pgx.Tx) error {
+		cityIDMap := make(map[string]string, len(loaded.cities))
+		for _, c := range loaded.cities {
+			var actual kafka.CityItem
+			if err := tx.QueryRow(ctx, `
+				INSERT INTO cities (id, name, timezone, city_code, country_code)
+				VALUES ($1,$2,$3,$4,$5)
+				ON CONFLICT (city_code) DO UPDATE
+				SET name = EXCLUDED.name, timezone = EXCLUDED.timezone, country_code = EXCLUDED.country_code, updated_at = NOW()
+				RETURNING id::text, name, timezone, city_code, country_code
+			`, c.ID, c.Name, c.Timezone, c.CityCode, c.CountryCode).Scan(
+				&actual.ID, &actual.Name, &actual.Timezone, &actual.CityCode, &actual.CountryCode,
+			); err != nil {
+				return err
+			}
+			cityIDMap[c.CityCode] = actual.ID
+			outCities = append(outCities, actual)
+		}
+
+		airportIDMap := make(map[string]string, len(loaded.airports))
+		for _, a := range loaded.airports {
+			cid := cityIDMap[cityCodeBySeedID[a.CityID]]
+			var actual kafka.AirportItem
+			if err := tx.QueryRow(ctx, `
+				INSERT INTO airports (id, city_id, name, timezone, iata_code, latitude, longitude)
+				VALUES ($1,$2,$3,$4,$5,$6,$7)
+				ON CONFLICT (iata_code) DO UPDATE
+				SET city_id = EXCLUDED.city_id, name = EXCLUDED.name, timezone = EXCLUDED.timezone,
+				    latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude, updated_at = NOW()
+				RETURNING id::text, city_id::text, name, timezone, iata_code, latitude, longitude
+			`, a.ID, cid, a.Name, a.Timezone, a.IataCode, a.Latitude, a.Longitude).Scan(
+				&actual.ID, &actual.CityID, &actual.Name, &actual.Timezone, &actual.IataCode, &actual.Latitude, &actual.Longitude,
+			); err != nil {
+				return err
+			}
+			airportIDMap[a.IataCode] = actual.ID
+			outAirports = append(outAirports, actual)
+		}
+
+		airlineIDMap := make(map[string]string, len(loaded.airlines))
+		for _, al := range loaded.airlines {
+			var actual kafka.AirlineItem
+			if err := tx.QueryRow(ctx, `
+				INSERT INTO airlines (id, name, icao_code, iata_code, country_code, status)
+				VALUES ($1,$2,$3,$4,$5,$6)
+				ON CONFLICT (iata_code) DO UPDATE
+				SET name = EXCLUDED.name, icao_code = EXCLUDED.icao_code, country_code = EXCLUDED.country_code,
+				    status = EXCLUDED.status, updated_at = NOW()
+				RETURNING id::text, name, icao_code, iata_code, country_code, status
+			`, al.ID, al.Name, al.IcaoCode, al.IataCode, al.CountryCode, al.Status).Scan(
+				&actual.ID, &actual.Name, &actual.IcaoCode, &actual.IataCode, &actual.CountryCode, &actual.Status,
+			); err != nil {
+				return err
+			}
+			airlineIDMap[al.IataCode] = actual.ID
+			outAirlines = append(outAirlines, actual)
+		}
+
+		modelIDMap := make(map[string]string, len(loaded.models))
+		for _, m := range loaded.models {
+			var actual kafka.AirplaneModelItem
+			if err := tx.QueryRow(ctx, `
+				INSERT INTO airplane_models (id, model_name, manufacturer, max_decks, max_capacity)
+				VALUES ($1,$2,$3,$4,$5)
+				ON CONFLICT (model_name) DO UPDATE
+				SET manufacturer = EXCLUDED.manufacturer, max_decks = EXCLUDED.max_decks,
+				    max_capacity = EXCLUDED.max_capacity, updated_at = NOW()
+				RETURNING id::text, model_name, manufacturer, max_decks, max_capacity
+			`, m.ID, m.ModelName, m.Manufacturer, m.MaxDecks, m.MaxCapacity).Scan(
+				&actual.ID, &actual.ModelName, &actual.Manufacturer, &actual.MaxDecks, &actual.MaxCapacity,
+			); err != nil {
+				return err
+			}
+			modelIDMap[m.ModelName] = actual.ID
+			outModels = append(outModels, actual)
+		}
+
+		layoutIDMap := make(map[string]string, len(loaded.layouts))
+		for _, l := range loaded.layouts {
+			aid := airlineIDMap[airlineIATABySeedID[l.AirlineID]]
+			mid := modelIDMap[modelNameBySeedID[l.AirplaneModelID]]
+			var existingID string
+			err := tx.QueryRow(ctx,
+				`SELECT id::text FROM cabin_layouts WHERE airline_id = $1 AND airplane_model_id = $2 AND name = $3 LIMIT 1`,
+				aid, mid, l.Name,
+			).Scan(&existingID)
+			if err == nil && existingID != "" {
+				layoutIDMap[l.Name] = existingID
+				continue
+			}
+
+			if _, err := tx.Exec(ctx,
+				`INSERT INTO cabin_layouts (id, airplane_model_id, airline_id, name, total_seats, layout_version) VALUES ($1,$2,$3,$4,$5,$6)`,
+				l.ID, mid, aid, l.Name, l.TotalSeats, l.LayoutVersion,
+			); err != nil {
+				return err
+			}
+			for _, z := range l.Zones {
+				colsJSON, _ := json.Marshal(z.Columns)
+				aislesJSON, _ := json.Marshal(z.AislesAfterColumns)
+				if _, err := tx.Exec(ctx,
+					`INSERT INTO cabin_zones (id, cabin_layout_id, name, class, deck, row_start, row_end, display_order, columns, aisles_after_columns)
+					 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb)`,
+					z.ID, l.ID, z.Name, z.Class, z.Deck, z.RowStart, z.RowEnd, z.DisplayOrder, string(colsJSON), string(aislesJSON),
+				); err != nil {
+					return err
+				}
+			}
+			for _, sd := range l.Seats {
+				if _, err := tx.Exec(ctx,
+					`INSERT INTO seat_definitions (id, cabin_layout_id, cabin_zone_id, seat_number, column_letter, row_number, column_order, seat_type, is_blocked, is_exit_row, has_extra_legroom)
+					 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+					sd.ID, l.ID, sd.CabinZoneID, sd.SeatNumber, sd.ColumnLetter, sd.RowNumber, sd.ColumnOrder, sd.SeatType, sd.IsBlocked, sd.IsExitRow, sd.HasExtraLegroom,
+				); err != nil {
+					return err
+				}
+			}
+			l.AirlineID = aid
+			l.AirplaneModelID = mid
+			layoutIDMap[l.Name] = l.ID
+			outLayouts = append(outLayouts, l)
+		}
+
+		airplaneIDMap := make(map[string]string, len(loaded.airplanes))
+		for _, p := range loaded.airplanes {
+			aid := airlineIDMap[airlineIATABySeedID[p.AirlineID]]
+			mid := modelIDMap[modelNameBySeedID[p.AirplaneModelID]]
+			lid := layoutIDMap[layoutNameBySeedID[p.CabinLayoutID]]
+			var actual kafka.AirplaneItem
+			if err := tx.QueryRow(ctx, `
+				INSERT INTO airplanes (id, tail_number, airline_id, airplane_model_id, cabin_layout_id, status)
+				VALUES ($1,$2,$3,$4,$5,$6)
+				ON CONFLICT (tail_number) DO UPDATE
+				SET airline_id = EXCLUDED.airline_id, airplane_model_id = EXCLUDED.airplane_model_id,
+				    cabin_layout_id = EXCLUDED.cabin_layout_id, status = EXCLUDED.status, updated_at = NOW()
+				RETURNING id::text, tail_number, airline_id::text, airplane_model_id::text, cabin_layout_id::text, status
+			`, p.ID, p.TailNumber, aid, mid, lid, p.Status).Scan(
+				&actual.ID, &actual.TailNumber, &actual.AirlineID, &actual.AirplaneModelID, &actual.CabinLayoutID, &actual.Status,
+			); err != nil {
+				return err
+			}
+			airplaneIDMap[p.TailNumber] = actual.ID
+			outAirplanes = append(outAirplanes, actual)
+		}
+
+		for _, sc := range loaded.schedules {
+			var existingID string
+			if err := tx.QueryRow(ctx, `SELECT id::text FROM flight_schedules WHERE flight_number = $1 LIMIT 1`, sc.FlightNumber).Scan(&existingID); err == nil {
+				continue
+			}
+			aid := airlineIDMap[airlineIATABySeedID[sc.AirlineID]]
+			pid := airplaneIDMap[tailBySeedID[sc.AirplaneID]]
+			remappedLegs := make([]ScheduleLeg, 0, len(sc.Legs))
+			for _, leg := range sc.Legs {
+				remappedLegs = append(remappedLegs, ScheduleLeg{
+					OriginAirportID:      airportIDMap[airportIATABySeedID[leg.OriginAirportID]],
+					DestinationAirportID: airportIDMap[airportIATABySeedID[leg.DestinationAirportID]],
+					DurationMinutes:      leg.DurationMinutes,
+					LayoverAfterMinutes:  leg.LayoverAfterMinutes,
+					DistanceKM:           leg.DistanceKM,
+				})
+			}
+			legsJSON, _ := json.Marshal(remappedLegs)
+			faresJSON, _ := json.Marshal(sc.DefaultCabinFares)
+			addonsJSON, _ := json.Marshal(sc.DefaultSeatAddons)
+			if _, err := tx.Exec(ctx, `
+				INSERT INTO flight_schedules (
+					id, flight_number, return_flight_number, airline_id, airplane_id,
+					first_departure_utc, period_hours, has_return, return_after_hours,
+					default_currency, default_cabin_fares, default_seat_addons, legs
+				) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13::jsonb)
+			`, sc.ID, sc.FlightNumber, sc.ReturnFlightNumber, aid, pid,
+				sc.FirstDepartureUTC, sc.PeriodHours, sc.HasReturn, sc.ReturnAfterHours,
+				sc.DefaultCurrency, string(faresJSON), string(addonsJSON), string(legsJSON)); err != nil {
+				return err
+			}
+			schedAdded++
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+
+	if err := s.publishAll(ctx, outCities, outAirports, outAirlines, outModels, outLayouts, outAirplanes, nil); err != nil {
+		return nil, err
+	}
+
+	return map[string]int{
+		"cities":            len(outCities),
+		"airports":          len(outAirports),
+		"airlines":          len(outAirlines),
+		"airplaneModels":    len(outModels),
+		"cabinLayoutsAdded": len(outLayouts),
+		"airplanes":         len(outAirplanes),
+		"schedulesAdded":    schedAdded,
+	}, nil
 }

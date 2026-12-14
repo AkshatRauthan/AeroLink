@@ -1,4 +1,80 @@
 [
-  { "modelName": "Airbus A320neo", "manufacturer": "Airbus", "maxDecks": 1, "maxCapacity": 180 },
-  { "modelName": "Boeing 787-9", "manufacturer": "Boeing", "maxDecks": 1, "maxCapacity": 290 }
+  {
+    "modelName": "ATR 72-600",
+    "manufacturer": "ATR",
+    "maxDecks": 1,
+    "maxCapacity": 78
+  },
+  {
+    "modelName": "Embraer E175",
+    "manufacturer": "Embraer",
+    "maxDecks": 1,
+    "maxCapacity": 88
+  },
+  {
+    "modelName": "Airbus A320neo",
+    "manufacturer": "Airbus",
+    "maxDecks": 1,
+    "maxCapacity": 186
+  },
+  {
+    "modelName": "Airbus A321neo",
+    "manufacturer": "Airbus",
+    "maxDecks": 1,
+    "maxCapacity": 232
+  },
+  {
+    "modelName": "Boeing 737-800",
+    "manufacturer": "Boeing",
+    "maxDecks": 1,
+    "maxCapacity": 189
+  },
+  {
+    "modelName": "Boeing 737 MAX 8",
+    "manufacturer": "Boeing",
+    "maxDecks": 1,
+    "maxCapacity": 189
+  },
+  {
+    "modelName": "Airbus A330-300",
+    "manufacturer": "Airbus",
+    "maxDecks": 1,
+    "maxCapacity": 295
+  },
+  {
+    "modelName": "Airbus A350-900",
+    "manufacturer": "Airbus",
+    "maxDecks": 1,
+    "maxCapacity": 325
+  },
+  {
+    "modelName": "Airbus A350-1000",
+    "manufacturer": "Airbus",
+    "maxDecks": 1,
+    "maxCapacity": 366
+  },
+  {
+    "modelName": "Boeing 777-300ER",
+    "manufacturer": "Boeing",
+    "maxDecks": 1,
+    "maxCapacity": 368
+  },
+  {
+    "modelName": "Boeing 787-8",
+    "manufacturer": "Boeing",
+    "maxDecks": 1,
+    "maxCapacity": 256
+  },
+  {
+    "modelName": "Boeing 787-9",
+    "manufacturer": "Boeing",
+    "maxDecks": 1,
+    "maxCapacity": 296
+  },
+  {
+    "modelName": "Airbus A380-800",
+    "manufacturer": "Airbus",
+    "maxDecks": 2,
+    "maxCapacity": 517
+  }
 ]

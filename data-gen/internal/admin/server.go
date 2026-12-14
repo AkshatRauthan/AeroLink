@@ -81,6 +81,9 @@ func NewServer(
 	mux.HandleFunc("POST /admin/airplane-models", s.requireAdmin(s.handleCreateModel))
 	mux.HandleFunc("POST /admin/airplane-models/bulk", s.requireAdmin(s.handleBulkUpsertModels))
 
+	mux.HandleFunc("POST /admin/cabin-layouts/bulk", s.requireAdmin(s.handleBulkUpsertCabinLayouts))
+	mux.HandleFunc("POST /admin/seed/sync", s.requireAdmin(s.handleSyncSeed))
+
 	mux.HandleFunc("GET /admin/airplanes", s.requireAdmin(s.handleListAirplanes))
 	mux.HandleFunc("POST /admin/airplanes", s.requireAdmin(s.handleCreateAirplane))
 	mux.HandleFunc("POST /admin/airplanes/bulk", s.requireAdmin(s.handleBulkUpsertAirplanes))
@@ -95,6 +98,9 @@ func NewServer(
 
 	mux.HandleFunc("GET /admin/flights", s.requireAdmin(s.handleListFlights))
 	mux.HandleFunc("DELETE /admin/flights/{id}", s.requireAdmin(s.handleDeleteFlight))
+
+	// Internal verification endpoint called by flight-service before booking
+	mux.HandleFunc("GET /internal/flights/{id}/verify", s.handleVerifyFlightSeat)
 
 	s.httpServer = &http.Server{
 		Addr:              addr,

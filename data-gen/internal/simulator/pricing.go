@@ -53,7 +53,7 @@ func FlexiTimeMultiplier(now, departure time.Time) float64 {
 	}
 }
 
-// LoadFactorMultiplier increases fares as seats fill up (demand-based pricing).
+// LoadFactorMultiplier increases fares as seats fill up (demand-based flexi pricing).
 func LoadFactorMultiplier(booked, total int) float64 {
 	if total <= 0 {
 		return 1.0
@@ -61,14 +61,58 @@ func LoadFactorMultiplier(booked, total int) float64 {
 	ratio := float64(booked) / float64(total)
 	switch {
 	case ratio >= 0.90:
-		return 1.35
+		return 1.40
 	case ratio >= 0.75:
-		return 1.20
+		return 1.25
 	case ratio >= 0.50:
-		return 1.10
+		return 1.14
+	case ratio >= 0.25:
+		return 1.06
 	default:
 		return 1.00
 	}
+}
+
+// ComputeFlexiFares computes deterministic flexi-pricing fares from a flight's base fares
+// using both time-to-departure tier and seat load-factor tier.
+func ComputeFlexiFares(
+	baseCabinFares map[string]string,
+	baseSeatAddons map[string]string,
+	bookedSeats, totalSeats int,
+	now, departure time.Time,
+	surge bool,
+) (map[string]string, map[string]string) {
+	mult := FlexiTimeMultiplier(now, departure) * LoadFactorMultiplier(bookedSeats, totalSeats)
+	if surge {
+		mult *= 1.18
+	}
+
+	nextCabins := make(map[string]string, len(baseCabinFares))
+	for k, v := range baseCabinFares {
+		parsed, err := strconv.ParseFloat(v, 64)
+		if err != nil || parsed <= 0 {
+			parsed = 5000
+		}
+		updated := math.Max(1500, math.Round(parsed*mult/10)*10)
+		nextCabins[k] = FormatINR(updated)
+	}
+
+	addonMult := 1.0 + (LoadFactorMultiplier(bookedSeats, totalSeats)-1.0)*0.5
+	nextAddons := make(map[string]string, len(baseSeatAddons))
+	for k, v := range baseSeatAddons {
+		parsed, err := strconv.ParseFloat(v, 64)
+		if err != nil {
+			nextAddons[k] = v
+			continue
+		}
+		if parsed == 0 {
+			nextAddons[k] = "0.00"
+			continue
+		}
+		updated := math.Max(100, math.Round(parsed*addonMult/10)*10)
+		nextAddons[k] = FormatINR(updated)
+	}
+	return nextCabins, nextAddons
 }
 
 func ComputeInitialPricing(

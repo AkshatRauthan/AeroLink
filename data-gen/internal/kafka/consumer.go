@@ -17,7 +17,10 @@ import (
 )
 
 type BookingEventPayload struct {
-	SeatCount int `json:"seatCount"`
+	SeatCount        int    `json:"seatCount"`
+	SeatDefinitionID string `json:"seatDefinitionId"`
+	SeatID           string `json:"seatId"`
+	Source           string `json:"source"`
 }
 
 type BookingConsumer struct {
@@ -76,8 +79,12 @@ func (c *BookingConsumer) handleRecord(ctx context.Context, rec *kgo.Record) err
 		log.Printf("[booking-consumer] skipping malformed event: %v", err)
 		return nil
 	}
-	if env.EventID == "" || env.FlightID == "" {
+	if env.EventID == "" || env.FlightID == "" || env.Payload.Source == "rival-platform" {
 		return nil
+	}
+	seatRefID := env.Payload.SeatDefinitionID
+	if seatRefID == "" {
+		seatRefID = env.Payload.SeatID
 	}
 
 	seats := env.Payload.SeatCount
@@ -110,6 +117,21 @@ func (c *BookingConsumer) handleRecord(ctx context.Context, rec *kgo.Record) err
 		}
 		if tag.RowsAffected() == 0 {
 			return nil // duplicate delivery
+		}
+
+		if seatRefID != "" {
+			if delta > 0 {
+				_, _ = tx.Exec(ctx,
+					`INSERT INTO flight_seat_bookings (flight_id, seat_definition_id, booked_by)
+					 VALUES ($1, $2, 'AEROLINK') ON CONFLICT DO NOTHING`,
+					env.FlightID, seatRefID,
+				)
+			} else {
+				_, _ = tx.Exec(ctx,
+					`DELETE FROM flight_seat_bookings WHERE flight_id = $1 AND seat_definition_id = $2`,
+					env.FlightID, seatRefID,
+				)
+			}
 		}
 
 		var booked, total int

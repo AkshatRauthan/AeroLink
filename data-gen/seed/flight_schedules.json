@@ -1,20 +1,2851 @@
 [
   {
+    "flightNumber": "6E-101",
+    "returnFlightNumber": "6E-102",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJA",
+    "firstDepartureUtc": "2026-12-14T01:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BOM",
+        "durationMinutes": 130,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1148
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-805",
+    "returnFlightNumber": "AI-806",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-EXK",
+    "firstDepartureUtc": "2026-12-14T02:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5400.00",
+      "BUSINESS": "19440.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BOM",
+        "durationMinutes": 135,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1148
+      }
+    ]
+  },
+  {
+    "flightNumber": "QP-1101",
+    "returnFlightNumber": "QP-1102",
+    "airlineIata": "QP",
+    "airplaneTailNumber": "VT-YAA",
+    "firstDepartureUtc": "2026-12-14T05:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BOM",
+        "durationMinutes": 130,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1148
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-203",
+    "returnFlightNumber": "6E-204",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJB",
+    "firstDepartureUtc": "2026-12-14T11:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5100.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BOM",
+        "durationMinutes": 130,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1148
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-301",
+    "returnFlightNumber": "6E-302",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJC",
+    "firstDepartureUtc": "2026-12-14T01:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5900.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BLR",
+        "durationMinutes": 165,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1740
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-501",
+    "returnFlightNumber": "AI-502",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-EXL",
+    "firstDepartureUtc": "2026-12-14T04:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "6400.00",
+      "BUSINESS": "23040.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BLR",
+        "durationMinutes": 170,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1740
+      }
+    ]
+  },
+  {
+    "flightNumber": "QP-1305",
+    "returnFlightNumber": "QP-1306",
+    "airlineIata": "QP",
+    "airplaneTailNumber": "VT-YAB",
+    "firstDepartureUtc": "2026-12-14T09:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BLR",
+        "durationMinutes": 165,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1740
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-401",
+    "returnFlightNumber": "6E-402",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJD",
+    "firstDepartureUtc": "2026-12-14T02:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "HYD",
+        "durationMinutes": 135,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1253
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-541",
+    "returnFlightNumber": "AI-542",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-EXM",
+    "firstDepartureUtc": "2026-12-14T06:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5700.00",
+      "BUSINESS": "20520.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "HYD",
+        "durationMinutes": 140,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1253
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-501",
+    "returnFlightNumber": "6E-502",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJE",
+    "firstDepartureUtc": "2026-12-14T03:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "MAA",
+        "durationMinutes": 165,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1760
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-429",
+    "returnFlightNumber": "AI-430",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-EXN",
+    "firstDepartureUtc": "2026-12-14T10:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "6200.00",
+      "BUSINESS": "22320.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "MAA",
+        "durationMinutes": 170,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1760
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-601",
+    "returnFlightNumber": "6E-602",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJF",
+    "firstDepartureUtc": "2026-12-14T01:45:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5000.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "CCU",
+        "durationMinutes": 130,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1305
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-762",
+    "returnFlightNumber": "AI-763",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-RTA",
+    "firstDepartureUtc": "2026-12-14T07:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5500.00",
+      "BUSINESS": "19800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "CCU",
+        "durationMinutes": 135,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1305
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-701",
+    "returnFlightNumber": "6E-702",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJG",
+    "firstDepartureUtc": "2026-12-14T02:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "BLR",
+        "durationMinutes": 105,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 842
+      }
+    ]
+  },
+  {
+    "flightNumber": "QP-1401",
+    "returnFlightNumber": "QP-1402",
+    "airlineIata": "QP",
+    "airplaneTailNumber": "VT-YAC",
+    "firstDepartureUtc": "2026-12-14T07:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4100.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "BLR",
+        "durationMinutes": 105,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 842
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-711",
+    "returnFlightNumber": "6E-712",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJH",
+    "firstDepartureUtc": "2026-12-14T03:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "HYD",
+        "durationMinutes": 85,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 622
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-721",
+    "returnFlightNumber": "6E-722",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJI",
+    "firstDepartureUtc": "2026-12-14T04:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4500.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "MAA",
+        "durationMinutes": 115,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1033
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-731",
+    "returnFlightNumber": "6E-732",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJJ",
+    "firstDepartureUtc": "2026-12-14T05:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5500.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "CCU",
+        "durationMinutes": 155,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1652
+      }
+    ]
+  },
+  {
+    "flightNumber": "SG-401",
+    "returnFlightNumber": "SG-402",
+    "airlineIata": "SG",
+    "airplaneTailNumber": "VT-SZA",
+    "firstDepartureUtc": "2026-12-14T06:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "AMD",
+        "durationMinutes": 70,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 441
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-741",
+    "returnFlightNumber": "6E-742",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJK",
+    "firstDepartureUtc": "2026-12-14T08:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3900.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "GOI",
+        "durationMinutes": 70,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 423
+      }
+    ]
+  },
+  {
+    "flightNumber": "QP-1501",
+    "returnFlightNumber": "QP-1502",
+    "airlineIata": "QP",
+    "airplaneTailNumber": "VT-YAD",
+    "firstDepartureUtc": "2026-12-14T12:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4100.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "GOX",
+        "durationMinutes": 70,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 395
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-751",
+    "returnFlightNumber": "6E-752",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IJL",
+    "firstDepartureUtc": "2026-12-14T09:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4700.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "COK",
+        "durationMinutes": 115,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1070
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-801",
+    "returnFlightNumber": "6E-802",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IUA",
+    "firstDepartureUtc": "2026-12-14T02:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "HYD",
+        "durationMinutes": 70,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 455
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-811",
+    "returnFlightNumber": "6E-812",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IUB",
+    "firstDepartureUtc": "2026-12-14T04:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "MAA",
+        "durationMinutes": 60,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 268
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-821",
+    "returnFlightNumber": "6E-822",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IUC",
+    "firstDepartureUtc": "2026-12-14T06:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3900.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "COK",
+        "durationMinutes": 65,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 368
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-831",
+    "returnFlightNumber": "6E-832",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IUD",
+    "firstDepartureUtc": "2026-12-14T08:45:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "CCU",
+        "durationMinutes": 150,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1560
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-841",
+    "returnFlightNumber": "6E-842",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IUE",
+    "firstDepartureUtc": "2026-12-14T10:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4300.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "PNQ",
+        "durationMinutes": 85,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 728
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-851",
+    "returnFlightNumber": "6E-852",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IUF",
+    "firstDepartureUtc": "2026-12-14T11:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "GOX",
+        "durationMinutes": 75,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 490
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-901",
+    "returnFlightNumber": "6E-902",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IRA",
+    "firstDepartureUtc": "2026-12-14T03:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 1,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "HYD",
+        "destinationIata": "VTZ",
+        "durationMinutes": 70,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 504
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-911",
+    "returnFlightNumber": "6E-912",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IRB",
+    "firstDepartureUtc": "2026-12-14T05:45:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 1,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3100.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "HYD",
+        "destinationIata": "VGA",
+        "durationMinutes": 55,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 250
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-921",
+    "returnFlightNumber": "6E-922",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IRC",
+    "firstDepartureUtc": "2026-12-14T07:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 1,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3300.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "MAA",
+        "destinationIata": "CJB",
+        "durationMinutes": 65,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 415
+      }
+    ]
+  },
+  {
+    "flightNumber": "6E-931",
+    "returnFlightNumber": "6E-932",
+    "airlineIata": "6E",
+    "airplaneTailNumber": "VT-IRD",
+    "firstDepartureUtc": "2026-12-14T09:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 1,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "MAA",
+        "destinationIata": "IXM",
+        "durationMinutes": 65,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 405
+      }
+    ]
+  },
+  {
+    "flightNumber": "9I-601",
+    "returnFlightNumber": "9I-602",
+    "airlineIata": "9I",
+    "airplaneTailNumber": "VT-ABA",
+    "firstDepartureUtc": "2026-12-14T04:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3900.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "SLV",
+        "durationMinutes": 70,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 270
+      }
+    ]
+  },
+  {
+    "flightNumber": "9I-611",
+    "returnFlightNumber": "9I-612",
+    "airlineIata": "9I",
+    "airplaneTailNumber": "VT-ABB",
+    "firstDepartureUtc": "2026-12-14T06:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4100.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "DED",
+        "durationMinutes": 55,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 210
+      }
+    ]
+  },
+  {
+    "flightNumber": "S5-201",
+    "returnFlightNumber": "S5-202",
+    "airlineIata": "S5",
+    "airplaneTailNumber": "VT-GSA",
+    "firstDepartureUtc": "2026-12-14T05:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3700.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "HBX",
+        "durationMinutes": 70,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 375
+      }
+    ]
+  },
+  {
+    "flightNumber": "S5-211",
+    "returnFlightNumber": "S5-212",
+    "airlineIata": "S5",
+    "airplaneTailNumber": "VT-GSB",
+    "firstDepartureUtc": "2026-12-14T08:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "IXG",
+        "durationMinutes": 75,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 440
+      }
+    ]
+  },
+  {
+    "flightNumber": "SG-101",
+    "returnFlightNumber": "SG-102",
+    "airlineIata": "SG",
+    "airplaneTailNumber": "VT-SZB",
+    "firstDepartureUtc": "2026-12-14T02:45:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "JAI",
+        "durationMinutes": 55,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 238
+      }
+    ]
+  },
+  {
+    "flightNumber": "SG-111",
+    "returnFlightNumber": "SG-112",
+    "airlineIata": "SG",
+    "airplaneTailNumber": "VT-SZC",
+    "firstDepartureUtc": "2026-12-14T05:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "UDR",
+        "durationMinutes": 75,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 560
+      }
+    ]
+  },
+  {
+    "flightNumber": "SG-121",
+    "returnFlightNumber": "SG-122",
+    "airlineIata": "SG",
+    "airplaneTailNumber": "VT-SZD",
+    "firstDepartureUtc": "2026-12-14T07:45:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4900.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "SXR",
+        "durationMinutes": 85,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 645
+      }
+    ]
+  },
+  {
+    "flightNumber": "IX-201",
+    "returnFlightNumber": "IX-202",
+    "airlineIata": "IX",
+    "airplaneTailNumber": "VT-BXA",
+    "firstDepartureUtc": "2026-12-14T01:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4100.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "AYJ",
+        "durationMinutes": 75,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 535
+      }
+    ]
+  },
+  {
+    "flightNumber": "IX-211",
+    "returnFlightNumber": "IX-212",
+    "airlineIata": "IX",
+    "airplaneTailNumber": "VT-BXB",
+    "firstDepartureUtc": "2026-12-14T03:45:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3900.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "VNS",
+        "durationMinutes": 80,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 675
+      }
+    ]
+  },
+  {
+    "flightNumber": "QP-1601",
+    "returnFlightNumber": "QP-1602",
+    "airlineIata": "QP",
+    "airplaneTailNumber": "VT-YAE",
+    "firstDepartureUtc": "2026-12-14T06:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "3800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "LKO",
+        "durationMinutes": 65,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 418
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-445",
+    "returnFlightNumber": "AI-446",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-RTB",
+    "firstDepartureUtc": "2026-12-14T02:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5500.00",
+      "BUSINESS": "19800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "IXL",
+        "durationMinutes": 85,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 620
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-409",
+    "returnFlightNumber": "AI-410",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-RTC",
+    "firstDepartureUtc": "2026-12-14T04:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4400.00",
+      "BUSINESS": "15840.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "PAT",
+        "durationMinutes": 90,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 850
+      }
+    ]
+  },
+  {
+    "flightNumber": "IX-301",
+    "returnFlightNumber": "IX-302",
+    "airlineIata": "IX",
+    "airplaneTailNumber": "VT-BXC",
+    "firstDepartureUtc": "2026-12-14T06:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "5200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "GAU",
+        "durationMinutes": 140,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1455
+      }
+    ]
+  },
+  {
+    "flightNumber": "IX-311",
+    "returnFlightNumber": "IX-312",
+    "airlineIata": "IX",
+    "airplaneTailNumber": "VT-BXD",
+    "firstDepartureUtc": "2026-12-14T08:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "IXB",
+        "durationMinutes": 120,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1130
+      }
+    ]
+  },
+  {
+    "flightNumber": "IX-321",
+    "returnFlightNumber": "IX-322",
+    "airlineIata": "IX",
+    "airplaneTailNumber": "VT-BXE",
+    "firstDepartureUtc": "2026-12-14T11:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "4500.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "CCU",
+        "destinationIata": "GAU",
+        "durationMinutes": 75,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 495
+      }
+    ]
+  },
+  {
+    "flightNumber": "EK-511",
+    "returnFlightNumber": "EK-512",
+    "airlineIata": "EK",
+    "airplaneTailNumber": "A6-EEO",
+    "firstDepartureUtc": "2026-12-14T04:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "18500.00",
+      "BUSINESS": "66600.00",
+      "FIRST": "120250.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "DXB",
+        "durationMinutes": 220,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2185
+      }
+    ]
+  },
+  {
+    "flightNumber": "EK-501",
+    "returnFlightNumber": "EK-502",
+    "airlineIata": "EK",
+    "airplaneTailNumber": "A6-EPU",
+    "firstDepartureUtc": "2026-12-14T10:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "16500.00",
+      "PREMIUM_ECONOMY": "28875.00",
+      "BUSINESS": "59400.00",
+      "FIRST": "107250.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "DXB",
+        "durationMinutes": 190,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1928
+      }
+    ]
+  },
+  {
+    "flightNumber": "EK-565",
+    "returnFlightNumber": "EK-566",
+    "airlineIata": "EK",
+    "airplaneTailNumber": "A6-EPV",
+    "firstDepartureUtc": "2026-12-14T15:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "17500.00",
+      "PREMIUM_ECONOMY": "30625.00",
+      "BUSINESS": "63000.00",
+      "FIRST": "113750.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "DXB",
+        "durationMinutes": 230,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2690
+      }
+    ]
+  },
+  {
+    "flightNumber": "EY-211",
+    "returnFlightNumber": "EY-212",
+    "airlineIata": "EY",
+    "airplaneTailNumber": "A6-BLN",
+    "firstDepartureUtc": "2026-12-14T03:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "16200.00",
+      "PREMIUM_ECONOMY": "28350.00",
+      "BUSINESS": "58320.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "AUH",
+        "durationMinutes": 225,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2310
+      }
+    ]
+  },
+  {
+    "flightNumber": "EY-205",
+    "returnFlightNumber": "EY-206",
+    "airlineIata": "EY",
+    "airplaneTailNumber": "A6-AEA",
+    "firstDepartureUtc": "2026-12-14T09:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "14800.00",
+      "BUSINESS": "53280.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "AUH",
+        "durationMinutes": 195,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1965
+      }
+    ]
+  },
+  {
+    "flightNumber": "FZ-441",
+    "returnFlightNumber": "FZ-442",
+    "airlineIata": "FZ",
+    "airplaneTailNumber": "A6-FMA",
+    "firstDepartureUtc": "2026-12-14T06:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "13500.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "HYD",
+        "destinationIata": "DXB",
+        "durationMinutes": 220,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2530
+      }
+    ]
+  },
+  {
+    "flightNumber": "G9-401",
+    "returnFlightNumber": "G9-402",
+    "airlineIata": "G9",
+    "airplaneTailNumber": "A6-AOA",
+    "firstDepartureUtc": "2026-12-14T08:15:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "12900.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "COK",
+        "destinationIata": "SHJ",
+        "durationMinutes": 235,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2770
+      }
+    ]
+  },
+  {
+    "flightNumber": "QR-571",
+    "returnFlightNumber": "QR-572",
+    "airlineIata": "QR",
+    "airplaneTailNumber": "A7-ANA",
+    "firstDepartureUtc": "2026-12-14T03:45:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "19200.00",
+      "PREMIUM_ECONOMY": "33600.00",
+      "BUSINESS": "69120.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "DOH",
+        "durationMinutes": 240,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2550
+      }
+    ]
+  },
+  {
+    "flightNumber": "QR-557",
+    "returnFlightNumber": "QR-558",
+    "airlineIata": "QR",
+    "airplaneTailNumber": "A7-BHA",
+    "firstDepartureUtc": "2026-12-14T11:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "17900.00",
+      "PREMIUM_ECONOMY": "31325.00",
+      "BUSINESS": "64440.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "DOH",
+        "durationMinutes": 205,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2290
+      }
+    ]
+  },
+  {
+    "flightNumber": "SV-759",
+    "returnFlightNumber": "SV-760",
+    "airlineIata": "SV",
+    "airplaneTailNumber": "HZ-AR24",
+    "firstDepartureUtc": "2026-12-14T05:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "21000.00",
+      "PREMIUM_ECONOMY": "36750.00",
+      "BUSINESS": "75600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "RUH",
+        "durationMinutes": 285,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 3045
+      }
+    ]
+  },
+  {
+    "flightNumber": "WY-242",
+    "returnFlightNumber": "WY-243",
+    "airlineIata": "WY",
+    "airplaneTailNumber": "A4O-MA",
+    "firstDepartureUtc": "2026-12-14T07:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "13200.00",
+      "BUSINESS": "47520.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "MCT",
+        "durationMinutes": 160,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 1580
+      }
+    ]
+  },
+  {
+    "flightNumber": "GF-131",
+    "returnFlightNumber": "GF-132",
+    "airlineIata": "GF",
+    "airplaneTailNumber": "A9C-NA",
+    "firstDepartureUtc": "2026-12-14T12:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "14500.00",
+      "BUSINESS": "52200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BAH",
+        "durationMinutes": 245,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2610
+      }
+    ]
+  },
+  {
+    "flightNumber": "KU-382",
+    "returnFlightNumber": "KU-383",
+    "airlineIata": "KU",
+    "airplaneTailNumber": "9K-APF",
+    "firstDepartureUtc": "2026-12-14T14:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "15800.00",
+      "PREMIUM_ECONOMY": "27650.00",
+      "BUSINESS": "56880.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "KWI",
+        "durationMinutes": 265,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2830
+      }
+    ]
+  },
+  {
+    "flightNumber": "SQ-403",
+    "returnFlightNumber": "SQ-404",
+    "airlineIata": "SQ",
+    "airplaneTailNumber": "9V-SWZ",
+    "firstDepartureUtc": "2026-12-14T04:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "24000.00",
+      "PREMIUM_ECONOMY": "42000.00",
+      "BUSINESS": "86400.00",
+      "FIRST": "156000.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "SIN",
+        "durationMinutes": 345,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 4150
+      }
+    ]
+  },
+  {
+    "flightNumber": "SQ-423",
+    "returnFlightNumber": "SQ-424",
+    "airlineIata": "SQ",
+    "airplaneTailNumber": "9V-SMF",
+    "firstDepartureUtc": "2026-12-14T11:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "22500.00",
+      "PREMIUM_ECONOMY": "39375.00",
+      "BUSINESS": "81000.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "SIN",
+        "durationMinutes": 330,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 3915
+      }
+    ]
+  },
+  {
+    "flightNumber": "TG-316",
+    "returnFlightNumber": "TG-317",
+    "airlineIata": "TG",
+    "airplaneTailNumber": "HS-THB",
+    "firstDepartureUtc": "2026-12-14T06:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "18900.00",
+      "PREMIUM_ECONOMY": "33075.00",
+      "BUSINESS": "68040.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "BKK",
+        "durationMinutes": 250,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2920
+      }
+    ]
+  },
+  {
+    "flightNumber": "MH-191",
+    "returnFlightNumber": "MH-192",
+    "airlineIata": "MH",
+    "airplaneTailNumber": "9M-MTK",
+    "firstDepartureUtc": "2026-12-14T08:30:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "19500.00",
+      "PREMIUM_ECONOMY": "34125.00",
+      "BUSINESS": "70200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "KUL",
+        "durationMinutes": 325,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 3840
+      }
+    ]
+  },
+  {
+    "flightNumber": "AK-038",
+    "returnFlightNumber": "AK-039",
+    "airlineIata": "AK",
+    "airplaneTailNumber": "9M-AGA",
+    "firstDepartureUtc": "2026-12-14T13:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "11800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "MAA",
+        "destinationIata": "KUL",
+        "durationMinutes": 230,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 2610
+      }
+    ]
+  },
+  {
+    "flightNumber": "CX-694",
+    "returnFlightNumber": "CX-695",
+    "airlineIata": "CX",
+    "airplaneTailNumber": "B-LRG",
+    "firstDepartureUtc": "2026-12-14T16:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "27500.00",
+      "PREMIUM_ECONOMY": "48125.00",
+      "BUSINESS": "99000.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "HKG",
+        "durationMinutes": 320,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 3770
+      }
+    ]
+  },
+  {
+    "flightNumber": "NH-828",
+    "returnFlightNumber": "NH-829",
+    "airlineIata": "NH",
+    "airplaneTailNumber": "JA891A",
+    "firstDepartureUtc": "2026-12-14T14:30:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "42000.00",
+      "PREMIUM_ECONOMY": "73500.00",
+      "BUSINESS": "151200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "HND",
+        "durationMinutes": 460,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 5840
+      }
+    ]
+  },
+  {
+    "flightNumber": "JL-030",
+    "returnFlightNumber": "JL-031",
+    "airlineIata": "JL",
+    "airplaneTailNumber": "JA878J",
+    "firstDepartureUtc": "2026-12-14T18:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "41000.00",
+      "PREMIUM_ECONOMY": "71750.00",
+      "BUSINESS": "147600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "NRT",
+        "durationMinutes": 510,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6670
+      }
+    ]
+  },
+  {
+    "flightNumber": "KE-482",
+    "returnFlightNumber": "KE-483",
+    "airlineIata": "KE",
+    "airplaneTailNumber": "HL8082",
+    "firstDepartureUtc": "2026-12-14T17:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "39500.00",
+      "PREMIUM_ECONOMY": "69125.00",
+      "BUSINESS": "142200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "ICN",
+        "durationMinutes": 415,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 4680
+      }
+    ]
+  },
+  {
+    "flightNumber": "QF-068",
+    "returnFlightNumber": "QF-069",
+    "airlineIata": "QF",
+    "airplaneTailNumber": "VH-ZNA",
+    "firstDepartureUtc": "2026-12-14T12:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 5,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "48000.00",
+      "PREMIUM_ECONOMY": "84000.00",
+      "BUSINESS": "172800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "SYD",
+        "durationMinutes": 660,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 9160
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-161",
+    "returnFlightNumber": "AI-162",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-JRA",
+    "firstDepartureUtc": "2026-12-14T02:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "38500.00",
+      "PREMIUM_ECONOMY": "67375.00",
+      "BUSINESS": "138600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "LHR",
+        "durationMinutes": 570,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6720
+      }
+    ]
+  },
+  {
+    "flightNumber": "BA-142",
+    "returnFlightNumber": "BA-143",
+    "airlineIata": "BA",
+    "airplaneTailNumber": "G-STBA",
+    "firstDepartureUtc": "2026-12-14T04:30:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "41500.00",
+      "PREMIUM_ECONOMY": "72625.00",
+      "BUSINESS": "149400.00",
+      "FIRST": "269750.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "LHR",
+        "durationMinutes": 575,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6720
+      }
+    ]
+  },
+  {
+    "flightNumber": "BA-138",
+    "returnFlightNumber": "BA-139",
+    "airlineIata": "BA",
+    "airplaneTailNumber": "G-ZBKA",
+    "firstDepartureUtc": "2026-12-14T06:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "40500.00",
+      "PREMIUM_ECONOMY": "70875.00",
+      "BUSINESS": "145800.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "LHR",
+        "durationMinutes": 585,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 7210
+      }
+    ]
+  },
+  {
+    "flightNumber": "VS-301",
+    "returnFlightNumber": "VS-302",
+    "airlineIata": "VS",
+    "airplaneTailNumber": "G-VLUX",
+    "firstDepartureUtc": "2026-12-14T08:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "41000.00",
+      "PREMIUM_ECONOMY": "71750.00",
+      "BUSINESS": "147600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "LHR",
+        "durationMinutes": 570,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6720
+      }
+    ]
+  },
+  {
+    "flightNumber": "LH-761",
+    "returnFlightNumber": "LH-762",
+    "airlineIata": "LH",
+    "airplaneTailNumber": "D-AIXA",
+    "firstDepartureUtc": "2026-12-14T01:30:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "39000.00",
+      "PREMIUM_ECONOMY": "68250.00",
+      "BUSINESS": "140400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "FRA",
+        "durationMinutes": 515,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6125
+      }
+    ]
+  },
+  {
+    "flightNumber": "AF-225",
+    "returnFlightNumber": "AF-226",
+    "airlineIata": "AF",
+    "airplaneTailNumber": "F-HTYA",
+    "firstDepartureUtc": "2026-12-14T03:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "39500.00",
+      "PREMIUM_ECONOMY": "69125.00",
+      "BUSINESS": "142200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "CDG",
+        "durationMinutes": 545,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6585
+      }
+    ]
+  },
+  {
+    "flightNumber": "KL-872",
+    "returnFlightNumber": "KL-873",
+    "airlineIata": "KL",
+    "airplaneTailNumber": "PH-BHA",
+    "firstDepartureUtc": "2026-12-14T05:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "38800.00",
+      "PREMIUM_ECONOMY": "67900.00",
+      "BUSINESS": "139680.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "AMS",
+        "durationMinutes": 535,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6365
+      }
+    ]
+  },
+  {
+    "flightNumber": "LX-147",
+    "returnFlightNumber": "LX-148",
+    "airlineIata": "LX",
+    "airplaneTailNumber": "HB-JHA",
+    "firstDepartureUtc": "2026-12-14T07:30:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "40200.00",
+      "PREMIUM_ECONOMY": "70350.00",
+      "BUSINESS": "144720.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "ZRH",
+        "durationMinutes": 525,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6150
+      }
+    ]
+  },
+  {
+    "flightNumber": "TK-717",
+    "returnFlightNumber": "TK-718",
+    "airlineIata": "TK",
+    "airplaneTailNumber": "TC-LLA",
+    "firstDepartureUtc": "2026-12-14T09:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 3,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "32000.00",
+      "PREMIUM_ECONOMY": "56000.00",
+      "BUSINESS": "115200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "IST",
+        "durationMinutes": 425,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 4560
+      }
+    ]
+  },
+  {
+    "flightNumber": "AY-122",
+    "returnFlightNumber": "AY-123",
+    "airlineIata": "AY",
+    "airplaneTailNumber": "OH-LWA",
+    "firstDepartureUtc": "2026-12-14T10:30:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "37500.00",
+      "PREMIUM_ECONOMY": "65625.00",
+      "BUSINESS": "135000.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "HEL",
+        "durationMinutes": 480,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 5225
+      }
+    ]
+  },
+  {
     "flightNumber": "AI-303",
     "returnFlightNumber": "AI-304",
     "airlineIata": "AI",
     "airplaneTailNumber": "VT-ANB",
-    "firstDepartureUtc": "2026-12-10T06:00:00Z",
+    "firstDepartureUtc": "2026-12-14T06:00:00Z",
     "periodHours": 72,
     "hasReturn": true,
     "returnAfterHours": 10,
     "defaultCurrency": "INR",
-    "defaultCabinFares": { "ECONOMY": "12500.00", "BUSINESS": "45000.00" },
-    "defaultSeatAddons": { "WINDOW": "400.00", "AISLE": "300.00", "MIDDLE": "0.00", "EXIT_ROW": "900.00", "EXTRA_LEGROOM": "650.00" },
+    "defaultCabinFares": {
+      "ECONOMY": "48500.00",
+      "PREMIUM_ECONOMY": "84875.00",
+      "BUSINESS": "174600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
     "legs": [
-      { "originIata": "DEL", "destinationIata": "BOM", "durationMinutes": 120, "layoverAfterMinutes": 360, "distanceKm": 1150 },
-      { "originIata": "BOM", "destinationIata": "SIN", "durationMinutes": 330, "layoverAfterMinutes": 600, "distanceKm": 3900 },
-      { "originIata": "SIN", "destinationIata": "JFK", "durationMinutes": 1080, "layoverAfterMinutes": 0, "distanceKm": 15300 }
+      {
+        "originIata": "DEL",
+        "destinationIata": "BOM",
+        "durationMinutes": 120,
+        "layoverAfterMinutes": 180,
+        "distanceKm": 1148
+      },
+      {
+        "originIata": "BOM",
+        "destinationIata": "SIN",
+        "durationMinutes": 330,
+        "layoverAfterMinutes": 240,
+        "distanceKm": 3915
+      },
+      {
+        "originIata": "SIN",
+        "destinationIata": "JFK",
+        "durationMinutes": 1080,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 15340
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-173",
+    "returnFlightNumber": "AI-174",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-ALX",
+    "firstDepartureUtc": "2026-12-14T03:30:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 6,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "56000.00",
+      "PREMIUM_ECONOMY": "98000.00",
+      "BUSINESS": "201600.00",
+      "FIRST": "364000.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "SFO",
+        "durationMinutes": 930,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 12370
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-101",
+    "returnFlightNumber": "AI-102",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-ALY",
+    "firstDepartureUtc": "2026-12-14T01:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 6,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "54000.00",
+      "PREMIUM_ECONOMY": "94500.00",
+      "BUSINESS": "194400.00",
+      "FIRST": "351000.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "JFK",
+        "durationMinutes": 900,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 11760
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-187",
+    "returnFlightNumber": "AI-188",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-JRB",
+    "firstDepartureUtc": "2026-12-14T05:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 6,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "52000.00",
+      "PREMIUM_ECONOMY": "91000.00",
+      "BUSINESS": "187200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "YYZ",
+        "durationMinutes": 880,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 11640
+      }
+    ]
+  },
+  {
+    "flightNumber": "UA-083",
+    "returnFlightNumber": "UA-084",
+    "airlineIata": "UA",
+    "airplaneTailNumber": "N29971",
+    "firstDepartureUtc": "2026-12-14T19:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 6,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "53500.00",
+      "PREMIUM_ECONOMY": "93625.00",
+      "BUSINESS": "192600.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "EWR",
+        "durationMinutes": 910,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 11790
+      }
+    ]
+  },
+  {
+    "flightNumber": "AA-293",
+    "returnFlightNumber": "AA-294",
+    "airlineIata": "AA",
+    "airplaneTailNumber": "N820AL",
+    "firstDepartureUtc": "2026-12-14T20:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 6,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "54500.00",
+      "PREMIUM_ECONOMY": "95375.00",
+      "BUSINESS": "196200.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "JFK",
+        "durationMinutes": 905,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 11760
+      }
+    ]
+  },
+  {
+    "flightNumber": "AC-043",
+    "returnFlightNumber": "AC-044",
+    "airlineIata": "AC",
+    "airplaneTailNumber": "C-FNOE",
+    "firstDepartureUtc": "2026-12-14T21:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 6,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "51500.00",
+      "PREMIUM_ECONOMY": "90125.00",
+      "BUSINESS": "185400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "DEL",
+        "destinationIata": "YYZ",
+        "durationMinutes": 885,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 11640
+      }
+    ]
+  },
+  {
+    "flightNumber": "LH-400",
+    "returnFlightNumber": "LH-401",
+    "airlineIata": "LH",
+    "airplaneTailNumber": "D-AINA",
+    "firstDepartureUtc": "2026-12-14T10:00:00Z",
+    "periodHours": 24,
+    "hasReturn": true,
+    "returnAfterHours": 2,
+    "defaultCurrency": "EUR",
+    "defaultCabinFares": {
+      "ECONOMY": "14000.00",
+      "BUSINESS": "50400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "FRA",
+        "destinationIata": "LHR",
+        "durationMinutes": 95,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 654
+      }
+    ]
+  },
+  {
+    "flightNumber": "DL-002",
+    "returnFlightNumber": "DL-003",
+    "airlineIata": "DL",
+    "airplaneTailNumber": "N501DN",
+    "firstDepartureUtc": "2026-12-14T14:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "USD",
+    "defaultCabinFares": {
+      "ECONOMY": "49000.00",
+      "PREMIUM_ECONOMY": "85750.00",
+      "BUSINESS": "176400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "JFK",
+        "destinationIata": "LHR",
+        "durationMinutes": 430,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 5540
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-127",
+    "returnFlightNumber": "AI-128",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-ANC",
+    "firstDepartureUtc": "2026-12-14T07:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 5,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "44000.00",
+      "PREMIUM_ECONOMY": "77000.00",
+      "BUSINESS": "158400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BOM",
+        "destinationIata": "DEL",
+        "durationMinutes": 130,
+        "layoverAfterMinutes": 150,
+        "distanceKm": 1148
+      },
+      {
+        "originIata": "DEL",
+        "destinationIata": "ORD",
+        "durationMinutes": 910,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 12040
+      }
+    ]
+  },
+  {
+    "flightNumber": "AI-143",
+    "returnFlightNumber": "AI-144",
+    "airlineIata": "AI",
+    "airplaneTailNumber": "VT-AND",
+    "firstDepartureUtc": "2026-12-14T13:00:00Z",
+    "periodHours": 48,
+    "hasReturn": true,
+    "returnAfterHours": 4,
+    "defaultCurrency": "INR",
+    "defaultCabinFares": {
+      "ECONOMY": "39000.00",
+      "PREMIUM_ECONOMY": "68250.00",
+      "BUSINESS": "140400.00"
+    },
+    "defaultSeatAddons": {
+      "WINDOW": "400.00",
+      "AISLE": "300.00",
+      "MIDDLE": "0.00",
+      "EXIT_ROW": "900.00",
+      "EXTRA_LEGROOM": "650.00"
+    },
+    "legs": [
+      {
+        "originIata": "BLR",
+        "destinationIata": "DEL",
+        "durationMinutes": 165,
+        "layoverAfterMinutes": 120,
+        "distanceKm": 1740
+      },
+      {
+        "originIata": "DEL",
+        "destinationIata": "CDG",
+        "durationMinutes": 545,
+        "layoverAfterMinutes": 0,
+        "distanceKm": 6585
+      }
     ]
   }
 ]

@@ -131,8 +131,10 @@ func (s *Scheduler) Run(ctx context.Context) {
 
 	horizonTicker := time.NewTicker(15 * time.Minute)
 	sweepTicker := time.NewTicker(30 * time.Second)
+	rivalTicker := time.NewTicker(5 * time.Second)
 	defer horizonTicker.Stop()
 	defer sweepTicker.Stop()
+	defer rivalTicker.Stop()
 
 	for {
 		select {
@@ -148,6 +150,10 @@ func (s *Scheduler) Run(ctx context.Context) {
 			}
 			if err := s.SweepStatuses(ctx); err != nil {
 				log.Printf("[scheduler] status sweep error: %v", err)
+			}
+		case <-rivalTicker.C:
+			if err := s.SimulateRivalBookings(ctx); err != nil {
+				log.Printf("[scheduler] rival booking sim error: %v", err)
 			}
 		}
 	}
@@ -237,6 +243,7 @@ func (s *Scheduler) MaterializeHorizon(ctx context.Context) error {
 					cJSON, _ := json.Marshal(cabinFares)
 					aJSON, _ := json.Marshal(seatAddons)
 					tier := FlexiTier(now, leg.DepartureUTC)
+					rivalTarget := 25 + s.rng.IntN(16) // 25%..40%
 
 					tag, err := tx.Exec(ctx, `
 						INSERT INTO flights (
@@ -244,9 +251,10 @@ func (s *Scheduler) MaterializeHorizon(ctx context.Context) error {
 							origin_airport_id, destination_airport_id,
 							scheduled_departure_utc, scheduled_arrival_utc,
 							status, currency, cabin_fares, seat_addons,
+							base_cabin_fares, base_seat_addons,
 							schedule_id, cycle_index, leg_index, is_return,
-							total_seats, last_flexi_tier
-						) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'scheduled',$9,$10::jsonb,$11::jsonb,$12,$13,$14,$15,$16,$17)
+							total_seats, last_flexi_tier, rival_target_pct
+						) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'scheduled',$9,$10::jsonb,$11::jsonb,$10::jsonb,$11::jsonb,$12,$13,$14,$15,$16,$17,$18)
 						ON CONFLICT (schedule_id, cycle_index, leg_index, is_return)
 						WHERE schedule_id IS NOT NULL DO NOTHING
 					`,
@@ -254,7 +262,7 @@ func (s *Scheduler) MaterializeHorizon(ctx context.Context) error {
 						leg.OriginID, leg.DestID, leg.DepartureUTC, leg.ArrivalUTC,
 						currency, string(cJSON), string(aJSON),
 						sched.ID, cycle, leg.LegIndex, leg.IsReturn,
-						sched.TotalSeats, tier,
+						sched.TotalSeats, tier, rivalTarget,
 					)
 					if err != nil {
 						return err
@@ -312,7 +320,10 @@ func (s *Scheduler) SweepFares(ctx context.Context) error {
 
 	if err := db.RunTransaction(ctx, s.pool, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT id::text, scheduled_departure_utc, currency, cabin_fares, seat_addons, last_flexi_tier
+			SELECT id::text, scheduled_departure_utc, currency,
+			       COALESCE(base_cabin_fares, cabin_fares),
+			       COALESCE(base_seat_addons, seat_addons),
+			       booked_seats, total_seats, last_flexi_tier
 			FROM flights
 			WHERE status IN ('scheduled','delayed')
 			  AND scheduled_departure_utc > NOW()
@@ -326,22 +337,24 @@ func (s *Scheduler) SweepFares(ctx context.Context) error {
 		defer rows.Close()
 
 		type rowItem struct {
-			id       string
-			dep      time.Time
-			currency string
-			cabins   map[string]string
-			addons   map[string]string
-			tier     int
+			id          string
+			dep         time.Time
+			currency    string
+			baseCabins  map[string]string
+			baseAddons  map[string]string
+			bookedSeats int
+			totalSeats  int
+			tier        int
 		}
 		var candidates []rowItem
 		for rows.Next() {
 			var it rowItem
 			var cRaw, aRaw []byte
-			if err := rows.Scan(&it.id, &it.dep, &it.currency, &cRaw, &aRaw, &it.tier); err != nil {
+			if err := rows.Scan(&it.id, &it.dep, &it.currency, &cRaw, &aRaw, &it.bookedSeats, &it.totalSeats, &it.tier); err != nil {
 				return err
 			}
-			_ = json.Unmarshal(cRaw, &it.cabins)
-			_ = json.Unmarshal(aRaw, &it.addons)
+			_ = json.Unmarshal(cRaw, &it.baseCabins)
+			_ = json.Unmarshal(aRaw, &it.baseAddons)
 			candidates = append(candidates, it)
 		}
 		if err := rows.Err(); err != nil {
@@ -353,7 +366,7 @@ func (s *Scheduler) SweepFares(ctx context.Context) error {
 			if nextTier <= it.tier {
 				continue
 			}
-			nextCabins, nextAddons := ComputeFlexiFareTick(s.rng, it.cabins, it.addons, now, it.dep, false)
+			nextCabins, nextAddons := ComputeFlexiFares(it.baseCabins, it.baseAddons, it.bookedSeats, it.totalSeats, now, it.dep, false)
 			cJSON, _ := json.Marshal(nextCabins)
 			aJSON, _ := json.Marshal(nextAddons)
 			if _, err := tx.Exec(ctx, `
@@ -460,5 +473,204 @@ func (s *Scheduler) SweepStatuses(ctx context.Context) error {
 			return err
 		}
 	}
+	return nil
+}
+
+// SimulateRivalBookings gradually books 25-40% of seats per flight across separate
+// booking.confirmed events to simulate rival platform traffic and trigger flexi pricing.
+func (s *Scheduler) SimulateRivalBookings(ctx context.Context) error {
+	now := time.Now().UTC()
+
+	type rivalSeatEvent struct {
+		flightID         string
+		seatDefinitionID string
+		seatNumber       string
+	}
+	type priceUpdate struct {
+		flightID string
+		currency string
+		cabins   map[string]string
+		addons   map[string]string
+	}
+
+	var seatEvents []rivalSeatEvent
+	var priceUpdates []priceUpdate
+
+	if err := db.RunTransaction(ctx, s.pool, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT f.id::text, f.airplane_id::text, f.scheduled_departure_utc,
+			       f.currency, COALESCE(f.base_cabin_fares, f.cabin_fares),
+			       COALESCE(f.base_seat_addons, f.seat_addons),
+			       f.booked_seats, f.total_seats, f.rival_target_pct
+			FROM flights f
+			WHERE f.status IN ('scheduled', 'delayed')
+			  AND f.scheduled_departure_utc > NOW()
+			  AND f.total_seats > 0
+			  AND (f.booked_seats * 100) < (f.total_seats * f.rival_target_pct)
+			ORDER BY f.scheduled_departure_utc ASC
+			LIMIT 12
+			FOR UPDATE SKIP LOCKED
+		`)
+		if err != nil {
+			return err
+		}
+
+		type cand struct {
+			id          string
+			airplaneID  string
+			dep         time.Time
+			currency    string
+			baseCabins  map[string]string
+			baseAddons  map[string]string
+			bookedSeats int
+			totalSeats  int
+			targetPct   int
+		}
+		var cands []cand
+		for rows.Next() {
+			var c cand
+			var cRaw, aRaw []byte
+			if err := rows.Scan(&c.id, &c.airplaneID, &c.dep, &c.currency, &cRaw, &aRaw, &c.bookedSeats, &c.totalSeats, &c.targetPct); err != nil {
+				rows.Close()
+				return err
+			}
+			_ = json.Unmarshal(cRaw, &c.baseCabins)
+			_ = json.Unmarshal(aRaw, &c.baseAddons)
+			cands = append(cands, c)
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+
+		for _, c := range cands {
+			targetSeats := (c.totalSeats * c.targetPct) / 100
+			remaining := targetSeats - c.bookedSeats
+			if remaining <= 0 {
+				continue
+			}
+			batchSize := 1 + s.rng.IntN(4) // 1..4 seats per tick per flight
+			if batchSize > remaining {
+				batchSize = remaining
+			}
+
+			seatRows, err := tx.Query(ctx, `
+				SELECT sd.id::text, sd.seat_number
+				FROM airplanes a
+				JOIN seat_definitions sd ON sd.cabin_layout_id = a.cabin_layout_id
+				LEFT JOIN flight_seat_bookings fsb
+				  ON fsb.flight_id = $1 AND fsb.seat_definition_id = sd.id
+				WHERE a.id = $2
+				  AND sd.is_blocked = FALSE
+				  AND fsb.seat_definition_id IS NULL
+				ORDER BY random()
+				LIMIT $3
+			`, c.id, c.airplaneID, batchSize)
+			if err != nil {
+				return err
+			}
+
+			var picked []rivalSeatEvent
+			for seatRows.Next() {
+				var ev rivalSeatEvent
+				ev.flightID = c.id
+				if err := seatRows.Scan(&ev.seatDefinitionID, &ev.seatNumber); err != nil {
+					seatRows.Close()
+					return err
+				}
+				picked = append(picked, ev)
+			}
+			seatRows.Close()
+			if len(picked) == 0 {
+				continue
+			}
+
+			inserted := 0
+			for _, ev := range picked {
+				tag, err := tx.Exec(ctx, `
+					INSERT INTO flight_seat_bookings (flight_id, seat_definition_id, booked_by)
+					VALUES ($1, $2, 'RIVAL_PLATFORM')
+					ON CONFLICT DO NOTHING
+				`, ev.flightID, ev.seatDefinitionID)
+				if err != nil {
+					return err
+				}
+				if tag.RowsAffected() > 0 {
+					inserted++
+					seatEvents = append(seatEvents, ev)
+				}
+			}
+			if inserted == 0 {
+				continue
+			}
+
+			newBooked := c.bookedSeats + inserted
+			if newBooked > c.totalSeats {
+				newBooked = c.totalSeats
+			}
+			oldMult := LoadFactorMultiplier(c.bookedSeats, c.totalSeats)
+			newMult := LoadFactorMultiplier(newBooked, c.totalSeats)
+
+			if newMult > oldMult && len(c.baseCabins) > 0 {
+				nextCabins, nextAddons := ComputeFlexiFares(c.baseCabins, c.baseAddons, newBooked, c.totalSeats, now, c.dep, false)
+				cJSON, _ := json.Marshal(nextCabins)
+				aJSON, _ := json.Marshal(nextAddons)
+				if _, err := tx.Exec(ctx, `
+					UPDATE flights
+					SET booked_seats = $1, cabin_fares = $2::jsonb, seat_addons = $3::jsonb, price_updated_at = NOW(), updated_at = NOW()
+					WHERE id = $4
+				`, newBooked, string(cJSON), string(aJSON), c.id); err != nil {
+					return err
+				}
+				priceUpdates = append(priceUpdates, priceUpdate{
+					flightID: c.id,
+					currency: c.currency,
+					cabins:   nextCabins,
+					addons:   nextAddons,
+				})
+			} else {
+				if _, err := tx.Exec(ctx, `
+					UPDATE flights SET booked_seats = $1, updated_at = NOW() WHERE id = $2
+				`, newBooked, c.id); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	for _, ev := range seatEvents {
+		env, err := kafka.NewEnvelope("booking.confirmed", ev.flightID, now, map[string]any{
+			"flightId":         ev.flightID,
+			"seatDefinitionId": ev.seatDefinitionID,
+			"seatId":           ev.seatDefinitionID,
+			"seatNumber":       ev.seatNumber,
+			"seatCount":        1,
+			"source":           "rival-platform",
+		})
+		if err != nil {
+			return err
+		}
+		if err := kafka.PublishJSON(ctx, s.producer, s.cfg.KafkaTopicBookings, ev.flightID, env); err != nil {
+			return err
+		}
+	}
+
+	for _, u := range priceUpdates {
+		env, err := kafka.NewEnvelope(kafka.EventFlightPriceUpdated, u.flightID, now, kafka.FlightPriceUpdatedPayload{
+			Currency:   u.currency,
+			CabinFares: u.cabins,
+			SeatAddons: u.addons,
+		})
+		if err != nil {
+			return err
+		}
+		if err := kafka.PublishJSON(ctx, s.producer, s.cfg.KafkaTopicPrices, u.flightID, env); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }

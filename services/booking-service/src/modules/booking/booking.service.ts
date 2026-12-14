@@ -20,21 +20,20 @@ export const BookingService = {
         const cabinClass = input.cabinClass ?? 'ECONOMY';
         const seatClass = CABIN_CLASS_CODE[cabinClass] ?? 1;
 
-        // Fetch authoritative seat & fare outside the DB transaction so we never
-        // hold a MySQL connection or row lock across an HTTP call.
-        const { seats, fare } = await FlightClient.getFlightSeatsAndFare(input.flightId);
-        const remoteSeat = seats.find((s) => s.seatDefinitionId === input.seatDefinitionId);
-        if (!remoteSeat) {
-            throw new CustomError(
-                `Seat ${input.seatDefinitionId} not found on flight ${input.flightId}`,
-                StatusCodes.NOT_FOUND,
-            );
-        }
-        if (remoteSeat.status !== 'available') {
-            throw new CustomError(`Seat ${input.seatNo} is not available`, StatusCodes.CONFLICT);
-        }
+        // Verify authoritative seat availability & live flexi fare via flight-service -> data-gen
+        // outside the DB transaction so we never hold a MySQL connection or row lock across HTTP.
+        const { seat: remoteSeat, fare } = await FlightClient.verifySeatAndFare(
+            input.flightId,
+            input.seatDefinitionId,
+        );
 
-        const authoritativePrice = FlightClient.computeAuthoritativePrice(fare, cabinClass);
+        const resolvedCabinClass = remoteSeat.cabinClass || cabinClass;
+        const resolvedSeatClass = CABIN_CLASS_CODE[resolvedCabinClass] ?? seatClass;
+        const authoritativePrice = FlightClient.computeAuthoritativePrice(fare, resolvedCabinClass, {
+            seatType: remoteSeat.seatType,
+            isExitRow: remoteSeat.isExitRow,
+            hasExtraLegroom: remoteSeat.hasExtraLegroom,
+        });
         const expiresAt = new Date(Date.now() + ServerConfig.BOOKING_HOLD_SECONDS * 1000);
 
         return runBookingShardTransaction(input.flightId, async (trx) => {
@@ -63,7 +62,7 @@ export const BookingService = {
                 seatId: remoteSeat.id,
                 flightId: input.flightId,
                 seatNo: input.seatNo,
-                seatClass,
+                seatClass: resolvedSeatClass,
                 price: authoritativePrice,
             });
 

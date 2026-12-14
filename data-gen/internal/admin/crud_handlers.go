@@ -1,7 +1,9 @@
 package admin
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 	"time"
@@ -181,6 +183,7 @@ func (s *Server) handleCreateAirport(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleBulkUpsertAirports(w http.ResponseWriter, r *http.Request) {
 	var inputs []struct {
 		CityID    string  `json:"cityId"`
+		CityCode  string  `json:"cityCode"`
 		Name      string  `json:"name"`
 		Timezone  string  `json:"timezone"`
 		IataCode  string  `json:"iataCode"`
@@ -194,6 +197,12 @@ func (s *Server) handleBulkUpsertAirports(w http.ResponseWriter, r *http.Request
 	items := make([]kafka.AirportItem, 0, len(inputs))
 	if err := db.RunTransaction(r.Context(), s.pool, func(tx pgx.Tx) error {
 		for _, in := range inputs {
+			cityID := in.CityID
+			if cityID == "" && in.CityCode != "" {
+				if err := tx.QueryRow(r.Context(), `SELECT id::text FROM cities WHERE city_code = $1`, in.CityCode).Scan(&cityID); err != nil {
+					return err
+				}
+			}
 			id, _ := uuid.NewV7()
 			var it kafka.AirportItem
 			if err := tx.QueryRow(r.Context(), `
@@ -203,7 +212,7 @@ func (s *Server) handleBulkUpsertAirports(w http.ResponseWriter, r *http.Request
 				SET city_id = EXCLUDED.city_id, name = EXCLUDED.name, timezone = EXCLUDED.timezone,
 				    latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude, updated_at = NOW()
 				RETURNING id::text, city_id::text, name, timezone, iata_code, latitude, longitude
-			`, id.String(), in.CityID, in.Name, in.Timezone, in.IataCode, in.Latitude, in.Longitude).Scan(
+			`, id.String(), cityID, in.Name, in.Timezone, in.IataCode, in.Latitude, in.Longitude).Scan(
 				&it.ID, &it.CityID, &it.Name, &it.Timezone, &it.IataCode, &it.Latitude, &it.Longitude,
 			); err != nil {
 				return err
@@ -538,8 +547,11 @@ func (s *Server) handleBulkUpsertAirplanes(w http.ResponseWriter, r *http.Reques
 	var inputs []struct {
 		TailNumber      string `json:"tailNumber"`
 		AirlineID       string `json:"airlineId"`
+		AirlineIata     string `json:"airlineIata"`
 		AirplaneModelID string `json:"airplaneModelId"`
+		ModelName       string `json:"modelName"`
 		CabinLayoutID   string `json:"cabinLayoutId"`
+		CabinLayoutName string `json:"cabinLayoutName"`
 		Status          string `json:"status"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&inputs); err != nil || len(inputs) == 0 {
@@ -549,6 +561,21 @@ func (s *Server) handleBulkUpsertAirplanes(w http.ResponseWriter, r *http.Reques
 	items := make([]kafka.AirplaneItem, 0, len(inputs))
 	if err := db.RunTransaction(r.Context(), s.pool, func(tx pgx.Tx) error {
 		for _, in := range inputs {
+			if in.AirlineID == "" && in.AirlineIata != "" {
+				if err := tx.QueryRow(r.Context(), `SELECT id::text FROM airlines WHERE iata_code = $1`, in.AirlineIata).Scan(&in.AirlineID); err != nil {
+					return fmt.Errorf("airplane %s: unknown airlineIata %q", in.TailNumber, in.AirlineIata)
+				}
+			}
+			if in.AirplaneModelID == "" && in.ModelName != "" {
+				if err := tx.QueryRow(r.Context(), `SELECT id::text FROM airplane_models WHERE model_name = $1`, in.ModelName).Scan(&in.AirplaneModelID); err != nil {
+					return fmt.Errorf("airplane %s: unknown modelName %q", in.TailNumber, in.ModelName)
+				}
+			}
+			if in.CabinLayoutID == "" && in.CabinLayoutName != "" {
+				if err := tx.QueryRow(r.Context(), `SELECT id::text FROM cabin_layouts WHERE name = $1 AND airline_id = $2 LIMIT 1`, in.CabinLayoutName, in.AirlineID).Scan(&in.CabinLayoutID); err != nil {
+					return fmt.Errorf("airplane %s: unknown cabinLayoutName %q", in.TailNumber, in.CabinLayoutName)
+				}
+			}
 			if in.Status == "" {
 				in.Status = "ACTIVE"
 			}
@@ -621,19 +648,31 @@ func (s *Server) handleDeleteAirplane(w http.ResponseWriter, r *http.Request) {
 
 // ---- Flight Schedules (including Bulk Schedule + Materialize) ----
 
+type scheduleLegInput struct {
+	OriginAirportID      string `json:"originAirportId"`
+	OriginIata           string `json:"originIata"`
+	DestinationAirportID string `json:"destinationAirportId"`
+	DestinationIata      string `json:"destinationIata"`
+	DurationMinutes      int    `json:"durationMinutes"`
+	LayoverAfterMinutes  int    `json:"layoverAfterMinutes"`
+	DistanceKM           int    `json:"distanceKm"`
+}
+
 type scheduleInput struct {
-	FlightNumber       string                  `json:"flightNumber"`
-	ReturnFlightNumber string                  `json:"returnFlightNumber"`
-	AirlineID          string                  `json:"airlineId"`
-	AirplaneID         string                  `json:"airplaneId"`
-	FirstDepartureUTC  time.Time               `json:"firstDepartureUtc"`
-	PeriodHours        int                     `json:"periodHours"`
-	HasReturn          bool                    `json:"hasReturn"`
-	ReturnAfterHours   int                     `json:"returnAfterHours"`
-	DefaultCurrency    string                  `json:"defaultCurrency"`
-	DefaultCabinFares  map[string]string       `json:"defaultCabinFares"`
-	DefaultSeatAddons  map[string]string       `json:"defaultSeatAddons"`
-	Legs               []simulator.ScheduleLeg `json:"legs"`
+	FlightNumber       string             `json:"flightNumber"`
+	ReturnFlightNumber string             `json:"returnFlightNumber"`
+	AirlineID          string             `json:"airlineId"`
+	AirlineIata        string             `json:"airlineIata"`
+	AirplaneID         string             `json:"airplaneId"`
+	AirplaneTailNumber string             `json:"airplaneTailNumber"`
+	FirstDepartureUTC  time.Time          `json:"firstDepartureUtc"`
+	PeriodHours        int                `json:"periodHours"`
+	HasReturn          bool               `json:"hasReturn"`
+	ReturnAfterHours   int                `json:"returnAfterHours"`
+	DefaultCurrency    string             `json:"defaultCurrency"`
+	DefaultCabinFares  map[string]string  `json:"defaultCabinFares"`
+	DefaultSeatAddons  map[string]string  `json:"defaultSeatAddons"`
+	Legs               []scheduleLegInput `json:"legs"`
 }
 
 func (s *Server) handleListSchedules(w http.ResponseWriter, r *http.Request) {
@@ -674,6 +713,42 @@ func (s *Server) handleListSchedules(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "data": items})
 }
 
+func resolveScheduleLegs(ctx context.Context, tx pgx.Tx, in *scheduleInput) ([]simulator.ScheduleLeg, error) {
+	if in.AirlineID == "" && in.AirlineIata != "" {
+		if err := tx.QueryRow(ctx, `SELECT id::text FROM airlines WHERE iata_code = $1`, in.AirlineIata).Scan(&in.AirlineID); err != nil {
+			return nil, fmt.Errorf("schedule %s: unknown airlineIata %q", in.FlightNumber, in.AirlineIata)
+		}
+	}
+	if in.AirplaneID == "" && in.AirplaneTailNumber != "" {
+		if err := tx.QueryRow(ctx, `SELECT id::text FROM airplanes WHERE tail_number = $1`, in.AirplaneTailNumber).Scan(&in.AirplaneID); err != nil {
+			return nil, fmt.Errorf("schedule %s: unknown airplaneTailNumber %q", in.FlightNumber, in.AirplaneTailNumber)
+		}
+	}
+	legs := make([]simulator.ScheduleLeg, 0, len(in.Legs))
+	for _, l := range in.Legs {
+		origID := l.OriginAirportID
+		if origID == "" && l.OriginIata != "" {
+			if err := tx.QueryRow(ctx, `SELECT id::text FROM airports WHERE iata_code = $1`, l.OriginIata).Scan(&origID); err != nil {
+				return nil, fmt.Errorf("schedule %s: unknown originIata %q", in.FlightNumber, l.OriginIata)
+			}
+		}
+		destID := l.DestinationAirportID
+		if destID == "" && l.DestinationIata != "" {
+			if err := tx.QueryRow(ctx, `SELECT id::text FROM airports WHERE iata_code = $1`, l.DestinationIata).Scan(&destID); err != nil {
+				return nil, fmt.Errorf("schedule %s: unknown destinationIata %q", in.FlightNumber, l.DestinationIata)
+			}
+		}
+		legs = append(legs, simulator.ScheduleLeg{
+			OriginAirportID:      origID,
+			DestinationAirportID: destID,
+			DurationMinutes:      l.DurationMinutes,
+			LayoverAfterMinutes:  l.LayoverAfterMinutes,
+			DistanceKM:           l.DistanceKM,
+		})
+	}
+	return legs, nil
+}
+
 func (s *Server) handleBulkCreateSchedules(w http.ResponseWriter, r *http.Request) {
 	var inputs []scheduleInput
 	if err := json.NewDecoder(r.Body).Decode(&inputs); err != nil || len(inputs) == 0 {
@@ -684,14 +759,37 @@ func (s *Server) handleBulkCreateSchedules(w http.ResponseWriter, r *http.Reques
 	createdIDs := make([]string, 0, len(inputs))
 	if err := db.RunTransaction(r.Context(), s.pool, func(tx pgx.Tx) error {
 		for _, in := range inputs {
-			id, _ := uuid.NewV7()
-			sid := id.String()
+			legs, err := resolveScheduleLegs(r.Context(), tx, &in)
+			if err != nil {
+				return err
+			}
 			if in.DefaultCurrency == "" {
 				in.DefaultCurrency = "INR"
 			}
-			legsJSON, _ := json.Marshal(in.Legs)
+			legsJSON, _ := json.Marshal(legs)
 			faresJSON, _ := json.Marshal(in.DefaultCabinFares)
 			addonsJSON, _ := json.Marshal(in.DefaultSeatAddons)
+
+			var existingID string
+			if err := tx.QueryRow(r.Context(), `SELECT id::text FROM flight_schedules WHERE flight_number = $1 LIMIT 1`, in.FlightNumber).Scan(&existingID); err == nil && existingID != "" {
+				if _, err := tx.Exec(r.Context(), `
+					UPDATE flight_schedules
+					SET return_flight_number = $1, airline_id = $2, airplane_id = $3,
+					    first_departure_utc = $4, period_hours = $5, has_return = $6, return_after_hours = $7,
+					    default_currency = $8, default_cabin_fares = $9::jsonb, default_seat_addons = $10::jsonb,
+					    legs = $11::jsonb, active = TRUE, updated_at = NOW()
+					WHERE id = $12
+				`, in.ReturnFlightNumber, in.AirlineID, in.AirplaneID,
+					in.FirstDepartureUTC, in.PeriodHours, in.HasReturn, in.ReturnAfterHours,
+					in.DefaultCurrency, string(faresJSON), string(addonsJSON), string(legsJSON), existingID); err != nil {
+					return err
+				}
+				createdIDs = append(createdIDs, existingID)
+				continue
+			}
+
+			id, _ := uuid.NewV7()
+			sid := id.String()
 			if _, err := tx.Exec(r.Context(), `
 				INSERT INTO flight_schedules (
 					id, flight_number, return_flight_number, airline_id, airplane_id,
@@ -731,10 +829,14 @@ func (s *Server) handleCreateSchedule(w http.ResponseWriter, r *http.Request) {
 		in.DefaultCurrency = "INR"
 	}
 	if err := db.RunTransaction(r.Context(), s.pool, func(tx pgx.Tx) error {
-		legsJSON, _ := json.Marshal(in.Legs)
+		legs, err := resolveScheduleLegs(r.Context(), tx, &in)
+		if err != nil {
+			return err
+		}
+		legsJSON, _ := json.Marshal(legs)
 		faresJSON, _ := json.Marshal(in.DefaultCabinFares)
 		addonsJSON, _ := json.Marshal(in.DefaultSeatAddons)
-		_, err := tx.Exec(r.Context(), `
+		_, err = tx.Exec(r.Context(), `
 			INSERT INTO flight_schedules (
 				id, flight_number, return_flight_number, airline_id, airplane_id,
 				first_departure_utc, period_hours, has_return, return_after_hours,
@@ -836,4 +938,246 @@ func (s *Server) handleDeleteFlight(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true})
+}
+
+func (s *Server) handleBulkUpsertCabinLayouts(w http.ResponseWriter, r *http.Request) {
+	var inputs []struct {
+		AirlineIata      string `json:"airlineIata"`
+		ModelName        string `json:"modelName"`
+		Name             string `json:"name"`
+		LayoutVersion    int    `json:"layoutVersion"`
+		ExitRows         []int  `json:"exitRows"`
+		ExtraLegroomRows []int  `json:"extraLegroomRows"`
+		BlockedSeats     []string `json:"blockedSeats"`
+		Zones            []struct {
+			Name               string   `json:"name"`
+			Class              string   `json:"class"`
+			Deck               string   `json:"deck"`
+			RowStart           int      `json:"rowStart"`
+			RowEnd             int      `json:"rowEnd"`
+			DisplayOrder       int      `json:"displayOrder"`
+			Columns            []string `json:"columns"`
+			AislesAfterColumns []string `json:"aislesAfterColumns"`
+		} `json:"zones"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&inputs); err != nil || len(inputs) == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"success": false, "message": "non-empty array of cabin layouts is required"})
+		return
+	}
+
+	toIntMap := func(vals []int) map[int]bool {
+		m := make(map[int]bool, len(vals))
+		for _, v := range vals {
+			m[v] = true
+		}
+		return m
+	}
+	toStrMap := func(vals []string) map[string]bool {
+		m := make(map[string]bool, len(vals))
+		for _, v := range vals {
+			m[v] = true
+		}
+		return m
+	}
+	hasStr := func(vals []string, target string) bool {
+		for _, v := range vals {
+			if v == target {
+				return true
+			}
+		}
+		return false
+	}
+
+	var created []kafka.CabinLayoutPayload
+	if err := db.RunTransaction(r.Context(), s.pool, func(tx pgx.Tx) error {
+		for _, in := range inputs {
+			var airlineID, modelID string
+			if err := tx.QueryRow(r.Context(), `SELECT id::text FROM airlines WHERE iata_code = $1`, in.AirlineIata).Scan(&airlineID); err != nil {
+				return fmt.Errorf("cabin_layout %q: unknown airlineIata %q", in.Name, in.AirlineIata)
+			}
+			if err := tx.QueryRow(r.Context(), `SELECT id::text FROM airplane_models WHERE model_name = $1`, in.ModelName).Scan(&modelID); err != nil {
+				return fmt.Errorf("cabin_layout %q: unknown modelName %q", in.Name, in.ModelName)
+			}
+			var existingID string
+			if err := tx.QueryRow(r.Context(), `SELECT id::text FROM cabin_layouts WHERE airline_id = $1 AND airplane_model_id = $2 AND name = $3 LIMIT 1`, airlineID, modelID, in.Name).Scan(&existingID); err == nil && existingID != "" {
+				continue
+			}
+
+			layoutUUID, _ := uuid.NewV7()
+			layoutID := layoutUUID.String()
+			exitSet := toIntMap(in.ExitRows)
+			extraSet := toIntMap(in.ExtraLegroomRows)
+			blockedSet := toStrMap(in.BlockedSeats)
+
+			zones := make([]kafka.CabinZoneItem, 0, len(in.Zones))
+			var seats []kafka.SeatDefinitionItem
+			for _, z := range in.Zones {
+				zoneUUID, _ := uuid.NewV7()
+				zoneID := zoneUUID.String()
+				zones = append(zones, kafka.CabinZoneItem{
+					ID: zoneID, CabinLayoutID: layoutID, Name: z.Name, Class: z.Class, Deck: z.Deck,
+					RowStart: z.RowStart, RowEnd: z.RowEnd, DisplayOrder: z.DisplayOrder,
+					Columns: z.Columns, AislesAfterColumns: z.AislesAfterColumns,
+				})
+				for row := z.RowStart; row <= z.RowEnd; row++ {
+					for colIdx, col := range z.Columns {
+						seatNum := fmt.Sprintf("%d%s", row, col)
+						seatType := "MIDDLE"
+						if colIdx == 0 || colIdx == len(z.Columns)-1 {
+							seatType = "WINDOW"
+						} else if hasStr(z.AislesAfterColumns, col) || (colIdx > 0 && hasStr(z.AislesAfterColumns, z.Columns[colIdx-1])) {
+							seatType = "AISLE"
+						}
+						seatUUID, _ := uuid.NewV7()
+						seats = append(seats, kafka.SeatDefinitionItem{
+							ID: seatUUID.String(), CabinLayoutID: layoutID, CabinZoneID: zoneID,
+							SeatNumber: seatNum, ColumnLetter: col, RowNumber: row, ColumnOrder: colIdx + 1,
+							SeatType: seatType, IsBlocked: blockedSet[seatNum],
+							IsExitRow: exitSet[row], HasExtraLegroom: extraSet[row] || z.Class != "ECONOMY",
+						})
+					}
+				}
+			}
+
+			ver := in.LayoutVersion
+			if ver <= 0 {
+				ver = 1
+			}
+			if _, err := tx.Exec(r.Context(),
+				`INSERT INTO cabin_layouts (id, airplane_model_id, airline_id, name, total_seats, layout_version) VALUES ($1,$2,$3,$4,$5,$6)`,
+				layoutID, modelID, airlineID, in.Name, len(seats), ver,
+			); err != nil {
+				return err
+			}
+			for _, z := range zones {
+				colsJSON, _ := json.Marshal(z.Columns)
+				aislesJSON, _ := json.Marshal(z.AislesAfterColumns)
+				if _, err := tx.Exec(r.Context(),
+					`INSERT INTO cabin_zones (id, cabin_layout_id, name, class, deck, row_start, row_end, display_order, columns, aisles_after_columns)
+					 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb)`,
+					z.ID, layoutID, z.Name, z.Class, z.Deck, z.RowStart, z.RowEnd, z.DisplayOrder, string(colsJSON), string(aislesJSON),
+				); err != nil {
+					return err
+				}
+			}
+			for _, sd := range seats {
+				if _, err := tx.Exec(r.Context(),
+					`INSERT INTO seat_definitions (id, cabin_layout_id, cabin_zone_id, seat_number, column_letter, row_number, column_order, seat_type, is_blocked, is_exit_row, has_extra_legroom)
+					 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+					sd.ID, layoutID, sd.CabinZoneID, sd.SeatNumber, sd.ColumnLetter, sd.RowNumber, sd.ColumnOrder, sd.SeatType, sd.IsBlocked, sd.IsExitRow, sd.HasExtraLegroom,
+				); err != nil {
+					return err
+				}
+			}
+			created = append(created, kafka.CabinLayoutPayload{
+				ID: layoutID, AirplaneModelID: modelID, AirlineID: airlineID, Name: in.Name,
+				TotalSeats: len(seats), LayoutVersion: ver, Zones: zones, Seats: seats,
+			})
+		}
+		return nil
+	}); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"success": false, "message": err.Error()})
+		return
+	}
+
+	for _, layout := range created {
+		if env, err := kafka.NewEnvelope(kafka.EventReferenceCabinLayoutCreated, "", time.Now().UTC(), layout); err == nil {
+			_ = kafka.PublishJSON(r.Context(), s.producer, s.cfg.KafkaTopicAirlineConfig, layout.ID, env)
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "created": len(created), "data": created})
+}
+
+func (s *Server) handleSyncSeed(w http.ResponseWriter, r *http.Request) {
+	summary, err := s.seeder.SyncFromSeedDir(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "message": err.Error()})
+		return
+	}
+	if err := s.scheduler.MaterializeHorizon(r.Context()); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "message": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "summary": summary})
+}
+
+func (s *Server) handleVerifyFlightSeat(w http.ResponseWriter, r *http.Request) {
+	flightID := r.PathValue("id")
+	seatDefID := r.URL.Query().Get("seatDefinitionId")
+
+	var (
+		status      string
+		currency    string
+		cabinsRaw   []byte
+		addonsRaw   []byte
+		bookedSeats int
+		totalSeats  int
+		airplaneID  string
+	)
+	if err := s.pool.QueryRow(r.Context(), `
+		SELECT status, currency, cabin_fares, seat_addons, booked_seats, total_seats, airplane_id::text
+		FROM flights
+		WHERE id = $1
+	`, flightID).Scan(&status, &currency, &cabinsRaw, &addonsRaw, &bookedSeats, &totalSeats, &airplaneID); err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]any{"success": false, "message": "flight not found"})
+		return
+	}
+
+	var cabinFares map[string]string
+	var seatAddons map[string]string
+	_ = json.Unmarshal(cabinsRaw, &cabinFares)
+	_ = json.Unmarshal(addonsRaw, &seatAddons)
+
+	resp := map[string]any{
+		"flightId":    flightID,
+		"status":      status,
+		"currency":    currency,
+		"cabinFares":  cabinFares,
+		"seatAddons":  seatAddons,
+		"bookedSeats": bookedSeats,
+		"totalSeats":  totalSeats,
+	}
+
+	if seatDefID != "" {
+		var (
+			seatNumber      string
+			seatType        string
+			isBlocked       bool
+			isExitRow       bool
+			hasExtraLegroom bool
+			cabinClass      string
+			bookedBy        *string
+		)
+		err := s.pool.QueryRow(r.Context(), `
+			SELECT sd.seat_number, sd.seat_type, sd.is_blocked, sd.is_exit_row, sd.has_extra_legroom,
+			       cz.class, fsb.booked_by
+			FROM airplanes a
+			JOIN seat_definitions sd ON sd.cabin_layout_id = a.cabin_layout_id
+			JOIN cabin_zones cz ON cz.id = sd.cabin_zone_id
+			LEFT JOIN flight_seat_bookings fsb
+			  ON fsb.flight_id = $1 AND fsb.seat_definition_id = sd.id
+			WHERE a.id = $2 AND sd.id = $3
+			LIMIT 1
+		`, flightID, airplaneID, seatDefID).Scan(
+			&seatNumber, &seatType, &isBlocked, &isExitRow, &hasExtraLegroom, &cabinClass, &bookedBy,
+		)
+		if err != nil {
+			writeJSON(w, http.StatusNotFound, map[string]any{"success": false, "message": "seat not found on flight"})
+			return
+		}
+		available := status != "cancelled" && status != "departed" && status != "arrived" && !isBlocked && bookedBy == nil
+		resp["seat"] = map[string]any{
+			"seatDefinitionId": seatDefID,
+			"seatNumber":       seatNumber,
+			"seatType":         seatType,
+			"isBlocked":        isBlocked,
+			"isExitRow":        isExitRow,
+			"hasExtraLegroom":  hasExtraLegroom,
+			"cabinClass":       cabinClass,
+			"available":        available,
+			"bookedBy":         bookedBy,
+		}
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "data": resp})
 }
