@@ -30,7 +30,7 @@ export function SeatMapClient({
   const { user } = useAuth();
 
   const [flight] = useState<FlightRecord | null>(initialFlight);
-  const [seatData] = useState<FlightSeatsResponse | null>(initialSeatData);
+  const [seatData, setSeatData] = useState<FlightSeatsResponse | null>(initialSeatData);
   const [error, setError] = useState(initialError);
   const [holding, setHolding] = useState(false);
 
@@ -118,7 +118,15 @@ export function SeatMapClient({
       });
       router.push(`/checkout/${booking.id}?flightId=${flightId}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to lock selected seat');
+      const msg = err instanceof Error ? err.message : 'Unable to lock selected seat';
+      setError(`${msg} — Seat map refreshed.`);
+      setSelectedSeatId(null);
+      try {
+        const refreshed = await api.flights.seats(flightId);
+        setSeatData(refreshed);
+      } catch {
+        // ignore refresh failure
+      }
     } finally {
       setHolding(false);
     }
