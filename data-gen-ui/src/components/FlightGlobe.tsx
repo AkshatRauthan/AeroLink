@@ -1,33 +1,54 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { geoCircle, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd3-geo';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {
+  geoCircle,
+  geoDistance,
+  geoGraticule10,
+  geoInterpolate,
+  geoOrthographic,
+  geoPath,
+  type GeoPermissibleObjects,
+} from 'd3-geo';
 import { feature } from 'topojson-client';
-import worldAtlas from 'world-atlas/countries-110m.json';
+import worldAtlas from 'world-atlas/countries-50m.json';
 import indiaOfficial from '@/data/india-official.json';
 import type { AirportMarker, GlobeFlight } from '@/lib/datagen-api';
+
+export interface LiveFlightTelemetry {
+  id: string;
+  prg: number;
+  lat: number;
+  lon: number;
+  alt: number;
+  phase: 'CLIMB' | 'CRUISE' | 'DESCENT' | 'GROUND';
+}
+
+export interface FlightGlobeHandle {
+  zoomBy: (factor: number) => void;
+  resetView: () => void;
+}
 
 interface FlightGlobeProps {
   flights: GlobeFlight[];
   airports?: AirportMarker[];
   selectedId?: string | null;
   onSelectFlight?: (flight: GlobeFlight | null) => void;
+  onSelectAirport?: (airport: AirportMarker | null) => void;
+  onSelectedTelemetry?: (telemetry: LiveFlightTelemetry) => void;
   autoRotate?: boolean;
   followSelected?: boolean;
   onBreakFollow?: () => void;
   showTerminator?: boolean;
   speedMultiplier?: number;
   focusCoords?: { lon: number; lat: number; zoom?: number; seq: number } | null;
-  zoomCommand?: { delta: number; seq: number } | null;
-  resetCommand?: number;
   onZoomChange?: (zoom: number) => void;
 }
 
 const MIN_ZOOM = 0.85;
-const MAX_ZOOM = 12.0;
+const MAX_ZOOM = 30.0;
 const DEFAULT_ZOOM = 0.96;
 
-// Exclude incomplete ISO 356 (India) from world-atlas and overlay official complete India boundary
 const atlasTopology = worldAtlas as unknown as Parameters<typeof feature>[0];
 const countriesObject = (
   worldAtlas as unknown as { objects: { countries: Parameters<typeof feature>[1] } }
@@ -43,7 +64,6 @@ const countriesWithoutIndia = {
 const indiaFeature = indiaOfficial as unknown as GeoPermissibleObjects;
 const graticule = geoGraticule10();
 
-// Deterministic background starfield
 const STARS = Array.from({ length: 110 }, (_, i) => {
   const s1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
@@ -56,7 +76,6 @@ const STARS = Array.from({ length: 110 }, (_, i) => {
   };
 });
 
-// Approximate solar anti-podal point (night hemisphere center) for live UTC
 function getNightHemisphereCenter(date: Date): [number, number] {
   const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
   const dayOfYear = (date.getTime() - startOfYear) / 86400000;
@@ -75,8 +94,12 @@ function drawAirplaneSilhouette(
   isSelected: boolean,
 ) {
   ctx.save();
-  ctx.shadowColor = isSelected ? '#22d3ee' : 'rgba(251, 191, 36, 0.35)';
-  ctx.shadowBlur = isSelected ? 12 : 4;
+  if (isSelected) {
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 1.4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.18)';
+    ctx.fill();
+  }
 
   const s = size;
   ctx.beginPath();
@@ -109,6 +132,49 @@ function drawAirplaneSilhouette(
   ctx.restore();
 }
 
+function hashUnit(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  // Return signed value in [-1, 1] excluding near-zero so every route has a natural curve
+  const u = ((h >>> 0) % 1000) / 500 - 1;
+  return u >= 0 ? Math.max(0.35, u) : Math.min(-0.35, u);
+}
+
+// Compute a realistic curved airway point between origin and destination
+function curvedAirwayPoint(
+  oLon: number,
+  oLat: number,
+  dLon: number,
+  dLat: number,
+  t: number,
+  flightId: string,
+  distanceKm: number,
+): [number, number] {
+  const interp = geoInterpolate([oLon, oLat], [dLon, dLat]);
+  const base = interp(t);
+  if (t <= 0.001 || t >= 0.999) return base;
+
+  const seed = hashUnit(flightId);
+  // Pronounced lateral airway arc proportional to route distance
+  const routeDeg = Math.min(20, Math.max(1.8, distanceKm / 210));
+  const amp = routeDeg * 0.25 * seed;
+
+  // Tangent direction along great circle
+  const ahead = interp(Math.min(1, t + 0.01));
+  const dx = ahead[0] - base[0];
+  const dy = ahead[1] - base[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+
+  // Pronounced airway bow + S-curve departure/approach turn
+  const offset = amp * (Math.sin(t * Math.PI) + 0.42 * Math.sin(t * 2 * Math.PI));
+  return [base[0] + nx * offset, Math.max(-85, Math.min(85, base[1] + ny * offset))];
+}
+
 interface LabelBox {
   x: number;
   y: number;
@@ -126,21 +192,24 @@ function tryPlaceLabel(boxes: LabelBox[], x: number, y: number, w: number, h: nu
   return true;
 }
 
-export function FlightGlobe({
-  flights,
-  airports = [],
-  selectedId,
-  onSelectFlight,
-  autoRotate = false,
-  followSelected = true,
-  onBreakFollow,
-  showTerminator = true,
-  speedMultiplier = 30,
-  focusCoords,
-  zoomCommand,
-  resetCommand,
-  onZoomChange,
-}: FlightGlobeProps) {
+export const FlightGlobe = forwardRef<FlightGlobeHandle, FlightGlobeProps>(function FlightGlobe(
+  {
+    flights,
+    airports = [],
+    selectedId,
+    onSelectFlight,
+    onSelectAirport,
+    onSelectedTelemetry,
+    autoRotate = false,
+    followSelected = true,
+    onBreakFollow,
+    showTerminator = true,
+    speedMultiplier = 30,
+    focusCoords,
+    onZoomChange,
+  },
+  ref,
+) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rotationRef = useRef<[number, number, number]>([-78, -22, 0]);
   const targetRotRef = useRef<[number, number, number] | null>(null);
@@ -155,15 +224,20 @@ export function FlightGlobe({
   const followRef = useRef<boolean>(followSelected);
   const terminatorRef = useRef<boolean>(showTerminator);
   const speedRef = useRef<number>(speedMultiplier);
+  const telemetryCbRef = useRef(onSelectedTelemetry);
+  const lastTelemetryPushRef = useRef<number>(0);
   const visualPrgRef = useRef<Map<string, number>>(new Map());
 
-  const dragRef = useRef<{ active: boolean; x: number; y: number; moved: boolean }>({
+  const dragRef = useRef<{ active: boolean; x: number; y: number; moved: boolean; vx: number; vy: number }>({
     active: false,
     x: 0,
     y: 0,
     moved: false,
+    vx: 0,
+    vy: 0,
   });
   const screenPlanesRef = useRef<Array<{ x: number; y: number; flight: GlobeFlight }>>([]);
+  const screenAirportsRef = useRef<Array<{ x: number; y: number; airport: AirportMarker }>>([]);
   const [hoveredFlight, setHoveredFlight] = useState<GlobeFlight | null>(null);
 
   useEffect(() => {
@@ -208,6 +282,10 @@ export function FlightGlobe({
   }, [speedMultiplier]);
 
   useEffect(() => {
+    telemetryCbRef.current = onSelectedTelemetry;
+  }, [onSelectedTelemetry]);
+
+  useEffect(() => {
     if (focusCoords) {
       targetRotRef.current = [-focusCoords.lon, -focusCoords.lat, 0];
       if (focusCoords.zoom) {
@@ -216,19 +294,54 @@ export function FlightGlobe({
     }
   }, [focusCoords]);
 
-  useEffect(() => {
-    if (!zoomCommand) return;
-    targetZoomRef.current = Math.max(
-      MIN_ZOOM,
-      Math.min(MAX_ZOOM, targetZoomRef.current * zoomCommand.delta),
-    );
-  }, [zoomCommand]);
+  useImperativeHandle(ref, () => ({
+    zoomBy: (factor: number) => {
+      const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomRef.current * factor));
+      targetZoomRef.current = next;
+      if (onZoomChange) {
+        onZoomChange(Math.round(next * 10) / 10);
+      }
+    },
+    resetView: () => {
+      targetRotRef.current = [-78, -22, 0];
+      targetZoomRef.current = DEFAULT_ZOOM;
+      if (onZoomChange) {
+        onZoomChange(Math.round(DEFAULT_ZOOM * 10) / 10);
+      }
+    },
+  }));
 
+  // Non-passive wheel listener scoped strictly to the canvas so page scroll is prevented ONLY inside the globe
   useEffect(() => {
-    if (!resetCommand) return;
-    targetRotRef.current = [-78, -22, 0];
-    targetZoomRef.current = DEFAULT_ZOOM;
-  }, [resetCommand]);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      targetZoomRef.current = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomRef.current * factor));
+    };
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    function findClosestAirport(clientX: number, clientY: number): AirportMarker | null {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    let best: AirportMarker | null = null;
+    let bestDist = 14;
+    for (const a of screenAirportsRef.current) {
+      const d = Math.hypot(a.x - x, a.y - y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = a.airport;
+      }
+    }
+    return best;
+  }
+
+  return () => canvas.removeEventListener('wheel', onWheel);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -261,13 +374,14 @@ export function FlightGlobe({
         canvas.height = Math.round(height * dpr);
       }
 
-      zoomRef.current += (targetZoomRef.current - zoomRef.current) * 0.16;
+      // Frame-rate independent exponential smoothing
+      const zoomAlpha = 1 - Math.exp(-11 * dtSec);
+      zoomRef.current += (targetZoomRef.current - zoomRef.current) * zoomAlpha;
       if (Math.abs(zoomRef.current - lastReportedZoomRef.current) >= 0.05 && onZoomChange) {
         lastReportedZoomRef.current = Math.round(zoomRef.current * 10) / 10;
         onZoomChange(lastReportedZoomRef.current);
       }
 
-      // Advance all aircraft positions monotonically first so follow-cam uses live position
       const liveCoords = new Map<string, { prg: number; pos: [number, number] }>();
       for (const f of curFlights) {
         const ratePerSec = f.st === 'departed' && f.km > 0 && f.kmh > 0 ? f.kmh / 3600 / f.km : 0;
@@ -279,22 +393,57 @@ export function FlightGlobe({
           }
           visualPrgRef.current.set(f.id, livePrg);
         }
-        const interp = geoInterpolate([f.oLon, f.oLat], [f.dLon, f.dLat]);
-        const livePos = livePrg > 0 ? interp(livePrg) : ([f.oLon, f.oLat] as [number, number]);
+        const livePos = curvedAirwayPoint(f.oLon, f.oLat, f.dLon, f.dLat, livePrg, f.id, f.km);
         liveCoords.set(f.id, { prg: livePrg, pos: livePos });
       }
+
+      const camAlpha = 1 - Math.exp(-8 * dtSec);
 
       if (curSelectedId && curFollow && !dragRef.current.active) {
         const tracked = liveCoords.get(curSelectedId);
         if (tracked) {
           const [clon, clat] = rotationRef.current;
           rotationRef.current = [
-            clon + (-tracked.pos[0] - clon) * 0.12,
-            clat + (-tracked.pos[1] - clat) * 0.12,
+            clon + (-tracked.pos[0] - clon) * camAlpha,
+            clat + (-tracked.pos[1] - clat) * camAlpha,
             0,
           ];
         }
-      } else if (targetRotRef.current && !dragRef.current.active) {
+      }
+
+      if (curSelectedId && telemetryCbRef.current && nowMs - lastTelemetryPushRef.current >= 220) {
+        const selFlight = curFlights.find((f) => f.id === curSelectedId);
+        const tracked = liveCoords.get(curSelectedId);
+        if (selFlight && tracked) {
+          lastTelemetryPushRef.current = nowMs;
+          const p = tracked.prg;
+          const cruiseAlt = selFlight.alt > 20000 ? selFlight.alt : 36000 + (selFlight.fn.charCodeAt(0) % 4) * 1000;
+          let alt = 0;
+          let phase: LiveFlightTelemetry['phase'] = 'GROUND';
+          if (selFlight.st === 'departed') {
+            if (p < 0.12) {
+              phase = 'CLIMB';
+              alt = Math.max(1800, Math.round((p / 0.12) * cruiseAlt));
+            } else if (p > 0.88) {
+              phase = 'DESCENT';
+              alt = Math.max(1500, Math.round(((1 - p) / 0.12) * cruiseAlt));
+            } else {
+              phase = 'CRUISE';
+              alt = cruiseAlt;
+            }
+          }
+          telemetryCbRef.current({
+            id: selFlight.id,
+            prg: p,
+            lat: Math.round(tracked.pos[1] * 100) / 100,
+            lon: Math.round(tracked.pos[0] * 100) / 100,
+            alt,
+            phase,
+          });
+        }
+      }
+
+      if (!(curSelectedId && curFollow) && targetRotRef.current && !dragRef.current.active) {
         const [tlon, tlat] = targetRotRef.current;
         const [clon, clat] = rotationRef.current;
         const dLon = tlon - clon;
@@ -303,16 +452,30 @@ export function FlightGlobe({
           rotationRef.current = [tlon, tlat, 0];
           targetRotRef.current = null;
         } else {
-          rotationRef.current = [clon + dLon * 0.14, clat + dLat * 0.14, 0];
+          rotationRef.current = [clon + dLon * camAlpha, clat + dLat * camAlpha, 0];
         }
+      } else if (!dragRef.current.active && (Math.abs(dragRef.current.vx) > 0.002 || Math.abs(dragRef.current.vy) > 0.002)) {
+        const decay = Math.exp(-5.5 * dtSec);
+        rotationRef.current = [
+          rotationRef.current[0] + dragRef.current.vx * (dtSec * 60),
+          Math.max(-85, Math.min(85, rotationRef.current[1] + dragRef.current.vy * (dtSec * 60))),
+          0,
+        ];
+        dragRef.current.vx *= decay;
+        dragRef.current.vy *= decay;
       } else if (curAutoRotate && !dragRef.current.active && !curSelectedId) {
-        rotationRef.current = [rotationRef.current[0] + 0.05, rotationRef.current[1], 0];
+        rotationRef.current = [rotationRef.current[0] + 3.0 * dtSec, rotationRef.current[1], 0];
       }
 
       const zoom = zoomRef.current;
       const radius = Math.min(width, height) * 0.43 * zoom;
       const cx = width / 2;
       const cy = height / 2;
+
+      // View center in [lon, lat] for strict front-hemisphere visibility clipping
+      const viewCenter: [number, number] = [-rotationRef.current[0], -rotationRef.current[1]];
+      const isFrontSide = (lon: number, lat: number) =>
+        geoDistance([lon, lat], viewCenter) <= Math.PI / 2 - 0.008;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -379,17 +542,17 @@ export function FlightGlobe({
       path(countriesWithoutIndia as unknown as GeoPermissibleObjects);
       ctx.fillStyle = '#17304d';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
-      ctx.lineWidth = zoom > 2.5 ? 0.9 : 0.6;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = zoom > 2.5 ? 1.05 : 0.75;
       ctx.stroke();
 
-      // Official complete India map (including complete J&K and Ladakh)
+      // Official complete India map (matching uniform boundary color)
       ctx.beginPath();
       path(indiaFeature);
-      ctx.fillStyle = '#1b385c';
+      ctx.fillStyle = '#17304d';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
-      ctx.lineWidth = zoom > 2.5 ? 1.1 : 0.8;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = zoom > 2.5 ? 1.05 : 0.75;
       ctx.stroke();
 
       // Day/Night Solar Terminator shadow
@@ -402,7 +565,7 @@ export function FlightGlobe({
         ctx.fill();
       }
 
-      // Soft limb rim highlight
+      // Limb rim highlight
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
@@ -410,14 +573,17 @@ export function FlightGlobe({
       ctx.stroke();
 
       const occupiedLabels: LabelBox[] = [];
+      const nextAirports: Array<{ x: number; y: number; airport: AirportMarker }> = [];
 
-      // Plot ALL 206 airports globally (with collision-free IATA labels on zoom >= 1.5x)
+      // Plot ALL front-hemisphere airports (hidden cleanly when behind globe)
       for (const ap of curAirports) {
+        if (!isFrontSide(ap.longitude, ap.latitude)) continue;
         const pt = projection([ap.longitude, ap.latitude]);
         if (!pt) continue;
+        nextAirports.push({ x: pt[0], y: pt[1], airport: ap });
         ctx.beginPath();
-        ctx.arc(pt[0], pt[1], zoom >= 2.2 ? 2.1 : 1.4, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.arc(pt[0], pt[1], zoom >= 2.2 ? 2.0 : 1.35, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
         ctx.fill();
 
         if (zoom >= 1.55) {
@@ -425,7 +591,7 @@ export function FlightGlobe({
           const ly = pt[1] + 3;
           if (tryPlaceLabel(occupiedLabels, lx, ly, 26, 11)) {
             ctx.font = '600 9px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.75)';
             ctx.fillText(ap.iataCode, lx, ly);
           }
         }
@@ -443,16 +609,15 @@ export function FlightGlobe({
         const live = liveCoords.get(f.id) ?? { prg: f.prg, pos: [f.cLon, f.cLat] as [number, number] };
         const livePrg = live.prg;
         const livePos = live.pos;
-        const interp = geoInterpolate([f.oLon, f.oLat], [f.dLon, f.dLat]);
 
-        // Covered path ONLY (origin -> livePos)
+        // Covered curved airway path ONLY (origin -> livePos)
         if (livePrg > 0.015) {
-          const segments = 5;
+          const segments = isSelected ? 16 : 8;
           for (let s = 0; s < segments; s++) {
             const t0 = (livePrg * s) / segments;
             const t1 = (livePrg * (s + 1)) / segments;
-            const c0 = interp(t0);
-            const c1 = interp(t1);
+            const c0 = curvedAirwayPoint(f.oLon, f.oLat, f.dLon, f.dLat, t0, f.id, f.km);
+            const c1 = curvedAirwayPoint(f.oLon, f.oLat, f.dLon, f.dLat, t1, f.id, f.km);
             const alpha = (0.14 + (s / segments) * 0.72) * (isSelected ? 1 : 0.72);
             ctx.beginPath();
             path({ type: 'LineString', coordinates: [c0, c1] });
@@ -464,30 +629,20 @@ export function FlightGlobe({
           }
         }
 
-        if (isSelected) {
-          const originPt = projection([f.oLon, f.oLat]);
-          if (originPt) {
-            ctx.beginPath();
-            ctx.arc(originPt[0], originPt[1], 3.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#22d3ee';
-            ctx.fill();
-            ctx.font = '700 10px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = '#22d3ee';
-            ctx.fillText(f.orig, originPt[0] + 5, originPt[1] + 3);
-          }
-          const destPt = projection([f.dLon, f.dLat]);
-          if (destPt) {
-            ctx.beginPath();
-            ctx.arc(destPt[0], destPt[1], 3.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#fbbf24';
-            ctx.fill();
-            ctx.font = '700 10px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = '#fbbf24';
-            ctx.fillText(f.dest, destPt[0] + 5, destPt[1] + 3);
-          }
+        // Strict front-hemisphere check so flights behind the globe are NEVER drawn
+        if (!isFrontSide(livePos[0], livePos[1])) {
+          continue;
         }
 
-        const ahead = interp(Math.min(1, livePrg + 0.025));
+        const ahead = curvedAirwayPoint(
+          f.oLon,
+          f.oLat,
+          f.dLon,
+          f.dLat,
+          Math.min(1, livePrg + 0.02),
+          f.id,
+          f.km,
+        );
         const p1 = projection(livePos);
         const p2 = projection(ahead);
 
@@ -543,12 +698,31 @@ export function FlightGlobe({
       }
 
       screenPlanesRef.current = nextPlanes;
+      screenAirportsRef.current = nextAirports;
       ctx.restore();
       rafId = requestAnimationFrame(render);
     }
 
     rafId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafId);
+    function findClosestAirport(clientX: number, clientY: number): AirportMarker | null {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    let best: AirportMarker | null = null;
+    let bestDist = 14;
+    for (const a of screenAirportsRef.current) {
+      const d = Math.hypot(a.x - x, a.y - y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = a.airport;
+      }
+    }
+    return best;
+  }
+
+  return () => cancelAnimationFrame(rafId);
   }, [onZoomChange]);
 
   function findClosestPlane(clientX: number, clientY: number): GlobeFlight | null {
@@ -569,6 +743,24 @@ export function FlightGlobe({
     return best;
   }
 
+  function findClosestAirport(clientX: number, clientY: number): AirportMarker | null {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    let best: AirportMarker | null = null;
+    let bestDist = 14;
+    for (const a of screenAirportsRef.current) {
+      const d = Math.hypot(a.x - x, a.y - y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = a.airport;
+      }
+    }
+    return best;
+  }
+
   return (
     <div className="globe-canvas-wrap">
       <canvas
@@ -576,7 +768,7 @@ export function FlightGlobe({
         className="globe-canvas"
         onPointerDown={(e) => {
           targetRotRef.current = null;
-          dragRef.current = { active: true, x: e.clientX, y: e.clientY, moved: false };
+          dragRef.current = { active: true, x: e.clientX, y: e.clientY, moved: false, vx: 0, vy: 0 };
           (e.currentTarget as HTMLCanvasElement).setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
@@ -590,10 +782,12 @@ export function FlightGlobe({
             dragRef.current.x = e.clientX;
             dragRef.current.y = e.clientY;
             const sensitivity = 0.35 / Math.max(0.8, zoomRef.current);
+            dragRef.current.vx = dx * sensitivity;
+            dragRef.current.vy = dy * sensitivity;
             const [lon, lat] = rotationRef.current;
             rotationRef.current = [
-              lon + dx * sensitivity,
-              Math.max(-82, Math.min(82, lat - dy * sensitivity)),
+              lon + dragRef.current.vx,
+              Math.max(-82, Math.min(82, lat - dragRef.current.vy)),
               0,
             ];
             return;
@@ -604,17 +798,21 @@ export function FlightGlobe({
           const wasMoved = dragRef.current.moved;
           dragRef.current.active = false;
           if (!wasMoved) {
-            const hit = findClosestPlane(e.clientX, e.clientY);
-            if (onSelectFlight) onSelectFlight(hit);
+            const hitPlane = findClosestPlane(e.clientX, e.clientY);
+            if (hitPlane) {
+              if (onSelectFlight) onSelectFlight(hitPlane);
+              return;
+            }
+            const hitAirport = findClosestAirport(e.clientX, e.clientY);
+            if (hitAirport && onSelectAirport) {
+              onSelectAirport(hitAirport);
+            } else if (onSelectFlight) {
+              onSelectFlight(null);
+            }
           }
         }}
         onDoubleClick={() => {
           targetZoomRef.current = Math.min(MAX_ZOOM, targetZoomRef.current * 1.65);
-        }}
-        onWheel={(e) => {
-          e.preventDefault();
-          const factor = e.deltaY < 0 ? 1.15 : 0.87;
-          targetZoomRef.current = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomRef.current * factor));
         }}
       />
       {hoveredFlight && (
@@ -634,4 +832,4 @@ export function FlightGlobe({
       )}
     </div>
   );
-}
+});

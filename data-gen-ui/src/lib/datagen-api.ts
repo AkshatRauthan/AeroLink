@@ -101,6 +101,7 @@ export interface GlobeFlight {
 
 export interface AirportMarker {
   id: string;
+  cityId?: string;
   iataCode: string;
   name: string;
   latitude: number;
