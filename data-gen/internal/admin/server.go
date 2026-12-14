@@ -97,7 +97,11 @@ func NewServer(
 	mux.HandleFunc("DELETE /admin/schedules/{id}", s.requireAdmin(s.handleDeleteSchedule))
 
 	mux.HandleFunc("GET /admin/flights", s.requireAdmin(s.handleListFlights))
+	mux.HandleFunc("GET /admin/flights/{id}", s.requireAdmin(s.handleGetFlight))
 	mux.HandleFunc("DELETE /admin/flights/{id}", s.requireAdmin(s.handleDeleteFlight))
+	mux.HandleFunc("GET /admin/telemetry", s.requireAdmin(s.handleTelemetry))
+	mux.HandleFunc("GET /admin/globe/flights", s.requireAdmin(s.handleGlobeFlights))
+	mux.HandleFunc("GET /admin/globe/stream", s.requireAdmin(s.handleGlobeStream))
 
 	// Internal verification endpoint called by flight-service before booking
 	mux.HandleFunc("GET /internal/flights/{id}/verify", s.handleVerifyFlightSeat)

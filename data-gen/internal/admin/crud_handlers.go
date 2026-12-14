@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
+	"math"
 	"net/http"
 	"strconv"
 	"time"
@@ -881,19 +883,71 @@ func (s *Server) handleMaterializeSchedules(w http.ResponseWriter, r *http.Reque
 func (s *Server) handleListFlights(w http.ResponseWriter, r *http.Request) {
 	limit := 50
 	if l := r.URL.Query().Get("limit"); l != "" {
-		if parsed, err := strconv.Atoi(l); err == nil && parsed > 0 && parsed <= 200 {
+		if parsed, err := strconv.Atoi(l); err == nil && parsed > 0 && parsed <= 500 {
 			limit = parsed
 		}
 	}
+	offset := 0
+	if o := r.URL.Query().Get("offset"); o != "" {
+		if parsed, err := strconv.Atoi(o); err == nil && parsed >= 0 {
+			offset = parsed
+		}
+	}
+	q := r.URL.Query().Get("q")
 	status := r.URL.Query().Get("status")
+	origin := r.URL.Query().Get("origin")
+	dest := r.URL.Query().Get("destination")
+	airline := r.URL.Query().Get("airline")
+	depDate := r.URL.Query().Get("date")
+
+	var total int
+	if err := s.pool.QueryRow(r.Context(), `
+		SELECT COUNT(*)
+		FROM flights f
+		JOIN airlines al ON al.id = f.airline_id
+		JOIN airports ao ON ao.id = f.origin_airport_id
+		JOIN airports ad ON ad.id = f.destination_airport_id
+		WHERE ($1 = '' OR f.status = $1)
+		  AND ($2 = '' OR UPPER(ao.iata_code) = UPPER($2))
+		  AND ($3 = '' OR UPPER(ad.iata_code) = UPPER($3))
+		  AND ($4 = '' OR UPPER(al.iata_code) = UPPER($4))
+		  AND ($5 = '' OR DATE(f.scheduled_departure_utc) = $5::date)
+		  AND ($6 = '' OR f.flight_number ILIKE '%' || $6 || '%'
+		       OR ao.iata_code ILIKE '%' || $6 || '%'
+		       OR ad.iata_code ILIKE '%' || $6 || '%'
+		       OR al.iata_code ILIKE '%' || $6 || '%'
+		       OR al.name ILIKE '%' || $6 || '%')
+	`, status, origin, dest, airline, depDate, q).Scan(&total); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "message": err.Error()})
+		return
+	}
+
 	rows, err := s.pool.Query(r.Context(), `
-		SELECT id::text, flight_number, airline_id::text, origin_airport_id::text, destination_airport_id::text,
-		       scheduled_departure_utc, scheduled_arrival_utc, status, currency, booked_seats, total_seats
-		FROM flights
-		WHERE ($1 = '' OR status = $1)
-		ORDER BY scheduled_departure_utc ASC
-		LIMIT $2
-	`, status, limit)
+		SELECT f.id::text, f.flight_number, f.airline_id::text, al.iata_code, al.name,
+		       COALESCE(p.tail_number, ''),
+		       f.origin_airport_id::text, ao.iata_code, ao.name, ao.latitude, ao.longitude,
+		       f.destination_airport_id::text, ad.iata_code, ad.name, ad.latitude, ad.longitude,
+		       f.scheduled_departure_utc, f.scheduled_arrival_utc,
+		       f.status, f.currency, f.cabin_fares, f.booked_seats, f.total_seats,
+		       f.rival_target_pct, f.last_flexi_tier
+		FROM flights f
+		JOIN airlines al ON al.id = f.airline_id
+		LEFT JOIN airplanes p ON p.id = f.airplane_id
+		JOIN airports ao ON ao.id = f.origin_airport_id
+		JOIN airports ad ON ad.id = f.destination_airport_id
+		WHERE ($1 = '' OR f.status = $1)
+		  AND ($2 = '' OR UPPER(ao.iata_code) = UPPER($2))
+		  AND ($3 = '' OR UPPER(ad.iata_code) = UPPER($3))
+		  AND ($4 = '' OR UPPER(al.iata_code) = UPPER($4))
+		  AND ($5 = '' OR DATE(f.scheduled_departure_utc) = $5::date)
+		  AND ($6 = '' OR f.flight_number ILIKE '%' || $6 || '%'
+		       OR ao.iata_code ILIKE '%' || $6 || '%'
+		       OR ad.iata_code ILIKE '%' || $6 || '%'
+		       OR al.iata_code ILIKE '%' || $6 || '%'
+		       OR al.name ILIKE '%' || $6 || '%')
+		ORDER BY f.scheduled_departure_utc ASC
+		LIMIT $7 OFFSET $8
+	`, status, origin, dest, airline, depDate, q, limit, offset)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "message": err.Error()})
 		return
@@ -901,29 +955,51 @@ func (s *Server) handleListFlights(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	type flightOut struct {
-		ID                    string    `json:"id"`
-		FlightNumber          string    `json:"flightNumber"`
-		AirlineID             string    `json:"airlineId"`
-		OriginAirportID       string    `json:"originAirportId"`
-		DestinationAirportID  string    `json:"destinationAirportId"`
-		ScheduledDepartureUTC time.Time `json:"scheduledDepartureUtc"`
-		ScheduledArrivalUTC   time.Time `json:"scheduledArrivalUtc"`
-		Status                string    `json:"status"`
-		Currency              string    `json:"currency"`
-		BookedSeats           int       `json:"bookedSeats"`
-		TotalSeats            int       `json:"totalSeats"`
+		ID                    string            `json:"id"`
+		FlightNumber          string            `json:"flightNumber"`
+		AirlineID             string            `json:"airlineId"`
+		AirlineIata           string            `json:"airlineIata"`
+		AirlineName           string            `json:"airlineName"`
+		TailNumber            string            `json:"tailNumber"`
+		OriginAirportID       string            `json:"originAirportId"`
+		OriginIata            string            `json:"originIata"`
+		OriginName            string            `json:"originName"`
+		OriginLat             float64           `json:"originLat"`
+		OriginLon             float64           `json:"originLon"`
+		DestinationAirportID  string            `json:"destinationAirportId"`
+		DestinationIata       string            `json:"destinationIata"`
+		DestinationName       string            `json:"destinationName"`
+		DestinationLat        float64           `json:"destinationLat"`
+		DestinationLon        float64           `json:"destinationLon"`
+		ScheduledDepartureUTC time.Time         `json:"scheduledDepartureUtc"`
+		ScheduledArrivalUTC   time.Time         `json:"scheduledArrivalUtc"`
+		Status                string            `json:"status"`
+		Currency              string            `json:"currency"`
+		CabinFares            map[string]string `json:"cabinFares"`
+		BookedSeats           int               `json:"bookedSeats"`
+		TotalSeats            int               `json:"totalSeats"`
+		RivalTargetPct        int               `json:"rivalTargetPct"`
+		LastFlexiTier         int               `json:"lastFlexiTier"`
 	}
-	var items []flightOut
+	items := make([]flightOut, 0)
 	for rows.Next() {
 		var it flightOut
-		if err := rows.Scan(&it.ID, &it.FlightNumber, &it.AirlineID, &it.OriginAirportID, &it.DestinationAirportID,
-			&it.ScheduledDepartureUTC, &it.ScheduledArrivalUTC, &it.Status, &it.Currency, &it.BookedSeats, &it.TotalSeats); err != nil {
+		var faresRaw []byte
+		if err := rows.Scan(
+			&it.ID, &it.FlightNumber, &it.AirlineID, &it.AirlineIata, &it.AirlineName, &it.TailNumber,
+			&it.OriginAirportID, &it.OriginIata, &it.OriginName, &it.OriginLat, &it.OriginLon,
+			&it.DestinationAirportID, &it.DestinationIata, &it.DestinationName, &it.DestinationLat, &it.DestinationLon,
+			&it.ScheduledDepartureUTC, &it.ScheduledArrivalUTC,
+			&it.Status, &it.Currency, &faresRaw, &it.BookedSeats, &it.TotalSeats,
+			&it.RivalTargetPct, &it.LastFlexiTier,
+		); err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "message": err.Error()})
 			return
 		}
+		_ = json.Unmarshal(faresRaw, &it.CabinFares)
 		items = append(items, it)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"success": true, "data": items})
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "total": total, "data": items})
 }
 
 func (s *Server) handleDeleteFlight(w http.ResponseWriter, r *http.Request) {
@@ -1180,4 +1256,545 @@ func (s *Server) handleVerifyFlightSeat(w http.ResponseWriter, r *http.Request) 
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "data": resp})
+}
+
+func (s *Server) handleTelemetry(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	var counts struct {
+		Cities           int `json:"cities"`
+		Airports         int `json:"airports"`
+		Airlines         int `json:"airlines"`
+		AirplaneModels   int `json:"airplaneModels"`
+		CabinLayouts     int `json:"cabinLayouts"`
+		SeatDefinitions  int `json:"seatDefinitions"`
+		Airplanes        int `json:"airplanes"`
+		Schedules        int `json:"schedules"`
+		Flights          int `json:"flights"`
+		RivalBookings    int `json:"rivalBookings"`
+		AerolinkBookings int `json:"aerolinkBookings"`
+		EmittedEvents    int `json:"emittedEvents"`
+	}
+
+	_ = s.pool.QueryRow(ctx, `
+		SELECT
+			(SELECT COUNT(*) FROM cities),
+			(SELECT COUNT(*) FROM airports),
+			(SELECT COUNT(*) FROM airlines),
+			(SELECT COUNT(*) FROM airplane_models),
+			(SELECT COUNT(*) FROM cabin_layouts),
+			(SELECT COUNT(*) FROM seat_definitions),
+			(SELECT COUNT(*) FROM airplanes),
+			(SELECT COUNT(*) FROM flight_schedules),
+			(SELECT COUNT(*) FROM flights),
+			(SELECT COUNT(*) FROM flight_seat_bookings WHERE booked_by = 'RIVAL_PLATFORM'),
+			(SELECT COUNT(*) FROM flight_seat_bookings WHERE booked_by = 'AEROLINK'),
+			(SELECT COUNT(*) FROM emitted_events)
+	`).Scan(
+		&counts.Cities, &counts.Airports, &counts.Airlines, &counts.AirplaneModels,
+		&counts.CabinLayouts, &counts.SeatDefinitions, &counts.Airplanes,
+		&counts.Schedules, &counts.Flights, &counts.RivalBookings,
+		&counts.AerolinkBookings, &counts.EmittedEvents,
+	)
+
+	flightsByStatus := map[string]int{}
+	if rows, err := s.pool.Query(ctx, `SELECT status, COUNT(*) FROM flights GROUP BY status`); err == nil {
+		for rows.Next() {
+			var st string
+			var cnt int
+			if rows.Scan(&st, &cnt) == nil {
+				flightsByStatus[st] = cnt
+			}
+		}
+		rows.Close()
+	}
+
+	var totalBooked, totalCapacity int
+	_ = s.pool.QueryRow(ctx, `SELECT COALESCE(SUM(booked_seats),0), COALESCE(SUM(total_seats),0) FROM flights`).Scan(&totalBooked, &totalCapacity)
+	avgOccupancyPct := 0.0
+	if totalCapacity > 0 {
+		avgOccupancyPct = float64(totalBooked) * 100.0 / float64(totalCapacity)
+	}
+
+	eventsByType15m := map[string]int{}
+	if rows, err := s.pool.Query(ctx, `
+		SELECT event_type, COUNT(*)
+		FROM emitted_events
+		WHERE published_at >= NOW() - INTERVAL '15 minutes'
+		GROUP BY event_type
+		ORDER BY 2 DESC
+	`); err == nil {
+		for rows.Next() {
+			var et string
+			var cnt int
+			if rows.Scan(&et, &cnt) == nil {
+				eventsByType15m[et] = cnt
+			}
+		}
+		rows.Close()
+	}
+
+	type bucket struct {
+		Minute string `json:"minute"`
+		Count  int    `json:"count"`
+	}
+	throughputSeries := make([]bucket, 0, 15)
+	if rows, err := s.pool.Query(ctx, `
+		SELECT to_char(date_trunc('minute', published_at), 'HH24:MI') AS m, COUNT(*)
+		FROM emitted_events
+		WHERE published_at >= NOW() - INTERVAL '15 minutes'
+		GROUP BY 1
+		ORDER BY 1 ASC
+	`); err == nil {
+		for rows.Next() {
+			var b bucket
+			if rows.Scan(&b.Minute, &b.Count) == nil {
+				throughputSeries = append(throughputSeries, b)
+			}
+		}
+		rows.Close()
+	}
+
+	type recentEv struct {
+		EventID      string    `json:"eventId"`
+		EventType    string    `json:"eventType"`
+		Topic        string    `json:"topic"`
+		PartitionKey string    `json:"partitionKey"`
+		PublishedAt  time.Time `json:"publishedAt"`
+	}
+	recentEvents := make([]recentEv, 0, 25)
+	if rows, err := s.pool.Query(ctx, `
+		SELECT event_id::text, event_type, topic, partition_key, published_at
+		FROM emitted_events
+		ORDER BY published_at DESC
+		LIMIT 25
+	`); err == nil {
+		for rows.Next() {
+			var ev recentEv
+			if rows.Scan(&ev.EventID, &ev.EventType, &ev.Topic, &ev.PartitionKey, &ev.PublishedAt) == nil {
+				recentEvents = append(recentEvents, ev)
+			}
+		}
+		rows.Close()
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"success":          true,
+		"engine":           s.engine.Status(),
+		"counts":           counts,
+		"flightsByStatus":  flightsByStatus,
+		"loadStats": map[string]any{
+			"totalBookedSeats":  totalBooked,
+			"totalSeatCapacity": totalCapacity,
+			"avgOccupancyPct":   avgOccupancyPct,
+		},
+		"downstream":       s.checkDownstreamFlightService(ctx),
+		"eventsByType15m":  eventsByType15m,
+		"throughputSeries": throughputSeries,
+		"recentEvents":     recentEvents,
+	})
+}
+
+func (s *Server) checkDownstreamFlightService(ctx context.Context) map[string]any {
+	start := time.Now()
+	reqCtx, cancel := context.WithTimeout(ctx, 1200*time.Millisecond)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(reqCtx, http.MethodGet, "http://127.0.0.1:7002/health", nil)
+	resp, err := http.DefaultClient.Do(req)
+	latMs := time.Since(start).Milliseconds()
+	if err != nil {
+		return map[string]any{"flightServiceUp": false, "latencyMs": latMs}
+	}
+	defer resp.Body.Close()
+	return map[string]any{
+		"flightServiceUp": resp.StatusCode >= 200 && resp.StatusCode < 300,
+		"statusCode":      resp.StatusCode,
+		"latencyMs":       latMs,
+	}
+}
+
+func (s *Server) handleGetFlight(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	var (
+		flightNumber, airlineID, airlineIata, airlineName, tailNumber string
+		originID, originIata, originName, destID, destIata, destName  string
+		originLat, originLon, destLat, destLon                        float64
+		depUTC, arrUTC                                                time.Time
+		status, currency                                              string
+		faresRaw, baseFaresRaw, addonsRaw                             []byte
+		bookedSeats, totalSeats, rivalTargetPct, lastFlexiTier        int
+	)
+	err := s.pool.QueryRow(r.Context(), `
+		SELECT f.flight_number, f.airline_id::text, al.iata_code, al.name, COALESCE(p.tail_number, ''),
+		       f.origin_airport_id::text, ao.iata_code, ao.name, ao.latitude, ao.longitude,
+		       f.destination_airport_id::text, ad.iata_code, ad.name, ad.latitude, ad.longitude,
+		       f.scheduled_departure_utc, f.scheduled_arrival_utc,
+		       f.status, f.currency, f.cabin_fares, COALESCE(f.base_cabin_fares, f.cabin_fares), f.seat_addons,
+		       f.booked_seats, f.total_seats, f.rival_target_pct, f.last_flexi_tier
+		FROM flights f
+		JOIN airlines al ON al.id = f.airline_id
+		LEFT JOIN airplanes p ON p.id = f.airplane_id
+		JOIN airports ao ON ao.id = f.origin_airport_id
+		JOIN airports ad ON ad.id = f.destination_airport_id
+		WHERE f.id = $1
+	`, id).Scan(
+		&flightNumber, &airlineID, &airlineIata, &airlineName, &tailNumber,
+		&originID, &originIata, &originName, &originLat, &originLon,
+		&destID, &destIata, &destName, &destLat, &destLon,
+		&depUTC, &arrUTC, &status, &currency, &faresRaw, &baseFaresRaw, &addonsRaw,
+		&bookedSeats, &totalSeats, &rivalTargetPct, &lastFlexiTier,
+	)
+	if err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]any{"success": false, "message": "flight not found"})
+		return
+	}
+
+	var cabinFares, baseCabinFares, seatAddons map[string]string
+	_ = json.Unmarshal(faresRaw, &cabinFares)
+	_ = json.Unmarshal(baseFaresRaw, &baseCabinFares)
+	_ = json.Unmarshal(addonsRaw, &seatAddons)
+
+	now := time.Now().UTC()
+	flexiTier := simulator.FlexiTier(now, depUTC)
+	flexiTimeMult := simulator.FlexiTimeMultiplier(now, depUTC)
+	loadFactorMult := simulator.LoadFactorMultiplier(bookedSeats, totalSeats)
+	totalDurSec := arrUTC.Sub(depUTC).Seconds()
+	progress := 0.0
+	if totalDurSec > 0 && now.After(depUTC) {
+		progress = math.Min(1.0, math.Max(0.0, now.Sub(depUTC).Seconds()/totalDurSec))
+	}
+	distKm, curLat, curLon, brg := greatCircleTelemetry(originLat, originLon, destLat, destLon, progress)
+
+	kmh := 0
+	kts := 0
+	altFt := 0
+	etaMin := 0
+	if status == "departed" && totalDurSec > 0 {
+		speed := math.Min(960, math.Max(420, distKm/(totalDurSec/3600.0)))
+		kmh = int(math.Round(speed))
+		kts = int(math.Round(speed / 1.852))
+		if progress < 0.12 {
+			altFt = int(math.Round((progress / 0.12) * 36000))
+		} else if progress > 0.88 {
+			altFt = int(math.Round(((1.0 - progress) / 0.12) * 36000))
+		} else {
+			altFt = 36000 + (len(flightNumber)%4)*1000
+		}
+		if rem := int(math.Ceil(arrUTC.Sub(now).Minutes())); rem > 0 {
+			etaMin = rem
+		}
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"success": true,
+		"data": map[string]any{
+			"id":                    id,
+			"flightNumber":          flightNumber,
+			"airlineId":             airlineID,
+			"airlineIata":           airlineIata,
+			"airlineName":           airlineName,
+			"tailNumber":            tailNumber,
+			"originAirportId":       originID,
+			"originIata":            originIata,
+			"originName":            originName,
+			"originLat":             originLat,
+			"originLon":             originLon,
+			"destinationAirportId":  destID,
+			"destinationIata":       destIata,
+			"destinationName":       destName,
+			"destinationLat":        destLat,
+			"destinationLon":        destLon,
+			"scheduledDepartureUtc": depUTC,
+			"scheduledArrivalUtc":   arrUTC,
+			"status":                status,
+			"currency":              currency,
+			"cabinFares":            cabinFares,
+			"baseCabinFares":        baseCabinFares,
+			"seatAddons":            seatAddons,
+			"flexiTier":             flexiTier,
+			"flexiTimeMultiplier":   flexiTimeMult,
+			"loadFactorMultiplier":  loadFactorMult,
+			"bookedSeats":           bookedSeats,
+			"totalSeats":            totalSeats,
+			"rivalTargetPct":        rivalTargetPct,
+			"lastFlexiTier":         lastFlexiTier,
+			"progress":              progress,
+			"currentLat":            math.Round(curLat*10000) / 10000,
+			"currentLon":            math.Round(curLon*10000) / 10000,
+			"headingDeg":            math.Round(brg*10) / 10,
+			"compass":               compassDirection(brg),
+			"distanceKm":            int(math.Round(distKm)),
+			"groundSpeedKts":        kts,
+			"groundSpeedKmh":        kmh,
+			"altitudeFt":            altFt,
+			"etaMinutes":            etaMin,
+		},
+	})
+}
+
+func (s *Server) buildGlobeRadarBytes(ctx context.Context, status, airline string, limit int) ([]byte, string, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT f.id::text, f.flight_number, al.iata_code,
+		       ao.iata_code, ao.latitude, ao.longitude,
+		       ad.iata_code, ad.latitude, ad.longitude,
+		       f.scheduled_departure_utc, f.scheduled_arrival_utc,
+		       f.status, f.booked_seats, f.total_seats
+		FROM flights f
+		JOIN airlines al ON al.id = f.airline_id
+		JOIN airports ao ON ao.id = f.origin_airport_id
+		JOIN airports ad ON ad.id = f.destination_airport_id
+		WHERE f.status IN ('departed', 'boarding', 'scheduled', 'delayed')
+		  AND f.scheduled_arrival_utc >= NOW() - INTERVAL '15 minutes'
+		  AND f.scheduled_departure_utc <= NOW() + INTERVAL '12 hours'
+		  AND ($1 = '' OR f.status = $1)
+		  AND ($2 = '' OR UPPER(al.iata_code) = UPPER($2))
+		ORDER BY
+			CASE f.status
+				WHEN 'departed'  THEN 1
+				WHEN 'boarding'  THEN 2
+				WHEN 'delayed'   THEN 3
+				WHEN 'scheduled' THEN 4
+				ELSE 5
+			END ASC,
+			f.scheduled_departure_utc ASC
+		LIMIT $3
+	`, status, airline, limit)
+	if err != nil {
+		return nil, "", err
+	}
+	defer rows.Close()
+
+	now := time.Now().UTC()
+	type radarBlip struct {
+		ID   string  `json:"id"`
+		Fn   string  `json:"fn"`
+		Al   string  `json:"al"`
+		Orig string  `json:"orig"`
+		Dest string  `json:"dest"`
+		OLat float64 `json:"oLat"`
+		OLon float64 `json:"oLon"`
+		DLat float64 `json:"dLat"`
+		DLon float64 `json:"dLon"`
+		CLat float64 `json:"cLat"`
+		CLon float64 `json:"cLon"`
+		Hdg  float64 `json:"hdg"`
+		Cmp  string  `json:"cmp"`
+		Prg  float64 `json:"prg"`
+		Spd  int     `json:"spd"`
+		Kmh  int     `json:"kmh"`
+		Alt  int     `json:"alt"`
+		Eta  int     `json:"eta"`
+		Km   int     `json:"km"`
+		St   string  `json:"st"`
+		Bk   int     `json:"bk"`
+		Tot  int     `json:"tot"`
+	}
+	items := make([]radarBlip, 0)
+	for rows.Next() {
+		var (
+			it             radarBlip
+			depUTC, arrUTC time.Time
+		)
+		if err := rows.Scan(
+			&it.ID, &it.Fn, &it.Al,
+			&it.Orig, &it.OLat, &it.OLon,
+			&it.Dest, &it.DLat, &it.DLon,
+			&depUTC, &arrUTC,
+			&it.St, &it.Bk, &it.Tot,
+		); err != nil {
+			return nil, "", err
+		}
+		it.OLat = math.Round(it.OLat*1000) / 1000
+		it.OLon = math.Round(it.OLon*1000) / 1000
+		it.DLat = math.Round(it.DLat*1000) / 1000
+		it.DLon = math.Round(it.DLon*1000) / 1000
+
+		totalDurSec := arrUTC.Sub(depUTC).Seconds()
+		if totalDurSec > 0 && now.After(depUTC) {
+			p := now.Sub(depUTC).Seconds() / totalDurSec
+			if p < 0 {
+				p = 0
+			} else if p > 1 {
+				p = 1
+			}
+			it.Prg = math.Round(p*10000) / 10000
+		}
+
+		distKm, curLat, curLon, brg := greatCircleTelemetry(it.OLat, it.OLon, it.DLat, it.DLon, it.Prg)
+		it.Km = int(math.Round(distKm))
+		it.CLat = math.Round(curLat*1000) / 1000
+		it.CLon = math.Round(curLon*1000) / 1000
+		it.Hdg = math.Round(brg*10) / 10
+		it.Cmp = compassDirection(brg)
+
+		if it.St == "departed" && totalDurSec > 0 {
+			kmh := distKm / (totalDurSec / 3600.0)
+			if kmh < 420 {
+				kmh = 420
+			} else if kmh > 960 {
+				kmh = 960
+			}
+			it.Kmh = int(math.Round(kmh))
+			it.Spd = int(math.Round(kmh / 1.852))
+			if it.Prg < 0.12 {
+				it.Alt = int(math.Round((it.Prg / 0.12) * 36000))
+			} else if it.Prg > 0.88 {
+				it.Alt = int(math.Round(((1.0 - it.Prg) / 0.12) * 36000))
+			} else {
+				it.Alt = 36000 + (len(it.Fn)%4)*1000
+			}
+			if remMin := int(math.Ceil(arrUTC.Sub(now).Minutes())); remMin > 0 {
+				it.Eta = remMin
+			}
+		}
+		items = append(items, it)
+	}
+
+	itemsBytes, err := json.Marshal(items)
+	if err != nil {
+		return nil, "", err
+	}
+	h := fnv.New64a()
+	_, _ = h.Write(itemsBytes)
+	etag := fmt.Sprintf(`W/"%x"`, h.Sum64())
+	return itemsBytes, etag, nil
+}
+
+func (s *Server) handleGlobeFlights(w http.ResponseWriter, r *http.Request) {
+	limit := 200
+	if l := r.URL.Query().Get("limit"); l != "" {
+		if parsed, err := strconv.Atoi(l); err == nil && parsed > 0 && parsed <= 300 {
+			limit = parsed
+		}
+	}
+	status := r.URL.Query().Get("status")
+	if status == "" && r.URL.Query().Get("inAirOnly") != "false" {
+		status = "departed"
+	}
+	airline := r.URL.Query().Get("airline")
+
+	itemsBytes, etag, err := s.buildGlobeRadarBytes(r.Context(), status, airline, limit)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "message": err.Error()})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Cache-Control", "private, max-age=3")
+	if r.Header.Get("If-None-Match") == etag {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(`{"success":true,"data":`))
+	_, _ = w.Write(itemsBytes)
+	_, _ = w.Write([]byte(`}`))
+}
+
+func (s *Server) handleGlobeStream(w http.ResponseWriter, r *http.Request) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "streaming unsupported", http.StatusInternalServerError)
+		return
+	}
+
+	limit := 250
+	if l := r.URL.Query().Get("limit"); l != "" {
+		if parsed, err := strconv.Atoi(l); err == nil && parsed > 0 && parsed <= 300 {
+			limit = parsed
+		}
+	}
+	status := r.URL.Query().Get("status")
+	if status == "" && r.URL.Query().Get("inAirOnly") != "false" {
+		status = "departed"
+	}
+	airline := r.URL.Query().Get("airline")
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+
+	lastEtag := ""
+	push := func() bool {
+		itemsBytes, etag, err := s.buildGlobeRadarBytes(r.Context(), status, airline, limit)
+		if err != nil {
+			return false
+		}
+		if etag == lastEtag {
+			_, _ = fmt.Fprint(w, ": heartbeat\n\n")
+			flusher.Flush()
+			return true
+		}
+		lastEtag = etag
+		_, _ = fmt.Fprintf(w, "event: radar\ndata: %s\n\n", itemsBytes)
+		flusher.Flush()
+		return true
+	}
+
+	if !push() {
+		return
+	}
+
+	ticker := time.NewTicker(4 * time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-r.Context().Done():
+			return
+		case <-ticker.C:
+			if !push() {
+				return
+			}
+		}
+	}
+}
+
+func greatCircleTelemetry(lat1Deg, lon1Deg, lat2Deg, lon2Deg, t float64) (distKm, curLat, curLon, bearingDeg float64) {
+	const earthRadiusKm = 6371.0
+	rad := math.Pi / 180.0
+	lat1 := lat1Deg * rad
+	lon1 := lon1Deg * rad
+	lat2 := lat2Deg * rad
+	lon2 := lon2Deg * rad
+
+	dLat := lat2 - lat1
+	dLon := lon2 - lon1
+	a := math.Sin(dLat/2)*math.Sin(dLat/2) + math.Cos(lat1)*math.Cos(lat2)*math.Sin(dLon/2)*math.Sin(dLon/2)
+	delta := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(math.Max(0, 1-a)))
+	distKm = earthRadiusKm * delta
+
+	if delta < 1e-6 || t <= 0 {
+		curLat = lat1Deg
+		curLon = lon1Deg
+	} else if t >= 1 {
+		curLat = lat2Deg
+		curLon = lon2Deg
+	} else {
+		sinDelta := math.Sin(delta)
+		ca := math.Sin((1-t)*delta) / sinDelta
+		cb := math.Sin(t*delta) / sinDelta
+		x := ca*math.Cos(lat1)*math.Cos(lon1) + cb*math.Cos(lat2)*math.Cos(lon2)
+		y := ca*math.Cos(lat1)*math.Sin(lon1) + cb*math.Cos(lat2)*math.Sin(lon2)
+		z := ca*math.Sin(lat1) + cb*math.Sin(lat2)
+		curLat = math.Atan2(z, math.Sqrt(x*x+y*y)) / rad
+		curLon = math.Atan2(y, x) / rad
+	}
+
+	// Instantaneous bearing from current position towards destination
+	cLat := curLat * rad
+	cLon := curLon * rad
+	dl := lon2 - cLon
+	yb := math.Sin(dl) * math.Cos(lat2)
+	xb := math.Cos(cLat)*math.Sin(lat2) - math.Sin(cLat)*math.Cos(lat2)*math.Cos(dl)
+	bearingDeg = math.Mod((math.Atan2(yb, xb)/rad)+360.0, 360.0)
+	return
+}
+
+func compassDirection(deg float64) string {
+	dirs := []string{"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"}
+	idx := int(math.Round(deg/22.5)) % 16
+	return dirs[idx]
 }
