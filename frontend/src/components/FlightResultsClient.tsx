@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { ArrowRight, Clock, Plane, SlidersHorizontal } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { CabinClass, FlightRecord, FlightSearchResponse } from '@/lib/types';
 
@@ -168,7 +170,10 @@ export function FlightResultsClient({
       <div className="results-layout">
         <aside className="panel stack-md">
           <div className="row-between">
-            <h2>Filters</h2>
+            <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.05rem' }}>
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              <span>Filters</span>
+            </h2>
             <button
               type="button"
               className="btn btn--sm"
@@ -201,7 +206,7 @@ export function FlightResultsClient({
           </div>
 
           <div className="stack-sm">
-            <span className="field-label">Departure time</span>
+            <span className="field-label">Departure window</span>
             {(
               [
                 ['ALL', 'Any time'],
@@ -240,8 +245,10 @@ export function FlightResultsClient({
         <div className="stack-md">
           <div className="row-between">
             <div>
-              <h1 className="page-title">
-                {initialFrom} to {initialTo}
+              <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span>{initialFrom}</span>
+                <ArrowRight size={20} aria-hidden="true" />
+                <span>{initialTo}</span>
               </h1>
               <p className="page-sub">
                 {directFlights.length} direct · {data?.connecting?.length ?? 0} connecting on{' '}
@@ -292,11 +299,20 @@ export function FlightResultsClient({
             )}
 
           {!loading &&
-            directFlights.map((flight) => (
-              <article key={flight.id} className="flight-card">
+            directFlights.map((flight, i) => (
+              <motion.article
+                key={flight.id}
+                className="flight-card"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: Math.min(i * 0.03, 0.24) }}
+              >
                 <div className="stack-sm">
                   <div className="row-between">
-                    <strong>{flight.flightNumber}</strong>
+                    <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <Plane size={15} aria-hidden="true" />
+                      <span>{flight.flightNumber}</span>
+                    </strong>
                     <span className="route-meta">{flight.status}</span>
                   </div>
                   <div className="flight-card-times">
@@ -307,7 +323,9 @@ export function FlightResultsClient({
                       <div className="route-meta">{initialFrom}</div>
                     </div>
                     <div className="flight-track">
-                      <span>{flight.durationMinutes} min</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <Clock size={12} aria-hidden="true" /> {flight.durationMinutes} min
+                      </span>
                       <span className="flight-track-line" />
                       <span>Non-stop</span>
                     </div>
@@ -324,7 +342,7 @@ export function FlightResultsClient({
                     Select seat
                   </Link>
                 </div>
-              </article>
+              </motion.article>
             ))}
 
           {!loading && !directOnly && (data?.connecting?.length ?? 0) > 0 && (

@@ -3,6 +3,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import {
+  Armchair,
+  ArrowLeftRight,
+  ArrowRight,
+  Calendar,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Airport, CabinClass } from '@/lib/types';
 
@@ -134,29 +145,64 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
 
   return (
     <div className="stack-md">
-      <section className="hero-band">
+      <motion.section
+        className="hero-band"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="hero-top">
           <div>
+            <span className="hero-kicker">
+              <Sparkles size={13} aria-hidden="true" />
+              <span>Real-time cabin &amp; seat control</span>
+            </span>
             <h1 className="hero-headline">Book your exact seat before takeoff.</h1>
             <p className="hero-lede">
               Compare live flight schedules, filter aircraft cabins by extra legroom or exit row,
-              and lock your seat on a real-time fuselage map.
+              and lock your seat on an interactive fuselage map.
             </p>
           </div>
 
-          <div className="hero-preview-card" aria-hidden="true">
-            <div className="hero-preview-route">
-              <span>{from || 'DXB'}</span>
-              <span className="hero-preview-track" />
-              <span>{to || 'BLR'}</span>
+          <div className="hero-arc-card" aria-hidden="true">
+            <div className="hero-arc-endpoints">
+              <span className="hero-iata">{from || 'DXB'}</span>
+              <span style={{ fontSize: '0.78rem', color: 'rgba(248,250,252,0.75)' }}>
+                {cabin === 'ALL' ? 'ALL CABINS' : cabin.replace('_', ' ')}
+              </span>
+              <span className="hero-iata">{to || 'BLR'}</span>
             </div>
-            <div style={{ fontSize: '0.84rem', color: 'rgba(248,250,252,0.85)' }}>
-              Live cabin seat maps · 10-minute atomic seat holds
-            </div>
-            <div className="hero-preview-pills">
-              <span className="hero-pill">Extra legroom</span>
-              <span className="hero-pill">Exit row</span>
-              <span className="hero-pill">Window &amp; aisle</span>
+
+            <svg viewBox="0 0 280 68" width="100%" height="68" fill="none">
+              <path
+                d="M 16 56 Q 140 6 264 56"
+                stroke="rgba(255,255,255,0.28)"
+                strokeWidth="2"
+                strokeDasharray="5 5"
+              />
+              <motion.path
+                d="M 16 56 Q 140 6 264 56"
+                stroke="#00B7FF"
+                strokeWidth="2.5"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 1.1, ease: 'easeOut' }}
+              />
+              <circle cx="16" cy="56" r="5" fill="#FFE600" />
+              <circle cx="140" cy="31" r="4.5" fill="#00B7FF" />
+              <circle cx="264" cy="56" r="5" fill="#FFE600" />
+            </svg>
+
+            <div className="hero-tag-row">
+              <span className="hero-pill">
+                <Armchair size={13} /> Extra legroom
+              </span>
+              <span className="hero-pill">
+                <ShieldCheck size={13} /> 10-min seat hold
+              </span>
+              <span className="hero-pill">
+                <MapPin size={13} /> True aisle map
+              </span>
             </div>
           </div>
         </div>
@@ -177,7 +223,7 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
               aria-label="Swap origin and destination"
               onClick={handleSwap}
             >
-              ⇄
+              <ArrowLeftRight size={17} />
             </button>
             <AirportInput
               id="hero-to"
@@ -217,7 +263,8 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
               </select>
             </div>
             <button type="submit" className="btn btn--primary">
-              Search flights
+              <Search size={16} aria-hidden="true" />
+              <span>Search flights</span>
             </button>
           </div>
 
@@ -231,18 +278,19 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
               <span>Include 1-stop connecting itineraries</span>
             </label>
             <Link href="/bookings" className="btn btn--sm">
-              Manage existing trip
+              <Calendar size={14} aria-hidden="true" />
+              <span>Manage trips</span>
             </Link>
           </div>
 
           {error && <p className="notice notice--error">{error}</p>}
         </form>
-      </section>
+      </motion.section>
 
       <section className="section-band">
         <div className="section-head">
           <h2 className="section-title">Popular routes</h2>
-          <span className="route-meta">Click any route to view live departures</span>
+          <span className="route-meta">Select a route to inspect live departures</span>
         </div>
         <div className="route-grid">
           {POPULAR_ROUTES.map((route) => (
@@ -257,7 +305,9 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
               }
             >
               <span className="route-code">
-                {route.from} to {route.to}
+                <span>{route.from}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+                <span>{route.to}</span>
               </span>
               <span>{route.label}</span>
               <span className="route-meta">
@@ -280,7 +330,7 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
           </div>
           <div className="step-plate">
             <span className="step-num">02</span>
-            <h3>Filter & pick your seat</h3>
+            <h3>Filter &amp; pick your seat</h3>
             <p>
               Inspect the real aircraft aisle layout and filter by extra legroom, exit row, or
               window seat.
@@ -288,7 +338,7 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
           </div>
           <div className="step-plate">
             <span className="step-num">03</span>
-            <h3>10-minute hold & e-ticket</h3>
+            <h3>10-minute hold &amp; e-ticket</h3>
             <p>
               Your seat locks atomically while you pay, and confirmation arrives straight in your
               inbox.
@@ -298,8 +348,8 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
       </section>
 
       <section className="section-band panel stack-sm">
-        <h2 className="section-title">Cabin & seat tags available on every aircraft</h2>
-        <div className="filter-bar">
+        <h2 className="section-title">Cabin &amp; seat tags available on every aircraft</h2>
+        <div className="filter-bar" style={{ marginBottom: 0 }}>
           <span className="chip">First Class</span>
           <span className="chip">Business Class</span>
           <span className="chip">Premium Economy</span>
@@ -311,8 +361,8 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
       </section>
 
       <footer className="site-footer row-between">
-        <span>AeroLink · Live flight search, interactive seat maps & bookings</span>
-        <span>Gateway API · Hybrid SSR / Wayfind</span>
+        <span>AeroLink · Live flight search, interactive seat maps &amp; bookings</span>
+        <span>Hybrid SSR · Real-time seat sync</span>
       </footer>
     </div>
   );

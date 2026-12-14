@@ -34,10 +34,15 @@ export type BulkEntity =
   | 'schedules';
 
 export interface HealthResponse {
-  status: string;
-  paused?: boolean;
-  scenario?: string;
-  eventsPerSecond?: number;
+  success?: boolean;
+  kafka?: boolean;
+  postgres?: boolean;
+  engine?: {
+    mode?: string;
+    eventsPerSecond?: number;
+    paused?: boolean;
+    seed?: number;
+  };
   [key: string]: unknown;
 }
 

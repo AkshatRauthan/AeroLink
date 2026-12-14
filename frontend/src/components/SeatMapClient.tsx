@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { Check, Clock, Lock, Plane, RotateCcw, ShieldAlert } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import type {
@@ -149,7 +151,8 @@ export function SeatMapClient({
           </p>
         </div>
         <button type="button" className="btn btn--sm" onClick={resetFilters}>
-          Reset seat filters
+          <RotateCcw size={14} aria-hidden="true" />
+          <span>Reset filters</span>
         </button>
       </div>
 
@@ -202,24 +205,35 @@ export function SeatMapClient({
           <span className="legend-swatch legend-swatch--avail" /> Available
         </span>
         <span className="legend-item">
-          <span className="legend-swatch legend-swatch--selected" /> Selected
+          <span className="legend-swatch legend-swatch--selected" />
+          <Check size={13} aria-hidden="true" /> Selected
         </span>
         <span className="legend-item">
-          <span className="legend-swatch legend-swatch--held" /> Held
+          <span className="legend-swatch legend-swatch--held" />
+          <Clock size={13} aria-hidden="true" /> Held
         </span>
         <span className="legend-item">
-          <span className="legend-swatch legend-swatch--booked" /> Booked / Blocked
+          <span className="legend-swatch legend-swatch--booked" />
+          <Lock size={13} aria-hidden="true" /> Booked / Blocked
         </span>
         <span className="legend-item">
           <span className="legend-swatch legend-swatch--extra" /> Extra legroom
         </span>
       </div>
 
-      {error && <p className="notice notice--error">{error}</p>}
+      {error && (
+        <p className="notice notice--error">
+          <ShieldAlert size={16} aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      )}
 
       <div className="seat-workspace">
         <div className="aircraft-fuselage">
-          <div className="cockpit-nose">Front of aircraft · Cockpit</div>
+          <div className="cockpit-nose" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
+            <Plane size={16} aria-hidden="true" />
+            <span>Front of aircraft · Cockpit</span>
+          </div>
 
           {zones.map((zone) => {
             const rowMap = seatsByZone.get(zone.id);
@@ -298,7 +312,14 @@ export function SeatMapClient({
                                 onClick={() => setSelectedSeatId(seat.seatDefinitionId)}
                               >
                                 <span>{seat.seatNumber}</span>
-                                {seat.isExitRow && <span>EX</span>}
+                                {isSelected && <Check size={10} aria-hidden="true" />}
+                                {!isSelected && seat.status === 'held' && (
+                                  <Clock size={10} aria-hidden="true" />
+                                )}
+                                {!isSelected && (seat.status === 'booked' || seat.isBlocked) && (
+                                  <Lock size={10} aria-hidden="true" />
+                                )}
+                                {!isSelected && !unavailable && seat.isExitRow && <span>EX</span>}
                               </button>
                               {aisleSet.has(col) && <span className="aisle-gap" />}
                             </span>
@@ -314,10 +335,15 @@ export function SeatMapClient({
           })}
         </div>
 
-        <aside className="plate sticky-summary stack-md">
+        <motion.aside
+          className="plate sticky-summary stack-md"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+        >
           <h2>Seat selection</h2>
           {!selectedSeat ? (
-            <p>
+            <p style={{ color: 'var(--ink-on-dark-muted)' }}>
               Tap any available seat on the aircraft map to preview legroom tags, exit status, and
               exact fare.
             </p>
@@ -346,16 +372,16 @@ export function SeatMapClient({
                     .join(', ') || 'Standard'}
                 </span>
               </div>
-              <hr />
+              <hr style={{ borderColor: 'rgba(255,255,255,0.14)' }} />
               <div className="row-between">
                 <span>Base cabin fare</span>
-                <span>
+                <span className="tabular">
                   {fareBreakdown.currency} {fareBreakdown.base.toLocaleString()}
                 </span>
               </div>
               <div className="row-between">
                 <span>Seat add-ons</span>
-                <span>
+                <span className="tabular">
                   {fareBreakdown.currency} {fareBreakdown.addons.toLocaleString()}
                 </span>
               </div>
@@ -370,7 +396,7 @@ export function SeatMapClient({
 
           <button
             type="button"
-            className="btn btn--primary"
+            className="btn btn--yellow"
             disabled={!selectedSeat || holding}
             onClick={handleBookSeat}
           >
@@ -380,7 +406,7 @@ export function SeatMapClient({
                 ? 'Proceed to checkout'
                 : 'Sign in to hold seat'}
           </button>
-        </aside>
+        </motion.aside>
       </div>
     </div>
   );

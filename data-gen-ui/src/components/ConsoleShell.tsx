@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Activity, CalendarClock, Database, Moon, Sun, UploadCloud } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Overview & Controls' },
-  { href: '/schedules', label: 'Schedules & Flights' },
-  { href: '/catalog', label: 'Reference Catalog' },
-  { href: '/bulk', label: 'Bulk Import' },
+  { href: '/', label: 'Overview & Controls', icon: Activity },
+  { href: '/schedules', label: 'Schedules & Flights', icon: CalendarClock },
+  { href: '/catalog', label: 'Reference Catalog', icon: Database },
+  { href: '/bulk', label: 'Bulk Import', icon: UploadCloud },
 ];
 
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
@@ -28,7 +29,8 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle('dark', nextDark);
     root.setAttribute('data-theme', mode);
-    root.style.colorScheme = mode;
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', mode);
     try {
       window.localStorage.setItem('datagen_theme', mode);
     } catch {
@@ -38,38 +40,50 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="shell">
+      <div className="bg-atmosphere" aria-hidden="true">
+        <div className="bg-grid" />
+        <div className="bg-glow" />
+      </div>
+
       <header className="topbar">
         <div className="topbar-inner container">
           <Link href="/" className="wordmark">
             <span className="brand-badge" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-              </svg>
+              <Activity size={17} strokeWidth={2.3} />
             </span>
-            <span>AeroLink data-gen</span>
+            <span>AeroLink · data-gen</span>
           </Link>
+
           <nav className="topnav" aria-label="Console navigation">
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
               <Link
-                key={item.href}
-                href={item.href}
-                className={pathname === item.href ? 'nav-link is-active' : 'nav-link'}
+                key={href}
+                href={href}
+                className={pathname === href ? 'nav-link is-active' : 'nav-link'}
               >
-                {item.label}
+                <Icon size={15} aria-hidden="true" />
+                <span>{label}</span>
               </Link>
             ))}
+
             <button
               type="button"
               className="theme-toggle"
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
               aria-pressed={dark}
               onClick={toggleTheme}
             >
-              {mounted && dark ? 'Light' : 'Dark'}
+              {mounted && dark ? (
+                <Sun size={14} aria-hidden="true" />
+              ) : (
+                <Moon size={14} aria-hidden="true" />
+              )}
+              <span>{mounted ? (dark ? 'Light' : 'Dark') : 'Theme'}</span>
             </button>
           </nav>
         </div>
       </header>
+
       <main className="main container">{children}</main>
     </div>
   );
