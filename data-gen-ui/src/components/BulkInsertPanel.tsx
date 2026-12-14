@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { datagenApi, type BulkEntity } from '@/lib/datagen-api';
+import { useAdminMode } from '@/lib/admin-mode';
 
 const SAMPLES: Record<BulkEntity, unknown[]> = {
   cities: [
@@ -83,6 +84,7 @@ const ENTITY_LABELS: Record<BulkEntity, string> = {
 };
 
 export function BulkInsertPanel({ defaultEntity = 'cities' }: { defaultEntity?: BulkEntity }) {
+  const { isAdmin } = useAdminMode();
   const [entity, setEntity] = useState<BulkEntity>(defaultEntity);
   const [rawJson, setRawJson] = useState<string>(() =>
     JSON.stringify(SAMPLES[defaultEntity], null, 2),
@@ -201,7 +203,8 @@ export function BulkInsertPanel({ defaultEntity = 'cities' }: { defaultEntity?: 
           <button
             type="submit"
             className="btn btn--primary"
-            disabled={busy || !parsed.ok || parsed.items.length === 0}
+            disabled={busy || !isAdmin || !parsed.ok || parsed.items.length === 0}
+            title={!isAdmin ? 'Enable Admin Mode in the top bar to bulk upsert' : undefined}
           >
             {busy
               ? 'Uploading...'

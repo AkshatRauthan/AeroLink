@@ -4,6 +4,7 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"aerolink/data-gen/internal/config"
@@ -108,7 +109,7 @@ func NewServer(
 
 	s.httpServer = &http.Server{
 		Addr:              addr,
-		Handler:           mux,
+		Handler:           s.requireAPIKeyForMutations(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	return s
@@ -118,10 +119,44 @@ func (s *Server) HTTPServer() *http.Server {
 	return s.httpServer
 }
 
+func (s *Server) hasValidAdminKey(r *http.Request) bool {
+	if s.adminKey == "" {
+		return false
+	}
+	key := strings.TrimSpace(r.Header.Get("X-Admin-Key"))
+	if key == "" {
+		auth := strings.TrimSpace(r.Header.Get("Authorization"))
+		if strings.HasPrefix(strings.ToLower(auth), "bearer ") {
+			key = strings.TrimSpace(auth[7:])
+		}
+	}
+	if key == "" {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(key), []byte(s.adminKey)) == 1
+}
+
+// requireAPIKeyForMutations enforces API key authentication on every mutating HTTP method
+// (POST, PUT, PATCH, DELETE) across the entire server, fail-closed.
+func (s *Server) requireAPIKeyForMutations(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+			if !s.hasValidAdminKey(r) {
+				writeJSON(w, http.StatusUnauthorized, map[string]any{
+					"success": false,
+					"message": "valid X-Admin-Key or Bearer API key required for updates",
+				})
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func (s *Server) requireAdmin(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		key := r.Header.Get("X-Admin-Key")
-		if subtle.ConstantTimeCompare([]byte(key), []byte(s.adminKey)) != 1 {
+		if !s.hasValidAdminKey(r) {
 			writeJSON(w, http.StatusUnauthorized, map[string]any{"success": false, "message": "unauthorized"})
 			return
 		}

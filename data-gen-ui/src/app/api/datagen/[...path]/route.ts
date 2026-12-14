@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdminRequest } from '@/lib/admin-auth';
 
 const DATAGEN_URL = process.env.DATAGEN_URL || 'http://127.0.0.1:7900';
 const DATAGEN_ADMIN_KEY = process.env.DATAGEN_ADMIN_KEY || 'dev-admin-key';
@@ -7,6 +8,13 @@ async function proxy(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> },
 ) {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && !isAdminRequest(req)) {
+    return NextResponse.json(
+      { error: 'Admin authentication required. Enable Admin Mode to perform changes.' },
+      { status: 401 },
+    );
+  }
+
   const { path } = await context.params;
   const targetPath = `/${path.join('/')}`;
   const search = req.nextUrl.search || '';

@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Filter, Plane, Search, Zap } from 'lucide-react';
 import { datagenApi, type FlightRecord } from '@/lib/datagen-api';
+import { useAdminMode } from '@/lib/admin-mode';
 
 const PAGE_SIZE = 50;
 
 export default function SchedulesAndFlightsPage() {
+  const { isAdmin } = useAdminMode();
   const [schedules, setSchedules] = useState<Array<Record<string, unknown>>>([]);
   const [flights, setFlights] = useState<FlightRecord[]>([]);
   const [totalFlights, setTotalFlights] = useState(0);
@@ -122,7 +124,7 @@ export default function SchedulesAndFlightsPage() {
           <button
             type="button"
             className="btn btn--primary"
-            disabled={busy}
+            disabled={busy || !isAdmin}
             onClick={handleMaterialize}
           >
             Materialize schedules
@@ -300,7 +302,7 @@ export default function SchedulesAndFlightsPage() {
                           <button
                             type="button"
                             className="btn btn--xs"
-                            disabled={busy}
+                            disabled={busy || !isAdmin}
                             onClick={() => handleInjectDelay(f.id, f.flightNumber)}
                             title="Inject 30m delay"
                           >
@@ -310,7 +312,10 @@ export default function SchedulesAndFlightsPage() {
                           <button
                             type="button"
                             className="btn btn--xs btn--danger"
+                            disabled={busy || !isAdmin}
+                            title={!isAdmin ? 'Enable Admin Mode to delete flights' : 'Delete flight'}
                             onClick={async () => {
+                              if (!isAdmin) return;
                               await datagenApi.deleteFlight(f.id);
                               await load();
                             }}
@@ -401,7 +406,10 @@ export default function SchedulesAndFlightsPage() {
                       <button
                         type="button"
                         className="btn btn--xs btn--danger"
+                        disabled={busy || !isAdmin}
+                        title={!isAdmin ? 'Enable Admin Mode to delete schedules' : 'Delete schedule'}
                         onClick={async () => {
+                          if (!isAdmin) return;
                           await datagenApi.deleteSchedule(String(s.id));
                           await load();
                         }}

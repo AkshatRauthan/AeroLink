@@ -47,11 +47,14 @@ func Load() (*Config, error) {
 		Seed:                     envUint64("SEED", 42),
 		SeedDir:                  envString("SEED_DIR", "./seed"),
 		FlightHorizonDays:        envInt("FLIGHT_HORIZON_DAYS", 14),
-		AdminAPIKey:              envString("ADMIN_API_KEY", "dev-admin-key"),
+		AdminAPIKey:              strings.TrimSpace(os.Getenv("ADMIN_API_KEY")),
 	}
 
 	if cfg.DatabaseURL == "" {
 		return nil, fmt.Errorf("DATABASE_URL is required")
+	}
+	if cfg.AdminAPIKey == "" {
+		return nil, fmt.Errorf("ADMIN_API_KEY is required")
 	}
 	if len(cfg.KafkaBrokers) == 0 {
 		return nil, fmt.Errorf("KAFKA_BROKERS must contain at least one broker")

@@ -14,8 +14,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { datagenApi, type HealthResponse, type TelemetryResponse } from '@/lib/datagen-api';
+import { useAdminMode } from '@/lib/admin-mode';
 
 export default function ConsoleOverviewPage() {
+  const { isAdmin } = useAdminMode();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [telemetry, setTelemetry] = useState<TelemetryResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,6 +53,10 @@ export default function ConsoleOverviewPage() {
   }, [loadAll]);
 
   async function runAction(label: string, fn: () => Promise<unknown>) {
+    if (!isAdmin) {
+      setError('Monitor-only mode: enable Admin Mode in the top bar to make changes.');
+      return;
+    }
     setBusy(true);
     setNotice('');
     setError('');
@@ -88,7 +94,8 @@ export default function ConsoleOverviewPage() {
           <button
             type="button"
             className="btn btn--primary"
-            disabled={busy}
+            disabled={busy || !isAdmin}
+            title={!isAdmin ? 'Enable Admin Mode in the top bar to make changes' : undefined}
             onClick={() => runAction('Sync seed JSONs', () => datagenApi.syncSeed())}
           >
             <DatabaseZap size={14} aria-hidden="true" />
@@ -123,16 +130,6 @@ export default function ConsoleOverviewPage() {
           <span className="meta-label">Total flights</span>
           <div className="kpi-value mono">{(counts?.flights ?? 0).toLocaleString()}</div>
           <span className="muted-sm">{counts?.schedules ?? 0} periodic schedules</span>
-        </div>
-
-        <div className="card kpi-card">
-          <span className="meta-label">Global load factor</span>
-          <div className="kpi-value mono">
-            {(telemetry?.loadStats?.avgOccupancyPct ?? 0).toFixed(1)}%
-          </div>
-          <span className="muted-sm">
-            Rival {(counts?.rivalBookings ?? 0).toLocaleString()} · AeroLink {(counts?.aerolinkBookings ?? 0).toLocaleString()}
-          </span>
         </div>
 
         <div className="card kpi-card">
@@ -241,7 +238,7 @@ export default function ConsoleOverviewPage() {
             <button
               type="button"
               className="btn btn--danger"
-              disabled={busy}
+              disabled={busy || !isAdmin}
               onClick={() => runAction('Reset & reseed', () => datagenApi.reset())}
             >
               <RotateCcw size={14} aria-hidden="true" />
@@ -262,7 +259,7 @@ export default function ConsoleOverviewPage() {
             <button
               type="button"
               className="btn"
-              disabled={busy}
+              disabled={busy || !isAdmin}
               onClick={() => runAction(`Apply scenario ${scenario}`, () => datagenApi.setScenario(scenario))}
             >
               Apply scenario
@@ -298,7 +295,7 @@ export default function ConsoleOverviewPage() {
             <button
               type="button"
               className="btn btn--primary"
-              disabled={busy}
+              disabled={busy || !isAdmin}
               onClick={() =>
                 runAction('Inject delay', () =>
                   datagenApi.injectEvent({
@@ -341,7 +338,7 @@ export default function ConsoleOverviewPage() {
           <button
             type="button"
             className="btn btn--primary"
-            disabled={busy}
+            disabled={busy || !isAdmin}
             onClick={() =>
               runAction('Replay window', () =>
                 datagenApi.replay(new Date(replayFrom).toISOString(), new Date(replayTo).toISOString()),
