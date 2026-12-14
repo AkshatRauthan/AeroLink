@@ -19,9 +19,9 @@ const ServerConfig: IServerConfig = {
     SERVICE_NAME: getEnv('SERVICE_NAME', 'aerolink-payment-service'),
     BOOKING_SERVICE_URL: getEnv('BOOKING_SERVICE_URL', 'http://127.0.0.1:7003'),
     PAYMENT_PROVIDER: getEnv('PAYMENT_PROVIDER', 'simulated'),
-    RAZORPAY_KEY_ID: getEnv('RAZORPAY_KEY_ID', ''),
-    RAZORPAY_KEY_SECRET: getEnv('RAZORPAY_KEY_SECRET', ''),
-    RAZORPAY_WEBHOOK_SECRET: getEnv('RAZORPAY_WEBHOOK_SECRET', ''),
+    RAZORPAY_KEY_ID: (process.env.RAZORPAY_KEY_ID ?? '').trim(),
+    RAZORPAY_KEY_SECRET: (process.env.RAZORPAY_KEY_SECRET ?? '').trim(),
+    RAZORPAY_WEBHOOK_SECRET: (process.env.RAZORPAY_WEBHOOK_SECRET ?? '').trim(),
 };
 
 export default ServerConfig;
