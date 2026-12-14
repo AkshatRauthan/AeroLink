@@ -10,6 +10,8 @@ import {
   ArrowRight,
   Calendar,
   MapPin,
+  Minus,
+  Plus,
   Search,
   ShieldCheck,
   Sparkles,
@@ -112,6 +114,7 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
   const [to, setTo] = useState('BLR');
   const [date, setDate] = useState('2026-12-23');
   const [cabin, setCabin] = useState<'ALL' | CabinClass>('ALL');
+  const [passengers, setPassengers] = useState(1);
   const [connections, setConnections] = useState(true);
   const [error, setError] = useState('');
 
@@ -137,6 +140,7 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
       from: f,
       to: t,
       date,
+      passengers: String(passengers),
       connections: String(connections),
     });
     if (cabin !== 'ALL') qs.set('cabin', cabin);
@@ -261,6 +265,49 @@ export function LandingSearchClient({ initialAirports }: { initialAirports: Airp
                 <option value="BUSINESS">Business</option>
                 <option value="FIRST">First</option>
               </select>
+            </div>
+            <div className="field">
+              <span className="field-label">Seats / Tickets</span>
+              <div className="search-stepper" role="group" aria-label="Number of seats">
+                <button
+                  type="button"
+                  className="search-stepper-btn"
+                  disabled={passengers <= 1}
+                  onClick={() => setPassengers((p) => Math.max(1, p - 1))}
+                  aria-label="Decrease seats"
+                >
+                  <Minus size={14} />
+                </button>
+                <input
+                  type="number"
+                  min={1}
+                  max={6}
+                  inputMode="numeric"
+                  className="search-stepper-input mono"
+                  aria-label="Number of seats"
+                  value={passengers}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      setPassengers(1);
+                      return;
+                    }
+                    const n = parseInt(raw, 10);
+                    if (!Number.isNaN(n)) {
+                      setPassengers(Math.min(6, Math.max(1, n)));
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="search-stepper-btn"
+                  disabled={passengers >= 6}
+                  onClick={() => setPassengers((p) => Math.min(6, p + 1))}
+                  aria-label="Increase seats"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
             </div>
             <button type="submit" className="btn btn--primary">
               <Search size={16} aria-hidden="true" />

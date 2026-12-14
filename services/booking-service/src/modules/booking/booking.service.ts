@@ -13,27 +13,87 @@ import { SeatRepository } from './seat.repository';
 import { IdempotencyRepository } from './idempotency.repository';
 import { OutboxRepository } from './outbox.repository';
 import { CABIN_CLASS_CODE, FlightClient } from './flight-client';
-import type { BookingRecord, BookingStatus, CreateBookingInput } from './booking.types';
+import type {
+    BookingRecord,
+    BookingSeatItem,
+    BookingStatus,
+    CabinClassType,
+    CreateBookingInput,
+    CreateBookingSeatInput,
+} from './booking.types';
+
+function normalizeRequestedSeats(input: CreateBookingInput): CreateBookingSeatInput[] {
+    const raw =
+        input.seats && input.seats.length > 0
+            ? input.seats
+            : input.seatDefinitionId && input.seatNo
+              ? [
+                    {
+                        seatDefinitionId: input.seatDefinitionId,
+                        seatNo: input.seatNo,
+                        cabinClass: input.cabinClass,
+                    },
+                ]
+              : [];
+
+    const seen = new Set<string>();
+    const deduped: CreateBookingSeatInput[] = [];
+    for (const item of raw) {
+        if (seen.has(item.seatDefinitionId)) {
+            throw new CustomError(`Duplicate seat ${item.seatNo} in booking request`, StatusCodes.BAD_REQUEST);
+        }
+        seen.add(item.seatDefinitionId);
+        deduped.push(item);
+    }
+
+    if (deduped.length === 0 || deduped.length > 6) {
+        throw new CustomError('Select between 1 and 6 seats per booking', StatusCodes.BAD_REQUEST);
+    }
+
+    // Sort deterministically by seatNo so multi-seat row locks never deadlock
+    return deduped.sort((a, b) => a.seatNo.localeCompare(b.seatNo));
+}
+
+function getSeatIdsToRelease(booking: BookingRecord): string[] {
+    if (booking.seats && booking.seats.length > 0) {
+        return booking.seats.map((s) => s.seatId);
+    }
+    return [booking.seatId];
+}
 
 export const BookingService = {
     async createBooking(input: CreateBookingInput): Promise<{ booking: BookingRecord; replayed: boolean }> {
-        const cabinClass = input.cabinClass ?? 'ECONOMY';
-        const seatClass = CABIN_CLASS_CODE[cabinClass] ?? 1;
+        const requestedSeats = normalizeRequestedSeats(input);
 
-        // Verify authoritative seat availability & live flexi fare via flight-service -> data-gen
+        // Verify authoritative seat availability & live flexi fares via flight-service -> data-gen
         // outside the DB transaction so we never hold a MySQL connection or row lock across HTTP.
-        const { seat: remoteSeat, fare } = await FlightClient.verifySeatAndFare(
-            input.flightId,
-            input.seatDefinitionId,
+        const verifiedSeats = await Promise.all(
+            requestedSeats.map(async (item) => {
+                const fallbackCabin: CabinClassType = item.cabinClass ?? 'ECONOMY';
+                const { seat: remoteSeat, fare } = await FlightClient.verifySeatAndFare(
+                    input.flightId,
+                    item.seatDefinitionId,
+                );
+                const resolvedCabinClass = (remoteSeat.cabinClass || fallbackCabin) as CabinClassType;
+                const resolvedSeatClass = CABIN_CLASS_CODE[resolvedCabinClass] ?? 1;
+                const authoritativePrice = FlightClient.computeAuthoritativePrice(fare, resolvedCabinClass, {
+                    seatType: remoteSeat.seatType,
+                    isExitRow: remoteSeat.isExitRow,
+                    hasExtraLegroom: remoteSeat.hasExtraLegroom,
+                });
+                return {
+                    item,
+                    remoteSeat,
+                    resolvedCabinClass,
+                    resolvedSeatClass,
+                    authoritativePrice,
+                };
+            }),
         );
 
-        const resolvedCabinClass = remoteSeat.cabinClass || cabinClass;
-        const resolvedSeatClass = CABIN_CLASS_CODE[resolvedCabinClass] ?? seatClass;
-        const authoritativePrice = FlightClient.computeAuthoritativePrice(fare, resolvedCabinClass, {
-            seatType: remoteSeat.seatType,
-            isExitRow: remoteSeat.isExitRow,
-            hasExtraLegroom: remoteSeat.hasExtraLegroom,
-        });
+        const totalAmount = Number(
+            verifiedSeats.reduce((sum, s) => sum + s.authoritativePrice, 0).toFixed(2),
+        );
         const expiresAt = new Date(Date.now() + ServerConfig.BOOKING_HOLD_SECONDS * 1000);
 
         return runBookingShardTransaction(input.flightId, async (trx) => {
@@ -58,20 +118,31 @@ export const BookingService = {
                 }
             }
 
-            const claimedSeat = await SeatRepository.lockAndClaimSeat(trx, {
-                seatId: remoteSeat.id,
-                flightId: input.flightId,
-                seatNo: input.seatNo,
-                seatClass: resolvedSeatClass,
-                price: authoritativePrice,
-            });
+            const claimedItems: BookingSeatItem[] = [];
+            for (const v of verifiedSeats) {
+                const claimedSeat = await SeatRepository.lockAndClaimSeat(trx, {
+                    seatId: v.remoteSeat.id,
+                    flightId: input.flightId,
+                    seatNo: v.item.seatNo,
+                    seatClass: v.resolvedSeatClass,
+                    price: v.authoritativePrice,
+                });
+                claimedItems.push({
+                    seatId: claimedSeat.id,
+                    seatDefinitionId: v.item.seatDefinitionId,
+                    seatNo: v.item.seatNo,
+                    cabinClass: v.resolvedCabinClass,
+                    price: v.authoritativePrice,
+                });
+            }
 
             const booking = await BookingRepository.create(trx, {
                 id: randomUUID(),
                 flightId: input.flightId,
                 userId: input.userId,
-                seatId: claimedSeat.id,
-                totalAmount: authoritativePrice,
+                seatId: claimedItems[0].seatId,
+                seats: claimedItems,
+                totalAmount,
                 expiresAt,
             });
 
@@ -82,11 +153,14 @@ export const BookingService = {
                     bookingId: booking.id,
                     flightId: booking.flightId,
                     userId: booking.userId,
-                    seatId: claimedSeat.id,
-                    seatDefinitionId: input.seatDefinitionId,
-                    seatNo: input.seatNo,
-                    seatCount: 1,
-                    totalAmount: authoritativePrice,
+                    seatId: claimedItems[0].seatId,
+                    seatIds: claimedItems.map((s) => s.seatId),
+                    seatDefinitionId: claimedItems[0].seatDefinitionId,
+                    seatDefinitionIds: claimedItems.map((s) => s.seatDefinitionId),
+                    seatNo: claimedItems[0].seatNo,
+                    seatNos: claimedItems.map((s) => s.seatNo),
+                    seatCount: claimedItems.length,
+                    totalAmount,
                     expiresAt: booking.expiresAt,
                 },
             });
@@ -138,6 +212,10 @@ export const BookingService = {
                 );
             }
 
+            const seatIds = getSeatIdsToRelease(booking);
+            const seatDefinitionIds = booking.seats?.map((s) => s.seatDefinitionId) ?? [];
+            const seatNos = booking.seats?.map((s) => s.seatNo) ?? [];
+
             await BookingRepository.updateStatus(trx, booking.id, 'CONFIRMED');
             await OutboxRepository.insert(trx, {
                 eventType: 'booking.confirmed',
@@ -147,7 +225,11 @@ export const BookingService = {
                     flightId: booking.flightId,
                     userId: booking.userId,
                     seatId: booking.seatId,
-                    seatCount: 1,
+                    seatIds,
+                    seatDefinitionId: seatDefinitionIds[0],
+                    seatDefinitionIds,
+                    seatNos,
+                    seatCount: seatIds.length,
                     totalAmount: booking.totalAmount,
                 },
             });
@@ -169,7 +251,14 @@ export const BookingService = {
                 return booking;
             }
 
-            await SeatRepository.releaseSeat(trx, booking.seatId);
+            const seatIds = getSeatIdsToRelease(booking);
+            for (const sId of seatIds) {
+                await SeatRepository.releaseSeat(trx, sId);
+            }
+
+            const seatDefinitionIds = booking.seats?.map((s) => s.seatDefinitionId) ?? [];
+            const seatNos = booking.seats?.map((s) => s.seatNo) ?? [];
+
             await BookingRepository.updateStatus(trx, booking.id, 'CANCELLED');
             await OutboxRepository.insert(trx, {
                 eventType: 'booking.cancelled',
@@ -179,7 +268,11 @@ export const BookingService = {
                     flightId: booking.flightId,
                     userId: booking.userId,
                     seatId: booking.seatId,
-                    seatCount: 1,
+                    seatIds,
+                    seatDefinitionId: seatDefinitionIds[0],
+                    seatDefinitionIds,
+                    seatNos,
+                    seatCount: seatIds.length,
                 },
             });
 
@@ -192,7 +285,13 @@ export const BookingService = {
         const counts = await runBookingAllShardsTransaction(async (trx) => {
             const expired = await BookingRepository.findExpiredPending(trx, now, 50);
             for (const booking of expired) {
-                await SeatRepository.releaseSeat(trx, booking.seatId);
+                const seatIds = getSeatIdsToRelease(booking);
+                for (const sId of seatIds) {
+                    await SeatRepository.releaseSeat(trx, sId);
+                }
+                const seatDefinitionIds = booking.seats?.map((s) => s.seatDefinitionId) ?? [];
+                const seatNos = booking.seats?.map((s) => s.seatNo) ?? [];
+
                 await BookingRepository.updateStatus(trx, booking.id, 'EXPIRED');
                 await OutboxRepository.insert(trx, {
                     eventType: 'booking.expired',
@@ -202,7 +301,11 @@ export const BookingService = {
                         flightId: booking.flightId,
                         userId: booking.userId,
                         seatId: booking.seatId,
-                        seatCount: 1,
+                        seatIds,
+                        seatDefinitionId: seatDefinitionIds[0],
+                        seatDefinitionIds,
+                        seatNos,
+                        seatCount: seatIds.length,
                     },
                 });
             }

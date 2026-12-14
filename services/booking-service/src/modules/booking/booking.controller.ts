@@ -4,13 +4,25 @@ import type { Request, Response, NextFunction } from 'express';
 import { CustomError } from '@aerolink/shared';
 import { BookingService } from './booking.service';
 
-const CreateBookingSchema = z.object({
-    flightId: z.string().uuid('invalid flightId'),
+const SeatSelectionSchema = z.object({
     seatDefinitionId: z.string().uuid('invalid seatDefinitionId'),
     seatNo: z.string().trim().min(2).max(8),
     cabinClass: z.enum(['ECONOMY', 'PREMIUM_ECONOMY', 'BUSINESS', 'FIRST']).optional(),
-    userId: z.string().uuid().optional(),
 });
+
+const CreateBookingSchema = z
+    .object({
+        flightId: z.string().uuid('invalid flightId'),
+        seatDefinitionId: z.string().uuid('invalid seatDefinitionId').optional(),
+        seatNo: z.string().trim().min(2).max(8).optional(),
+        cabinClass: z.enum(['ECONOMY', 'PREMIUM_ECONOMY', 'BUSINESS', 'FIRST']).optional(),
+        seats: z.array(SeatSelectionSchema).min(1).max(6).optional(),
+        userId: z.string().uuid().optional(),
+    })
+    .refine(
+        (d) => (d.seats && d.seats.length > 0) || (d.seatDefinitionId && d.seatNo),
+        { message: 'Provide either seats[] or seatDefinitionId and seatNo' },
+    );
 
 const FlightIdBodySchema = z.object({
     flightId: z.string().uuid('invalid flightId'),
@@ -50,6 +62,7 @@ export const BookingController = {
                 seatDefinitionId: parsed.data.seatDefinitionId,
                 seatNo: parsed.data.seatNo,
                 cabinClass: parsed.data.cabinClass,
+                seats: parsed.data.seats,
                 idempotencyKey: idempotencyKey.trim(),
             });
 

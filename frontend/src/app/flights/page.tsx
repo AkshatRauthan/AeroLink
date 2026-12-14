@@ -14,6 +14,7 @@ export default async function FlightsPage({
   const to = (typeof sp.to === 'string' ? sp.to : 'BLR').toUpperCase();
   const date = typeof sp.date === 'string' ? sp.date : '2026-12-23';
   const cabin = (typeof sp.cabin === 'string' ? sp.cabin : 'ALL') as CabinClass | 'ALL';
+  const passengers = Math.min(6, Math.max(1, Number(sp.passengers) || 1));
   const connections = sp.connections !== 'false';
 
   const { data, error } = await serverApi.searchFlights({ from, to, date, connections });
@@ -24,6 +25,7 @@ export default async function FlightsPage({
       initialTo={to}
       initialDate={date}
       initialCabin={cabin}
+      initialPassengers={passengers}
       connections={connections}
       initialData={data}
       initialError={error}

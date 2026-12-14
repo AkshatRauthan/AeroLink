@@ -36,11 +36,12 @@ function AuthInner() {
   }
 
   return (
-    <div className="stack-md" style={{ maxWidth: 520 }}>
+    <div className="stack-md" style={{ maxWidth: 480, margin: '24px auto' }}>
       <div className="page-head">
         <div>
+          <span className="eyebrow">AEROLINK PASSENGER ACCESS</span>
           <h1 className="page-title">{mode === 'login' ? 'Sign in' : 'Create account'}</h1>
-          <p className="page-sub">Access seat holds, payments, and email OTP verification.</p>
+          <p className="page-sub">Access atomic seat holds, Razorpay checkout, and boarding passes.</p>
         </div>
       </div>
 

@@ -86,18 +86,28 @@ async function handleBookingEventMessage(raw: unknown): Promise<void> {
     const payload = (env.payload && typeof env.payload === 'object' ? env.payload : {}) as {
         flightId?: string;
         seatId?: string;
+        seatIds?: string[];
         seatDefinitionId?: string;
+        seatDefinitionIds?: string[];
     };
     const flightId = env.flightId || payload.flightId;
-    const seatId = payload.seatDefinitionId || payload.seatId;
-    if (!flightId || !seatId) return;
+    const seatIds = Array.from(
+        new Set([
+            ...(Array.isArray(payload.seatDefinitionIds) ? payload.seatDefinitionIds : []),
+            ...(payload.seatDefinitionId ? [payload.seatDefinitionId] : []),
+            ...(!payload.seatDefinitionIds?.length && !payload.seatDefinitionId && payload.seatId
+                ? [payload.seatId]
+                : []),
+        ]),
+    );
+    if (!flightId || seatIds.length === 0) return;
 
     if (
         env.eventType === 'booking.confirmed' ||
         env.eventType === 'booking.cancelled' ||
         env.eventType === 'booking.expired'
     ) {
-        await FlightService.ingestBookingSeatEvent(env.eventId, env.eventType, flightId, seatId);
+        await FlightService.ingestBookingSeatEvent(env.eventId, env.eventType, flightId, seatIds);
     }
 }
 

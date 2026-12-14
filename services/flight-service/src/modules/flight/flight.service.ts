@@ -401,8 +401,11 @@ export const FlightService = {
         eventId: string,
         eventType: 'booking.confirmed' | 'booking.cancelled' | 'booking.expired',
         flightId: string,
-        seatId: string,
+        seatIdsInput: string | string[],
     ): Promise<void> {
+        const seatIds = Array.isArray(seatIdsInput) ? seatIdsInput : [seatIdsInput];
+        if (seatIds.length === 0) return;
+
         const nextStatus =
             eventType === 'booking.confirmed' ? FlightSeatStatus.BOOKED : FlightSeatStatus.AVAILABLE;
 
@@ -411,7 +414,9 @@ export const FlightService = {
             const firstTime = await ProcessedEventRepository.markProcessed(trx, eventId, eventType);
             if (!firstTime) return;
 
-            updatedCount = await FlightSeatRepository.updateSeatStatus(trx, flightId, seatId, nextStatus);
+            for (const seatId of seatIds) {
+                updatedCount += await FlightSeatRepository.updateSeatStatus(trx, flightId, seatId, nextStatus);
+            }
         });
 
         if (updatedCount > 0) {

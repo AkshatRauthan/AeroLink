@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { BookingJourneyBar } from '@/components/BookingJourneyBar';
 import type {
   BookingRecord,
   FlightRecord,
@@ -274,15 +275,7 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
 
   return (
     <div className="stack-lg">
-      <div className="checkout-stepper">
-        <span className="step-pill is-done">1. Flight</span>
-        <span className="step-sep" />
-        <span className="step-pill is-done">2. Seat Map</span>
-        <span className="step-sep" />
-        <span className="step-pill is-active">3. Payment</span>
-        <span className="step-sep" />
-        <span className="step-pill">4. Boarding Pass</span>
-      </div>
+      <BookingJourneyBar current="payment" backHref={`/flights/${booking.flightId}/seats`} />
 
       <div className="page-head">
         <div>
@@ -461,20 +454,30 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
               <span className="muted-sm">Booking ID</span>
               <span className="mono">{booking.id.slice(0, 12)}</span>
             </div>
+            {booking.seats && booking.seats.length > 0 && (
+              <div className="row-between">
+                <span className="muted-sm">
+                  {booking.seats.length === 1 ? 'Seat' : `Seats (${booking.seats.length})`}
+                </span>
+                <strong className="mono" style={{ color: 'var(--brand-primary)' }}>
+                  {booking.seats.map((s) => s.seatNo).join(', ')}
+                </strong>
+              </div>
+            )}
             <div className="row-between">
               <span className="muted-sm">Seat Lock</span>
               <span>Active atomic hold</span>
             </div>
           </div>
 
-          <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,255,0.12)', margin: '4px 0' }} />
+          <hr style={{ border: 'none', borderTop: '1px solid var(--border-subtle)', margin: '4px 0' }} />
 
           <div className="row-between">
             <span>Total due</span>
             <span className="figure">INR {booking.totalAmount.toLocaleString()}</span>
           </div>
 
-          <p className="muted-sm" style={{ margin: 0, color: 'var(--ink-on-dark-muted)' }}>
+          <p className="muted-sm" style={{ margin: 0 }}>
             Protected by idempotent Saga orchestration: if payment fails, your seat hold is automatically compensated.
           </p>
         </aside>

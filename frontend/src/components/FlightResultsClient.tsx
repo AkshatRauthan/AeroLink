@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowRight, Clock, Plane, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Clock, Minus, Plane, Plus, SlidersHorizontal } from 'lucide-react';
 import { api } from '@/lib/api';
+import { BookingJourneyBar } from '@/components/BookingJourneyBar';
 import type { CabinClass, FlightRecord, FlightSearchResponse } from '@/lib/types';
 
 type TimeSlot = 'ALL' | 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT';
@@ -23,16 +24,20 @@ function getNumericFare(flight: FlightRecord, cabin: CabinClass | 'ALL'): number
   const fares = flight.fare?.cabinFares;
   if (!fares) return Number.MAX_SAFE_INTEGER;
   if (cabin !== 'ALL') {
-    return fares[cabin] ?? Number.MAX_SAFE_INTEGER;
+    const val = Number(fares[cabin]);
+    return Number.isFinite(val) && val > 0 ? val : Number.MAX_SAFE_INTEGER;
   }
-  const vals = Object.values(fares).filter((v): v is number => typeof v === 'number');
+  const vals = Object.values(fares)
+    .map((v) => Number(v))
+    .filter((v) => Number.isFinite(v) && v > 0);
   return vals.length > 0 ? Math.min(...vals) : Number.MAX_SAFE_INTEGER;
 }
 
-function formatFare(flight: FlightRecord, cabin: CabinClass | 'ALL'): string {
+function formatFare(flight: FlightRecord, cabin: CabinClass | 'ALL', passengers = 1): string {
   const num = getNumericFare(flight, cabin);
   const currency = flight.fare?.currency || 'INR';
-  return num < Number.MAX_SAFE_INTEGER ? `${currency} ${num.toLocaleString()}` : 'Check map';
+  if (num >= Number.MAX_SAFE_INTEGER) return 'Check map';
+  return `${currency} ${(num * passengers).toLocaleString()}`;
 }
 
 function matchesTimeSlot(iso: string, slot: TimeSlot): boolean {
@@ -49,6 +54,7 @@ export function FlightResultsClient({
   initialTo,
   initialDate,
   initialCabin,
+  initialPassengers = 1,
   connections,
   initialData,
   initialError,
@@ -57,6 +63,7 @@ export function FlightResultsClient({
   initialTo: string;
   initialDate: string;
   initialCabin: CabinClass | 'ALL';
+  initialPassengers?: number;
   connections: boolean;
   initialData: FlightSearchResponse | null;
   initialError: string;
@@ -65,6 +72,7 @@ export function FlightResultsClient({
   const [fromInput, setFromInput] = useState(initialFrom);
   const [toInput, setToInput] = useState(initialTo);
   const [dateInput, setDateInput] = useState(initialDate);
+  const [passengers, setPassengers] = useState(initialPassengers);
 
   const [data, setData] = useState<FlightSearchResponse | null>(initialData);
   const [loading, setLoading] = useState(false);
@@ -112,7 +120,9 @@ export function FlightResultsClient({
 
     setLoading(true);
     setError('');
-    router.push(`/flights?from=${f}&to=${t}&date=${dateInput}&connections=${connections}`);
+    router.push(
+      `/flights?from=${f}&to=${t}&date=${dateInput}&passengers=${passengers}&connections=${connections}`,
+    );
     try {
       const res = await api.flights.search({ from: f, to: t, date: dateInput, connections });
       setData(res);
@@ -125,6 +135,7 @@ export function FlightResultsClient({
 
   return (
     <div className="stack-md">
+      <BookingJourneyBar current="flights" backHref="/" />
       <form className="panel form-grid" onSubmit={handleModifySearch}>
         <div className="field">
           <label className="field-label" htmlFor="mod-from">
@@ -161,6 +172,49 @@ export function FlightResultsClient({
             value={dateInput}
             onChange={(e) => setDateInput(e.target.value)}
           />
+        </div>
+        <div className="field">
+          <span className="field-label">Seats / Tickets</span>
+          <div className="search-stepper" role="group" aria-label="Number of seats">
+            <button
+              type="button"
+              className="search-stepper-btn"
+              disabled={passengers <= 1}
+              onClick={() => setPassengers((p) => Math.max(1, p - 1))}
+              aria-label="Decrease seats"
+            >
+              <Minus size={14} />
+            </button>
+            <input
+              type="number"
+              min={1}
+              max={6}
+              inputMode="numeric"
+              className="search-stepper-input mono"
+              aria-label="Number of seats"
+              value={passengers}
+              onChange={(e) => {
+                const raw = e.target.value;
+                if (raw === '') {
+                  setPassengers(1);
+                  return;
+                }
+                const n = parseInt(raw, 10);
+                if (!Number.isNaN(n)) {
+                  setPassengers(Math.min(6, Math.max(1, n)));
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="search-stepper-btn"
+              disabled={passengers >= 6}
+              onClick={() => setPassengers((p) => Math.min(6, p + 1))}
+              aria-label="Increase seats"
+            >
+              <Plus size={14} />
+            </button>
+          </div>
         </div>
         <button type="submit" className="btn btn--primary" disabled={loading}>
           {loading ? 'Updating...' : 'Update search'}
@@ -337,9 +391,19 @@ export function FlightResultsClient({
                 </div>
 
                 <div className="flight-fare-col">
-                  <span className="flight-time-big">{formatFare(flight, cabinFilter)}</span>
-                  <Link href={`/flights/${flight.id}/seats`} className="btn btn--primary btn--sm">
-                    Select seat
+                  <span className="flight-time-big">
+                    {formatFare(flight, cabinFilter, passengers)}
+                  </span>
+                  {passengers > 1 && (
+                    <span className="route-meta">
+                      {formatFare(flight, cabinFilter, 1)} / seat · {passengers} tickets
+                    </span>
+                  )}
+                  <Link
+                    href={`/flights/${flight.id}/seats?passengers=${passengers}`}
+                    className="btn btn--primary btn--sm"
+                  >
+                    Select {passengers > 1 ? `${passengers} seats` : 'seat'}
                   </Link>
                 </div>
               </motion.article>
@@ -358,10 +422,10 @@ export function FlightResultsClient({
                   </div>
                   <div className="flight-fare-col">
                     <Link
-                      href={`/flights/${conn.legs[0].id}/seats`}
+                      href={`/flights/${conn.legs[0].id}/seats?passengers=${passengers}`}
                       className="btn btn--primary btn--sm"
                     >
-                      Select leg 1 seat
+                      Select leg 1 seats
                     </Link>
                   </div>
                 </article>

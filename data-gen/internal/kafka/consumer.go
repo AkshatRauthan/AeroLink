@@ -17,10 +17,12 @@ import (
 )
 
 type BookingEventPayload struct {
-	SeatCount        int    `json:"seatCount"`
-	SeatDefinitionID string `json:"seatDefinitionId"`
-	SeatID           string `json:"seatId"`
-	Source           string `json:"source"`
+	SeatCount         int      `json:"seatCount"`
+	SeatDefinitionID  string   `json:"seatDefinitionId"`
+	SeatDefinitionIDs []string `json:"seatDefinitionIds"`
+	SeatID            string   `json:"seatId"`
+	SeatIDs           []string `json:"seatIds"`
+	Source            string   `json:"source"`
 }
 
 type BookingConsumer struct {
@@ -82,14 +84,27 @@ func (c *BookingConsumer) handleRecord(ctx context.Context, rec *kgo.Record) err
 	if env.EventID == "" || env.FlightID == "" || env.Payload.Source == "rival-platform" {
 		return nil
 	}
-	seatRefID := env.Payload.SeatDefinitionID
-	if seatRefID == "" {
-		seatRefID = env.Payload.SeatID
+	seatRefSet := make(map[string]struct{})
+	for _, id := range env.Payload.SeatDefinitionIDs {
+		if id != "" {
+			seatRefSet[id] = struct{}{}
+		}
+	}
+	if len(seatRefSet) == 0 {
+		if env.Payload.SeatDefinitionID != "" {
+			seatRefSet[env.Payload.SeatDefinitionID] = struct{}{}
+		} else if env.Payload.SeatID != "" {
+			seatRefSet[env.Payload.SeatID] = struct{}{}
+		}
 	}
 
 	seats := env.Payload.SeatCount
 	if seats <= 0 {
-		seats = 1
+		if len(seatRefSet) > 0 {
+			seats = len(seatRefSet)
+		} else {
+			seats = 1
+		}
 	}
 
 	var delta int
@@ -119,7 +134,7 @@ func (c *BookingConsumer) handleRecord(ctx context.Context, rec *kgo.Record) err
 			return nil // duplicate delivery
 		}
 
-		if seatRefID != "" {
+		for seatRefID := range seatRefSet {
 			if delta > 0 {
 				_, _ = tx.Exec(ctx,
 					`INSERT INTO flight_seat_bookings (flight_id, seat_definition_id, booked_by)

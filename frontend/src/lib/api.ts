@@ -11,6 +11,7 @@ import type {
   PaymentGatewayConfig,
   PaymentRecord,
   RazorpayOrderResponse,
+  SeatVerifyResponse,
 } from './types';
 
 export const API_BASE =
@@ -156,6 +157,12 @@ export const api = {
     async seats(flightId: string) {
       return request<FlightSeatsResponse>(`/flights/${flightId}/seats`);
     },
+    async verifySeat(flightId: string, seatDefinitionId: string) {
+      return request<SeatVerifyResponse>(`/flights/${flightId}/seats/verify`, {
+        method: 'POST',
+        body: JSON.stringify({ seatDefinitionId }),
+      });
+    },
   },
 
   bookings: {
@@ -168,9 +175,14 @@ export const api = {
     },
     async create(input: {
       flightId: string;
-      seatDefinitionId: string;
-      seatNo: string;
-      cabinClass: CabinClass;
+      seatDefinitionId?: string;
+      seatNo?: string;
+      cabinClass?: CabinClass;
+      seats?: Array<{
+        seatDefinitionId: string;
+        seatNo: string;
+        cabinClass: CabinClass;
+      }>;
     }) {
       return request<BookingRecord>('/bookings', {
         method: 'POST',

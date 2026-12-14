@@ -8,6 +8,8 @@ export type BookingStatus =
 
 export type IdempotencyStatus = 'PROCESSING' | 'COMPLETED' | 'FAILED';
 
+export type CabinClassType = 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS' | 'FIRST';
+
 export interface SeatRecord {
     id: string;
     flightId: string;
@@ -18,11 +20,20 @@ export interface SeatRecord {
     version: number;
 }
 
+export interface BookingSeatItem {
+    seatId: string;
+    seatDefinitionId: string;
+    seatNo: string;
+    cabinClass: CabinClassType;
+    price: number;
+}
+
 export interface BookingRecord {
     id: string;
     flightId: string;
     userId: string;
     seatId: string;
+    seats?: BookingSeatItem[];
     status: BookingStatus;
     totalAmount: number;
     expiresAt: Date | null;
@@ -30,11 +41,18 @@ export interface BookingRecord {
     updatedAt: Date;
 }
 
+export interface CreateBookingSeatInput {
+    seatDefinitionId: string;
+    seatNo: string;
+    cabinClass?: CabinClassType;
+}
+
 export interface CreateBookingInput {
     userId: string;
     flightId: string;
-    seatDefinitionId: string;
-    seatNo: string;
-    cabinClass?: 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS' | 'FIRST';
+    seatDefinitionId?: string;
+    seatNo?: string;
+    cabinClass?: CabinClassType;
+    seats?: CreateBookingSeatInput[];
     idempotencyKey: string;
 }

@@ -60,9 +60,10 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="stack-md" style={{ maxWidth: 640 }}>
+    <div className="stack-md" style={{ maxWidth: 680, margin: '0 auto' }}>
       <div className="page-head">
         <div>
+          <span className="eyebrow">PASSENGER PROFILE &amp; SECURITY</span>
           <h1 className="page-title">Account</h1>
           <p className="page-sub">{user.email}</p>
         </div>

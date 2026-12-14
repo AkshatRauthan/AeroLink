@@ -1,8 +1,9 @@
 import type { Knex } from 'knex';
 import { binaryToUuid, uuidToBinary } from '@aerolink/shared';
-import type { BookingRecord, BookingStatus } from './booking.types';
+import type { BookingRecord, BookingSeatItem, BookingStatus, CabinClassType } from './booking.types';
 
 const TABLE = 'bookings';
+const SEATS_TABLE = 'booking_seats';
 
 interface BookingRow {
     id: Buffer;
@@ -16,18 +17,58 @@ interface BookingRow {
     updated_at: Date;
 }
 
-function toBookingRecord(row: BookingRow): BookingRecord {
+interface BookingSeatRow {
+    booking_id: Buffer;
+    seat_id: Buffer;
+    seat_definition_id: Buffer;
+    seat_no: string;
+    cabin_class: CabinClassType;
+    price: string | number;
+}
+
+function toBookingRecord(row: BookingRow, seats?: BookingSeatItem[]): BookingRecord {
     return {
         id: binaryToUuid(row.id),
         flightId: row.flight_id,
         userId: binaryToUuid(row.user_id),
         seatId: binaryToUuid(row.seat_id),
+        seats,
         status: row.status,
         totalAmount: Number(row.total_amount),
         expiresAt: row.expires_at,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
     };
+}
+
+function toBookingSeatItem(row: BookingSeatRow): BookingSeatItem {
+    return {
+        seatId: binaryToUuid(row.seat_id),
+        seatDefinitionId: binaryToUuid(row.seat_definition_id),
+        seatNo: row.seat_no,
+        cabinClass: row.cabin_class,
+        price: Number(row.price),
+    };
+}
+
+async function loadSeatsByBookingIds(
+    db: Knex | Knex.Transaction,
+    bookingIds: Buffer[],
+): Promise<Map<string, BookingSeatItem[]>> {
+    const map = new Map<string, BookingSeatItem[]>();
+    if (bookingIds.length === 0) return map;
+
+    const rows = await db<BookingSeatRow>(SEATS_TABLE)
+        .whereIn('booking_id', bookingIds)
+        .orderBy('seat_no', 'asc');
+
+    for (const row of rows) {
+        const bId = binaryToUuid(row.booking_id);
+        const list = map.get(bId) ?? [];
+        list.push(toBookingSeatItem(row));
+        map.set(bId, list);
+    }
+    return map;
 }
 
 export const BookingRepository = {
@@ -38,6 +79,7 @@ export const BookingRepository = {
             flightId: string;
             userId: string;
             seatId: string;
+            seats: BookingSeatItem[];
             totalAmount: number;
             expiresAt: Date;
         },
@@ -53,15 +95,37 @@ export const BookingRepository = {
             expires_at: input.expiresAt,
         });
 
+        if (input.seats.length > 0) {
+            await trx(SEATS_TABLE).insert(
+                input.seats.map((s) => ({
+                    booking_id: idBin,
+                    seat_id: uuidToBinary(s.seatId),
+                    seat_definition_id: uuidToBinary(s.seatDefinitionId),
+                    seat_no: s.seatNo,
+                    cabin_class: s.cabinClass,
+                    price: s.price,
+                })),
+            );
+        }
+
         const row = await trx<BookingRow>(TABLE).where({ id: idBin }).first();
-        return toBookingRecord(row!);
+        return toBookingRecord(row!, input.seats);
     },
 
-    async findById(db: Knex | Knex.Transaction, id: string, forUpdate = false): Promise<BookingRecord | null> {
-        const query = db<BookingRow>(TABLE).where({ id: uuidToBinary(id) });
+    async findById(
+        db: Knex | Knex.Transaction,
+        id: string,
+        forUpdate = false,
+    ): Promise<BookingRecord | null> {
+        const idBin = uuidToBinary(id);
+        const query = db<BookingRow>(TABLE).where({ id: idBin });
         if (forUpdate) query.forUpdate();
         const row = await query.first();
-        return row ? toBookingRecord(row) : null;
+        if (!row) return null;
+        const seatsMap = await loadSeatsByBookingIds(db, [idBin]);
+        const record = toBookingRecord(row);
+        record.seats = seatsMap.get(record.id) ?? [];
+        return record;
     },
 
     async updateStatus(trx: Knex.Transaction, id: string, status: BookingStatus): Promise<void> {
@@ -78,7 +142,15 @@ export const BookingRepository = {
             .forUpdate()
             .skipLocked();
 
-        return rows.map(toBookingRecord);
+        const seatsMap = await loadSeatsByBookingIds(
+            trx,
+            rows.map((r) => r.id),
+        );
+        return rows.map((r) => {
+            const rec = toBookingRecord(r);
+            rec.seats = seatsMap.get(rec.id) ?? [];
+            return rec;
+        });
     },
 
     async findByUserId(
@@ -97,6 +169,14 @@ export const BookingRepository = {
         }
 
         const rows = await query;
-        return rows.map(toBookingRecord);
+        const seatsMap = await loadSeatsByBookingIds(
+            db,
+            rows.map((r) => r.id),
+        );
+        return rows.map((r) => {
+            const rec = toBookingRecord(r);
+            rec.seats = seatsMap.get(rec.id) ?? [];
+            return rec;
+        });
     },
 };

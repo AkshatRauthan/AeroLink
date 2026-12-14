@@ -91,16 +91,40 @@ export interface FlightSeatsResponse {
   fare: FlightFare | null;
 }
 
+export interface BookingSeatItem {
+  seatId: string;
+  seatDefinitionId: string;
+  seatNo: string;
+  cabinClass: CabinClass;
+  price: number;
+}
+
 export interface BookingRecord {
   id: string;
   flightId: string;
   userId: string;
   seatId: string;
+  seats?: BookingSeatItem[];
   status: BookingStatus;
   totalAmount: number;
   expiresAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SeatVerifyResponse {
+  flightId: string;
+  seat: {
+    id: string;
+    seatDefinitionId: string;
+    seatNumber: string;
+    seatType: SeatType;
+    cabinClass: CabinClass;
+    isExitRow: boolean;
+    hasExtraLegroom: boolean;
+    status: 'available';
+  };
+  fare: FlightFare;
 }
 
 export interface PaymentRecord {

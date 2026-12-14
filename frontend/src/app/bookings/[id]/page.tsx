@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { BookingJourneyBar } from '@/components/BookingJourneyBar';
 import type { BookingRecord, FlightRecord } from '@/lib/types';
 
 function BookingDetailInner({ bookingId }: { bookingId: string }) {
@@ -99,6 +100,7 @@ function BookingDetailInner({ bookingId }: { bookingId: string }) {
 
   return (
     <div className="stack-lg">
+      {booking.status === 'CONFIRMED' && <BookingJourneyBar current="pass" />}
       <div className="page-head no-print">
         <div>
           <span className="eyebrow">
@@ -175,6 +177,14 @@ function BookingDetailInner({ bookingId }: { bookingId: string }) {
                 </strong>
               </div>
               <div>
+                <span className="bp-label">SEAT(S)</span>
+                <strong className="mono">
+                  {booking.seats && booking.seats.length > 0
+                    ? booking.seats.map((s) => s.seatNo).join(', ')
+                    : booking.seatId.slice(0, 8).toUpperCase()}
+                </strong>
+              </div>
+              <div>
                 <span className="bp-label">TOTAL PAID</span>
                 <strong className="mono">INR {booking.totalAmount.toLocaleString()}</strong>
               </div>
@@ -190,8 +200,12 @@ function BookingDetailInner({ bookingId }: { bookingId: string }) {
                 <strong className="mono">{flight?.flightNumber || booking.flightId.slice(0, 8)}</strong>
               </div>
               <div>
-                <span className="bp-label">SEAT LOCK</span>
-                <strong className="mono">{booking.seatId.slice(0, 8).toUpperCase()}</strong>
+                <span className="bp-label">SEAT(S)</span>
+                <strong className="mono">
+                  {booking.seats && booking.seats.length > 0
+                    ? booking.seats.map((s) => s.seatNo).join(', ')
+                    : booking.seatId.slice(0, 8).toUpperCase()}
+                </strong>
               </div>
             </div>
             <div className="bp-barcode" aria-hidden="true" />
