@@ -166,11 +166,10 @@ export function SeatMapClient({
     if (seat.seatType && seatAddons[seat.seatType] != null) {
       addons += Number(seatAddons[seat.seatType]) || 0;
     }
-    if (seat.hasExtraLegroom && seatAddons.EXTRA_LEGROOM != null) {
-      addons += Number(seatAddons.EXTRA_LEGROOM) || 0;
-    }
     if (seat.isExitRow && seatAddons.EXIT_ROW != null) {
       addons += Number(seatAddons.EXIT_ROW) || 0;
+    } else if (seat.hasExtraLegroom && seatAddons.EXTRA_LEGROOM != null) {
+      addons += Number(seatAddons.EXTRA_LEGROOM) || 0;
     }
     return {
       base,

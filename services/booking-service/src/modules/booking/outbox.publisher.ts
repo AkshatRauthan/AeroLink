@@ -33,7 +33,7 @@ async function dispatchOutboxEvent(record: OutboxRecord): Promise<void> {
     }
 
     // 2. Publish notification-worthy events to RabbitMQ queues (for notification-service)
-    if (record.eventType === 'booking.confirmed') {
+    if (record.eventType === 'booking.confirmed' || record.eventType === 'booking.reminder') {
         await RabbitMQPublisher.publishToQueue(RebbitMQConfig.Queues.bookingConfirmed, envelope);
     } else if (record.eventType === 'booking.cancelled' || record.eventType === 'booking.expired') {
         await RabbitMQPublisher.publishToQueue(RebbitMQConfig.Queues.bookingCancelled, envelope);

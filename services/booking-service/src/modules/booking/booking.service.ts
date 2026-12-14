@@ -64,6 +64,21 @@ function getSeatIdsToRelease(booking: BookingRecord): string[] {
 
 export const BookingService = {
     async createBooking(input: CreateBookingInput): Promise<{ booking: BookingRecord; replayed: boolean }> {
+        const readDb = getBookingReadDatabase(input.flightId);
+        const existingIdemp = await IdempotencyRepository.findByKey(readDb, input.userId, input.idempotencyKey);
+        if (existingIdemp?.status === 'COMPLETED' && existingIdemp.responseBody) {
+            return {
+                booking: existingIdemp.responseBody as unknown as BookingRecord,
+                replayed: true,
+            };
+        }
+        if (existingIdemp?.status === 'PROCESSING') {
+            throw new CustomError(
+                'A booking request with this Idempotency-Key is already in progress',
+                StatusCodes.CONFLICT,
+            );
+        }
+
         const requestedSeats = normalizeRequestedSeats(input);
 
         // Verify authoritative seat availability & live flexi fares via flight-service -> data-gen

@@ -21,6 +21,30 @@ interface IdempotencyRow {
 }
 
 export const IdempotencyRepository = {
+    async findByKey(
+        db: Knex | Knex.Transaction,
+        userId: string,
+        key: string,
+    ): Promise<IdempotencyRecord | null> {
+        const row = await db<IdempotencyRow>(TABLE)
+            .where({ user_id: uuidToBinary(userId), key })
+            .first();
+        if (!row) return null;
+        const parsedBody =
+            row.response_body == null
+                ? null
+                : typeof row.response_body === 'string'
+                  ? JSON.parse(row.response_body)
+                  : row.response_body;
+        return {
+            key: row.key,
+            userId: binaryToUuid(row.user_id),
+            bookingId: row.booking_id ? binaryToUuid(row.booking_id) : null,
+            status: row.status,
+            responseBody: parsedBody,
+        };
+    },
+
     async claimOrLock(
         trx: Knex.Transaction,
         userId: string,
