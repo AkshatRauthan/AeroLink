@@ -31,6 +31,7 @@ flowchart TB
   Config --> Infra["3. k8s/01-infra.yaml<br/>MySQL, Postgres, Redis, RabbitMQ, KRaft Kafka"]
   Infra --> Mig["4. k8s/02-migrations-job.yaml<br/>Migrate Auth, Flight, Booking Shards 0/1, Payment, Notification"]
   Mig --> Apps["5. k8s/03-services.yaml & 04-ingress.yaml<br/>All 9 Deployments + NodePorts + Traefik Ingress"]
+  Apps --> Mon["6. k8s/05-monitoring.yaml<br/>Prometheus (:30900) & Grafana (:30305)"]
 ```
 
 ### Automated K3s Deployment
@@ -49,6 +50,20 @@ What it does automatically:
 - **Passenger Frontend:** `http://localhost:30300` (or `http://aerolink.local`)
 - **Data-Gen Ops Console:** `http://localhost:30301` (or `http://ops.aerolink.local`)
 - **API Gateway:** `http://localhost:30700` (or `http://aerolink.local/api`)
+- **Prometheus:** `http://localhost:30900` (Docker Compose: `http://localhost:9090`)
+- **Grafana:** `http://localhost:30305` (Docker Compose: `http://localhost:3005`, login `admin` / `aerolink-grafana`)
+
+### Published Release Containers (`v1.0.0`)
+Prebuilt multi-service images are published to GitHub Container Registry via `.github/workflows/release-v1.yml`:
+- `ghcr.io/akshatrauthan/aerolink-gateway-service:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-auth-service:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-flight-service:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-booking-service:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-payment-service:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-notification-service:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-data-gen:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-frontend:v1.0.0`
+- `ghcr.io/akshatrauthan/aerolink-data-gen-ui:v1.0.0`
 
 ### Tear Down
 ```bash

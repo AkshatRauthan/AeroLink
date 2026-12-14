@@ -16,6 +16,7 @@ AeroLink's backend is a 6-service Node.js + TypeScript monorepo sharing types, l
 | Caching & Limits | **Redis 7 (`ioredis`)** | Token validation cache, sliding-window rate limits on Gateway, seat availability caching on `flight-service`. |
 | Messaging | **RabbitMQ + Kafka** | **RabbitMQ** for durable task queues (`auth.email.otp`, `booking.confirmed`, `booking.cancelled`) with retry/DLQ; **Kafka** for partitioned flight/inventory event streams. |
 | Security | **JWT + Argon2id + HMAC-SHA256** | Argon2 password/OTP hashing, short-lived JWT access tokens + refresh rotation, Razorpay HMAC signature verification. |
+| Observability | **Prometheus + Grafana (`prom-client`)** | Shared HTTP RED instrumentation, in-flight counters, Node runtime telemetry, and alert rules across every microservice ([Observability Docs](../monitoring/README.md)). |
 
 ---
 

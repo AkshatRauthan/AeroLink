@@ -59,11 +59,14 @@ $KUBECTL -n aerolink delete job/aerolink-db-migrate --ignore-not-found
 $KUBECTL apply -f k8s/02-migrations-job.yaml
 $KUBECTL -n aerolink wait --for=condition=complete job/aerolink-db-migrate --timeout=180s
 
-echo "[aerolink-k3s] Deploying application services and ingress..."
+echo "[aerolink-k3s] Deploying application services, monitoring, and ingress..."
+$KUBECTL -n aerolink create configmap grafana-dashboards-prov --from-file=monitoring/grafana/provisioning/dashboards/dashboards.yml --dry-run=client -o yaml | $KUBECTL apply -f -
+$KUBECTL -n aerolink create configmap grafana-dashboards-json --from-file=monitoring/grafana/dashboards/aerolink-overview.json --dry-run=client -o yaml | $KUBECTL apply -f -
 $KUBECTL apply -f k8s/03-services.yaml
 $KUBECTL apply -f k8s/04-ingress.yaml
+$KUBECTL apply -f k8s/05-monitoring.yaml
 
-for dep in data-gen auth-service flight-service booking-service payment-service notification-service gateway-service frontend data-gen-ui; do
+for dep in data-gen auth-service flight-service booking-service payment-service notification-service gateway-service frontend data-gen-ui prometheus grafana; do
   $KUBECTL -n aerolink rollout status "deployment/${dep}" --timeout=180s
 done
 
@@ -72,3 +75,5 @@ echo "[aerolink-k3s] All services deployed cleanly!"
 echo "  Passenger Frontend : http://localhost:30300 (or http://aerolink.local)"
 echo "  Ops Console        : http://localhost:30301 (or http://ops.aerolink.local)"
 echo "  API Gateway        : http://localhost:30700"
+echo "  Prometheus         : http://localhost:30900"
+echo "  Grafana            : http://localhost:30305 (admin / aerolink-grafana)"

@@ -215,6 +215,7 @@ that is normal here, not a hidden launch countdown.
 - **[Backend Architecture, Services & APIs](docs/backend/README.md)** — service responsibilities, MySQL sharding, transactional outbox, Saga orchestration, Razorpay integration, and full API reference.
 - **[Data Generator (`data-gen`) & Event Streaming](docs/datagen/README.md)** — Go simulation engine, flexi pricing, rival traffic, PostgreSQL schema, Kafka contracts, and Admin API reference.
 - **[Frontends (`frontend` & `data-gen-ui`)](docs/frontend/README.md)** — Next.js 15 SSR booking app, Stitch airplane seat map, per-passenger checkout, 3D SSE radar globe, and HMAC Admin Mode.
+- **[Observability & Monitoring (`Prometheus + Grafana`)](docs/monitoring/README.md)** — Service `/metrics` exporters, alert rules (`alerts.yml`), and auto-provisioned Grafana dashboards.
 - **[Docker & Automated K3s Deployment](docs/k3s/README.md)** — multi-stage Dockerfiles, `docker-compose.yaml`, K3s manifests (`k8s/`), and `./scripts/k3s-deploy.sh`.
 
 ## Learning Roadmap

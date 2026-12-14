@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"aerolink/data-gen/internal/metrics"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
@@ -45,8 +46,10 @@ func (p *Producer) Publish(ctx context.Context, topic, partitionKey string, even
 	}
 
 	if err := p.client.ProduceSync(ctx, rec).FirstErr(); err != nil {
+		metrics.RecordKafkaEvent(topic, eventType, "error")
 		return fmt.Errorf("produce to %s (key=%s): %w", topic, partitionKey, err)
 	}
+	metrics.RecordKafkaEvent(topic, eventType, "success")
 
 	if p.pool != nil {
 		_, _ = p.pool.Exec(

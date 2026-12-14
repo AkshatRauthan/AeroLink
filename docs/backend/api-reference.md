@@ -61,5 +61,6 @@ All external passenger calls target `gateway-service` (`http://127.0.0.1:7000/ap
 
 ---
 
-## 5. Health Checks
-Every service (`gateway`, `auth`, `flight`, `booking`, `payment`, `notification`) exposes `GET /health` verifying database/broker connectivity for Kubernetes readiness probes.
+## 5. Health Checks & Metrics
+- **`GET /health`:** Exposed by every service (`gateway`, `auth`, `flight`, `booking`, `payment`, `notification`) verifying database/broker connectivity for Kubernetes readiness probes.
+- **`GET /metrics`:** Prometheus text exposition endpoint served by `@aerolink/shared` (`setupPrometheusMetrics`) exposing `aerolink_http_requests_total`, `aerolink_http_request_duration_seconds`, `aerolink_http_requests_in_flight`, `aerolink_domain_events_total`, and `aerolink_nodejs_*` runtime gauges.

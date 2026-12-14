@@ -9,6 +9,7 @@ import (
 
 	"aerolink/data-gen/internal/config"
 	"aerolink/data-gen/internal/kafka"
+	"aerolink/data-gen/internal/metrics"
 	"aerolink/data-gen/internal/simulator"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -53,6 +54,7 @@ func NewServer(
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", s.handleHealth)
+	mux.Handle("GET /metrics", metrics.MetricsHandler(pool))
 	mux.HandleFunc("POST /admin/scenarios", s.requireAdmin(s.handleScenarios))
 	mux.HandleFunc("POST /admin/pause", s.requireAdmin(s.handlePause))
 	mux.HandleFunc("POST /admin/resume", s.requireAdmin(s.handleResume))
@@ -109,7 +111,7 @@ func NewServer(
 
 	s.httpServer = &http.Server{
 		Addr:              addr,
-		Handler:           s.requireAPIKeyForMutations(mux),
+		Handler:           metrics.HTTPMiddleware(s.requireAPIKeyForMutations(mux)),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	return s

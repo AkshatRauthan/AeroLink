@@ -72,3 +72,8 @@ Every Kafka message uses a versioned JSON envelope partitioned by `flightId`:
 | `flight.data.generated` | `data-gen` | `flight-service` | `flight.scheduled`, `flight.delayed`, `flight.status.updated` |
 | `price.updated` | `data-gen` | `flight-service` | `flight.price.updated` (flexi fare tiers + add-ons) |
 | `booking.events` | `booking-service`, `data-gen` | `flight-service`, `data-gen` | `booking.confirmed`, `booking.cancelled`, `booking.expired` |
+
+---
+
+## 5. Observability (`GET /metrics`)
+- Exposes Prometheus scrape metrics on `:7900/metrics`: `aerolink_datagen_http_requests_total`, `aerolink_datagen_http_request_duration_seconds`, `aerolink_datagen_kafka_events_total`, `aerolink_datagen_active_flights`, `aerolink_datagen_seats_booked{source}`, and `aerolink_datagen_emitted_events_stored`.

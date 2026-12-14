@@ -15,6 +15,7 @@
 | Event Streaming | **Kafka (`franz-go`)** | Partitioned by `flightId` so inventory, schedule, and flexi-price updates for a flight are ordered and replayable. |
 | Real-time UI Feed | **Server-Sent Events (`text/event-stream`)** | Lightweight HTTP push of compact airborne aircraft coordinates to `data-gen-ui` with ETag polling fallback. |
 | HTTP Server | **Go stdlib `net/http` `ServeMux`** | Zero framework overhead with fail-closed `requireAPIKeyForMutations` middleware on all write routes. |
+| Observability | **Prometheus (`client_golang`)** | Exposes HTTP RED histograms, Kafka emission counters, active flights, and `AEROLINK` vs `RIVAL` seat splits at `GET /metrics` ([Observability Docs](../monitoring/README.md)). |
 
 ---
 
