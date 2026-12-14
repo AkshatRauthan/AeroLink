@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, CalendarClock, Database, Moon, Sun, UploadCloud } from 'lucide-react';
+import { Activity, CalendarClock, Database, Globe2, Moon, Sun, UploadCloud } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Overview & Controls', icon: Activity },
+  { href: '/', label: 'Telemetry & Controls', icon: Activity },
+  { href: '/globe', label: 'Live Globe', icon: Globe2 },
   { href: '/schedules', label: 'Schedules & Flights', icon: CalendarClock },
   { href: '/catalog', label: 'Reference Catalog', icon: Database },
   { href: '/bulk', label: 'Bulk Import', icon: UploadCloud },

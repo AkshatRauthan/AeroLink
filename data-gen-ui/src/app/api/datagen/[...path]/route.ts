@@ -16,6 +16,8 @@ async function proxy(
   headers.set('X-Admin-Key', DATAGEN_ADMIN_KEY);
   const contentType = req.headers.get('content-type');
   if (contentType) headers.set('Content-Type', contentType);
+  const ifNoneMatch = req.headers.get('if-none-match');
+  if (ifNoneMatch) headers.set('If-None-Match', ifNoneMatch);
 
   const body =
     req.method !== 'GET' && req.method !== 'HEAD' ? await req.text() : undefined;
@@ -27,12 +29,27 @@ async function proxy(
       body,
       cache: 'no-store',
     });
+    const outHeaders = new Headers();
+    outHeaders.set('Content-Type', res.headers.get('content-type') || 'application/json');
+    const etag = res.headers.get('etag');
+    if (etag) outHeaders.set('ETag', etag);
+    const cacheCtrl = res.headers.get('cache-control');
+    if (cacheCtrl) outHeaders.set('Cache-Control', cacheCtrl);
+
+    if (res.status === 304) {
+      return new NextResponse(null, { status: 304, headers: outHeaders });
+    }
+    if (outHeaders.get('content-type')?.includes('text/event-stream') && res.body) {
+      outHeaders.set('Cache-Control', 'no-cache');
+      return new NextResponse(res.body, {
+        status: res.status,
+        headers: outHeaders,
+      });
+    }
     const text = await res.text();
     return new NextResponse(text, {
       status: res.status,
-      headers: {
-        'Content-Type': res.headers.get('content-type') || 'application/json',
-      },
+      headers: outHeaders,
     });
   } catch (err) {
     return NextResponse.json(
