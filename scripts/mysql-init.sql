@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS aerolink_auth;
+CREATE DATABASE IF NOT EXISTS aerolink_auth_0;
+CREATE DATABASE IF NOT EXISTS aerolink_auth_1;
+CREATE DATABASE IF NOT EXISTS aerolink_flight;
+CREATE DATABASE IF NOT EXISTS aerolink_flight_0;
+CREATE DATABASE IF NOT EXISTS aerolink_flight_1;
+CREATE DATABASE IF NOT EXISTS aerolink_booking_shard0;
+CREATE DATABASE IF NOT EXISTS aerolink_booking_shard1;
+CREATE DATABASE IF NOT EXISTS aerolink_payment;
+CREATE DATABASE IF NOT EXISTS aerolink_notification;

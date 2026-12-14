@@ -1,0 +1,300 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: aerolink-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: aerolink_root_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/mysql-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-paerolink_root_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: aerolink-postgres
+    environment:
+      POSTGRES_USER: aerolink
+      POSTGRES_PASSWORD: aerolinkpass
+      POSTGRES_DB: aerolink_datagen
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aerolink -d aerolink_datagen"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    container_name: aerolink-redis
+    command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: aerolink-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: aerolink
+      RABBITMQ_DEFAULT_PASS: aerolinkpass
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: aerolink-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+  data-gen:
+    build:
+      context: .
+      dockerfile: data-gen/Dockerfile
+    container_name: aerolink-data-gen
+    environment:
+      HOST: 0.0.0.0
+      PORT: 7900
+      DATABASE_URL: postgres://aerolink:aerolinkpass@postgres:5432/aerolink_datagen?sslmode=disable
+      KAFKA_BROKERS: kafka:9092
+      ADMIN_API_KEY: dev-admin-key
+      GEN_MODE: normal
+      EVENTS_PER_SECOND: 5
+    ports:
+      - "7900:7900"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: aerolink-auth-service
+    environment:
+      PORT: 7001
+      GRPC_PORT: 6001
+      NODE_ENV: production
+      SERVICE_NAME: aerolink-auth-service
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:7000
+      AUTH_READ_REPLICA_ENABLED: "false"
+      AUTH_SHARD_COUNT: 1
+      AUTH_DB_USER: root
+      AUTH_DB_PASSWORD: aerolink_root_pass
+      AUTH_SHARD0_PRIMARY_HOST: mysql
+      AUTH_SHARD0_PRIMARY_PORT: 3306
+      AUTH_SHARD0_DB_NAME: aerolink_auth
+      AUTH_REDIS_HOST: redis
+      AUTH_REDIS_PORT: 6379
+      JWT_ACCESS_SECRET: aerolink-local-access-secret
+      REFRESH_TOKEN_SECRET: aerolink-local-refresh-secret
+      JWT_ACCESS_EXPIRY: 15m
+      REFRESH_TOKEN_EXPIRY: 7d
+      RABBITMQ_URL: amqp://aerolink:aerolinkpass@rabbitmq:5672
+    ports:
+      - "7001:7001"
+      - "6001:6001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  flight-service:
+    build:
+      context: .
+      dockerfile: services/flight-service/Dockerfile
+    container_name: aerolink-flight-service
+    environment:
+      PORT: 7002
+      NODE_ENV: production
+      SERVICE_NAME: aerolink-flight-service
+      CORS_ORIGIN: http://localhost:3000
+      FLIGHT_READ_REPLICA_ENABLED: "false"
+      FLIGHT_SHARD_COUNT: 1
+      FLIGHT_DB_USER: root
+      FLIGHT_DB_PASSWORD: aerolink_root_pass
+      FLIGHT_SHARD0_PRIMARY_HOST: mysql
+      FLIGHT_SHARD0_PRIMARY_PORT: 3306
+      FLIGHT_SHARD0_DB_NAME: aerolink_flight
+      FLIGHT_REDIS_HOST: redis
+      FLIGHT_REDIS_PORT: 6379
+      KAFKA_BROKER: kafka:9092
+      DATA_GEN_URL: http://data-gen:7900
+    ports:
+      - "7002:7002"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  booking-service:
+    build:
+      context: .
+      dockerfile: services/booking-service/Dockerfile
+    container_name: aerolink-booking-service
+    environment:
+      PORT: 7003
+      NODE_ENV: production
+      SERVICE_NAME: aerolink-booking-service
+      CORS_ORIGIN: http://localhost:3000
+      BOOKING_READ_REPLICA_ENABLED: "false"
+      BOOKING_SHARD_COUNT: 2
+      BOOKING_DB_USER: root
+      BOOKING_DB_PASSWORD: aerolink_root_pass
+      BOOKING_SHARD0_PRIMARY_HOST: mysql
+      BOOKING_SHARD0_PRIMARY_PORT: 3306
+      BOOKING_SHARD0_DB_NAME: aerolink_booking_shard0
+      BOOKING_SHARD1_PRIMARY_HOST: mysql
+      BOOKING_SHARD1_PRIMARY_PORT: 3306
+      BOOKING_SHARD1_DB_NAME: aerolink_booking_shard1
+      BOOKING_REDIS_HOST: redis
+      BOOKING_REDIS_PORT: 6379
+      FLIGHT_SERVICE_URL: http://flight-service:7002
+      RABBITMQ_URL: amqp://aerolink:aerolinkpass@rabbitmq:5672
+      KAFKA_BROKER: kafka:9092
+    ports:
+      - "7003:7003"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: services/payment-service/Dockerfile
+    container_name: aerolink-payment-service
+    environment:
+      PORT: 7004
+      NODE_ENV: production
+      SERVICE_NAME: aerolink-payment-service
+      CORS_ORIGIN: http://localhost:3000
+      PAYMENT_READ_REPLICA_ENABLED: "false"
+      PAYMENT_SHARD_COUNT: 1
+      PAYMENT_DB_USER: root
+      PAYMENT_DB_PASSWORD: aerolink_root_pass
+      PAYMENT_SHARD0_PRIMARY_HOST: mysql
+      PAYMENT_SHARD0_PRIMARY_PORT: 3306
+      PAYMENT_SHARD0_DB_NAME: aerolink_payment
+      PAYMENT_REDIS_HOST: redis
+      PAYMENT_REDIS_PORT: 6379
+      BOOKING_SERVICE_URL: http://booking-service:7003
+      PAYMENT_PROVIDER: razorpay
+    ports:
+      - "7004:7004"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    container_name: aerolink-notification-service
+    environment:
+      PORT: 7005
+      NODE_ENV: production
+      SERVICE_NAME: aerolink-notification-service
+      CORS_ORIGIN: http://localhost:3000
+      NOTIFICATION_READ_REPLICA_ENABLED: "false"
+      NOTIFICATION_SHARD_COUNT: 1
+      NOTIFICATION_DB_USER: root
+      NOTIFICATION_DB_PASSWORD: aerolink_root_pass
+      NOTIFICATION_SHARD0_PRIMARY_HOST: mysql
+      NOTIFICATION_SHARD0_PRIMARY_PORT: 3306
+      NOTIFICATION_SHARD0_DB_NAME: aerolink_notification
+      NOTIFICATION_REDIS_HOST: redis
+      NOTIFICATION_REDIS_PORT: 6379
+      RABBITMQ_URL: amqp://aerolink:aerolinkpass@rabbitmq:5672
+      AUTH_GRPC_ADDRESS: auth-service:6001
+    ports:
+      - "7005:7005"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: services/gateway-service/Dockerfile
+    container_name: aerolink-gateway-service
+    environment:
+      PORT: 7000
+      NODE_ENV: production
+      SERVICE_NAME: aerolink-gateway-service
+      GATEWAY_REDIS_HOST: redis
+      GATEWAY_REDIS_PORT: 6379
+      AUTH_GRPC_ADDRESS: auth-service:6001
+      GATEWAY_SERVICE: http://gateway-service:7000
+      AUTH_SERVICE: http://auth-service:7001
+      FLIGHT_SERVICE: http://flight-service:7002
+      BOOKING_SERVICE: http://booking-service:7003
+      PAYMENT_SERVICE: http://payment-service:7004
+      NOTIFICATION_SERVICE: http://notification-service:7005
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    ports:
+      - "7000:7000"
+    depends_on:
+      - auth-service
+      - flight-service
+      - booking-service
+      - payment-service
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:7000/api/v1
+    container_name: aerolink-frontend
+    environment:
+      INTERNAL_API_BASE_URL: http://gateway-service:7000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - gateway-service
+
+  data-gen-ui:
+    build:
+      context: .
+      dockerfile: data-gen-ui/Dockerfile
+    container_name: aerolink-data-gen-ui
+    environment:
+      DATAGEN_URL: http://data-gen:7900
+      DATAGEN_ADMIN_KEY: dev-admin-key
+    ports:
+      - "3001:3001"
+    depends_on:
+      - data-gen
+
+volumes:
+  mysql_data:
+  pg_data:
+  redis_data:
+  rabbitmq_data:
+  kafka_data:

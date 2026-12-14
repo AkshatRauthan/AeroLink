@@ -6,7 +6,7 @@
     "types": "./dist/index.d.ts",
     "scripts": {
         "dev": "ts-node-dev --respawn --require tsconfig-paths/register --project tsconfig.json src/index.ts",
-        "build": "tsc && tsc-alias && cp src/proto/*.proto dist/proto/",
+        "build": "tsc && tsc-alias && mkdir -p dist/proto && cp src/proto/*.proto dist/proto/",
         "proto:gen": "mkdir -p src/proto/generated && grpc_tools_node_protoc --plugin=protoc-gen-ts_proto=$(pnpm bin)/protoc-gen-ts_proto --ts_proto_out=src/proto/generated --ts_proto_opt=outputServices=grpc-js,env=node,esModuleInterop=true,useOptionals=messages -I src/proto src/proto/auth.proto"
     },
     "dependencies": {
