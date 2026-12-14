@@ -3,22 +3,68 @@
 import { Suspense, use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  Lock,
+  Plane,
+  ShieldCheck,
+  Sparkles,
+  Wallet,
+} from 'lucide-react';
 import { api } from '@/lib/api';
-import type { BookingRecord } from '@/lib/types';
+import { useAuth } from '@/lib/auth-context';
+import type {
+  BookingRecord,
+  FlightRecord,
+  PaymentGatewayConfig,
+  RazorpayOrderResponse,
+} from '@/lib/types';
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+      on: (event: string, cb: (resp: unknown) => void) => void;
+    };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 function CheckoutInner({ bookingId }: { bookingId: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const flightId = params.get('flightId') || '';
+  const { user } = useAuth();
 
   const [booking, setBooking] = useState<BookingRecord | null>(null);
+  const [flight, setFlight] = useState<FlightRecord | null>(null);
+  const [gatewayConfig, setGatewayConfig] = useState<PaymentGatewayConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const [paymentMethod, setPaymentMethod] = useState('CARD');
+  const [rail, setRail] = useState<'razorpay' | 'simulated'>('razorpay');
+  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'CARD' | 'NETBANKING'>('UPI');
   const [simulate, setSimulate] = useState<'success' | 'decline' | 'timeout' | 'flaky'>('success');
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+
+  // Dev Sandbox Razorpay Modal state (used when RAZORPAY_KEY_ID/SECRET are not set)
+  const [devOrder, setDevOrder] = useState<RazorpayOrderResponse | null>(null);
 
   useEffect(() => {
     if (!flightId) {
@@ -27,10 +73,16 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
       return;
     }
     let active = true;
-    api.bookings
-      .get(bookingId, flightId)
-      .then((res) => {
-        if (active) setBooking(res);
+    Promise.all([
+      api.bookings.get(bookingId, flightId),
+      api.flights.details(flightId).catch(() => null),
+      api.payments.config().catch(() => null),
+    ])
+      .then(([bk, fl, cfg]) => {
+        if (!active) return;
+        setBooking(bk);
+        setFlight(fl);
+        setGatewayConfig(cfg);
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to load booking');
@@ -46,7 +98,10 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
   useEffect(() => {
     if (!booking?.expiresAt || booking.status !== 'PENDING') return;
     const update = () => {
-      const diff = Math.max(0, Math.floor((new Date(booking.expiresAt!).getTime() - Date.now()) / 1000));
+      const diff = Math.max(
+        0,
+        Math.floor((new Date(booking.expiresAt!).getTime() - Date.now()) / 1000),
+      );
       setSecondsLeft(diff);
     };
     update();
@@ -54,7 +109,129 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
     return () => clearInterval(id);
   }, [booking]);
 
-  async function handlePay(e: React.FormEvent) {
+  async function finalizeSuccess(paymentId: string) {
+    if (!booking) return;
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(`aerolink_payment_${booking.id}`, paymentId);
+    }
+    router.push(`/bookings/${booking.id}?flightId=${booking.flightId}`);
+  }
+
+  async function handleRazorpayCheckout() {
+    if (!booking) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const order = await api.payments.createRazorpayOrder({
+        bookingId: booking.id,
+        flightId: booking.flightId,
+      });
+
+      if (order.isDevOrder) {
+        setDevOrder(order);
+        setSubmitting(false);
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        throw new Error('Failed to load Razorpay Checkout SDK. Try Simulated Dev mode.');
+      }
+
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amountPaise,
+        currency: order.currency,
+        name: 'AeroLink Airlines',
+        description: `Flight ${flight?.flightNumber || booking.flightId.slice(0, 8)} · Booking ${booking.id.slice(0, 8).toUpperCase()}`,
+        order_id: order.orderId,
+        prefill: {
+          email: user?.email || '',
+          contact: user?.phoneNo || '',
+        },
+        theme: { color: '#1d4ed8' },
+        handler: async (resp: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          setSubmitting(true);
+          try {
+            const verified = await api.payments.verifyRazorpay({
+              bookingId: booking.id,
+              flightId: booking.flightId,
+              razorpayOrderId: resp.razorpay_order_id,
+              razorpayPaymentId: resp.razorpay_payment_id,
+              razorpaySignature: resp.razorpay_signature,
+              isDevOrder: false,
+            });
+            if (verified.payment.status === 'CAPTURED') {
+              await finalizeSuccess(verified.payment.id);
+            } else {
+              setError(verified.payment.failureReason || 'Razorpay verification failed.');
+            }
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Verification failed');
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+          },
+        },
+      });
+
+      rzp.on('payment.failed', (resp: unknown) => {
+        const msg =
+          typeof resp === 'object' && resp !== null && 'error' in resp
+            ? String((resp as { error?: { description?: string } }).error?.description || 'Payment failed')
+            : 'Razorpay payment failed';
+        setError(msg);
+        setSubmitting(false);
+      });
+
+      rzp.open();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to initiate Razorpay checkout');
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDevOrderComplete(shouldFail: boolean) {
+    if (!booking || !devOrder) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const paymentId = `pay_dev_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`;
+      const signature = shouldFail ? 'simulate_fail' : `dev_sig_${devOrder.orderId}`;
+      const verified = await api.payments.verifyRazorpay({
+        bookingId: booking.id,
+        flightId: booking.flightId,
+        razorpayOrderId: devOrder.orderId,
+        razorpayPaymentId: paymentId,
+        razorpaySignature: signature,
+        isDevOrder: true,
+      });
+      setDevOrder(null);
+      if (verified.payment.status === 'CAPTURED') {
+        await finalizeSuccess(verified.payment.id);
+      } else {
+        setError(
+          verified.payment.failureReason ||
+            'Signature verification failed. Seat hold was automatically released.',
+        );
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Dev verification failed');
+      setDevOrder(null);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleSimulatedPay(e: React.FormEvent) {
     e.preventDefault();
     if (!booking) return;
     setSubmitting(true);
@@ -67,10 +244,7 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
         simulate,
       });
       if (res.payment.status === 'CAPTURED') {
-        if (typeof window !== 'undefined') {
-          window.localStorage.setItem(`aerolink_payment_${booking.id}`, res.payment.id);
-        }
-        router.push(`/bookings/${booking.id}?flightId=${booking.flightId}`);
+        await finalizeSuccess(res.payment.id);
       } else {
         setError(res.payment.failureReason || 'Payment failed. Try again or pick another seat.');
       }
@@ -85,7 +259,7 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
 
   if (!booking) {
     return (
-      <div className="stack-md">
+      <div className="panel stack-md">
         <p className="notice notice--error">{error || 'Booking not found.'}</p>
         <Link href="/bookings" className="btn btn--sm">
           Go to My trips
@@ -96,96 +270,280 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
 
   const mm = secondsLeft != null ? String(Math.floor(secondsLeft / 60)).padStart(2, '0') : '--';
   const ss = secondsLeft != null ? String(secondsLeft % 60).padStart(2, '0') : '--';
+  const isExpired = booking.status !== 'PENDING' || secondsLeft === 0;
 
   return (
-    <div className="stack-md">
+    <div className="stack-lg">
+      <div className="checkout-stepper">
+        <span className="step-pill is-done">1. Flight</span>
+        <span className="step-sep" />
+        <span className="step-pill is-done">2. Seat Map</span>
+        <span className="step-sep" />
+        <span className="step-pill is-active">3. Payment</span>
+        <span className="step-sep" />
+        <span className="step-pill">4. Boarding Pass</span>
+      </div>
+
       <div className="page-head">
         <div>
-          <h1 className="page-title">Checkout</h1>
-          <p className="page-sub">Booking {booking.id}</p>
+          <span className="eyebrow">
+            <Lock size={12} /> SECURE CHECKOUT · IDEMPOTENT SAGA
+          </span>
+          <h1 className="page-title">Complete your booking</h1>
+          <p className="page-sub">
+            Reference <span className="mono">{booking.id.slice(0, 8).toUpperCase()}</span>
+            {flight ? ` · Flight ${flight.flightNumber}` : ''}
+          </p>
         </div>
         {booking.status === 'PENDING' && (
-          <div className="plate" style={{ padding: '12px 16px' }}>
-            <span>Hold expires in </span>
-            <span className="figure">
+          <div className={`hold-badge ${secondsLeft != null && secondsLeft < 120 ? 'is-urgent' : ''}`}>
+            <Clock size={16} />
+            <span>Hold expires in</span>
+            <strong className="mono">
               {mm}:{ss}
-            </span>
+            </strong>
           </div>
         )}
       </div>
 
-      {error && <p className="notice notice--error">{error}</p>}
+      {error && (
+        <p className="notice notice--error" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <AlertCircle size={16} />
+          <span>{error}</span>
+        </p>
+      )}
 
       <div className="seat-workspace">
-        <form className="panel stack-md" onSubmit={handlePay}>
-          <h2>Payment details</h2>
-          <div className="field">
-            <label className="field-label" htmlFor="pay-method">
-              Payment method
-            </label>
-            <select
-              id="pay-method"
-              className="select"
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value)}
+        <div className="panel stack-md">
+          <div className="row-between">
+            <h2 style={{ margin: 0 }}>Choose payment rail</h2>
+            <span className="tag tag--info">
+              {gatewayConfig?.razorpayConfigured ? 'Razorpay Live Test' : 'Dev Sandbox Ready'}
+            </span>
+          </div>
+
+          <div className="rail-tabs">
+            <button
+              type="button"
+              className={`rail-tab ${rail === 'razorpay' ? 'is-active' : ''}`}
+              onClick={() => setRail('razorpay')}
             >
-              <option value="CARD">Credit / Debit Card</option>
-              <option value="UPI">UPI</option>
-              <option value="NETBANKING">Netbanking</option>
-            </select>
-          </div>
-
-          <div className="field">
-            <label className="field-label" htmlFor="pay-sim">
-              Simulated gateway mode
-            </label>
-            <select
-              id="pay-sim"
-              className="select"
-              value={simulate}
-              onChange={(e) => setSimulate(e.target.value as typeof simulate)}
+              <ShieldCheck size={16} />
+              <div>
+                <strong>Razorpay Checkout</strong>
+                <span>UPI · Cards · Netbanking · Wallets</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              className={`rail-tab ${rail === 'simulated' ? 'is-active' : ''}`}
+              onClick={() => setRail('simulated')}
             >
-              <option value="success">Success (Capture payment)</option>
-              <option value="decline">Decline (Card declined)</option>
-              <option value="timeout">Timeout (Gateway timeout)</option>
-              <option value="flaky">Flaky (50% fail simulation)</option>
-            </select>
+              <Sparkles size={16} />
+              <div>
+                <strong>Simulated Dev Gateway</strong>
+                <span>Test decline, timeout &amp; flaky retries</span>
+              </div>
+            </button>
           </div>
 
-          <button
-            type="submit"
-            className="btn btn--primary"
-            disabled={submitting || booking.status !== 'PENDING'}
-          >
-            {submitting
-              ? 'Processing payment...'
-              : booking.status === 'CONFIRMED'
-                ? 'Already confirmed'
-                : `Pay INR ${booking.totalAmount.toLocaleString()}`}
-          </button>
-        </form>
+          {rail === 'razorpay' ? (
+            <div className="stack-md">
+              <div className="razorpay-banner">
+                <div className="row-wrap" style={{ gap: 10 }}>
+                  <Wallet size={18} />
+                  <div>
+                    <strong>
+                      {gatewayConfig?.razorpayConfigured
+                        ? 'Razorpay Test Mode Connected'
+                        : 'Razorpay Dev Sandbox Mode'}
+                    </strong>
+                    <p className="muted-sm" style={{ margin: 0 }}>
+                      {gatewayConfig?.razorpayConfigured
+                        ? 'Orders are created via Razorpay API and verified with HMAC-SHA256.'
+                        : 'No RAZORPAY_KEY_ID configured — launches our interactive Razorpay Dev Sandbox modal with 2-step order + HMAC verification.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-        <aside className="plate stack-sm">
-          <h2>Order summary</h2>
+              <div className="method-pills">
+                {(['UPI', 'CARD', 'NETBANKING'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`chip ${paymentMethod === m ? 'is-selected' : ''}`}
+                    onClick={() => setPaymentMethod(m)}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="btn btn--primary btn--lg"
+                disabled={submitting || isExpired}
+                onClick={handleRazorpayCheckout}
+              >
+                <CreditCard size={17} />
+                <span>
+                  {submitting
+                    ? 'Creating Razorpay Order...'
+                    : `Pay INR ${booking.totalAmount.toLocaleString()} with Razorpay`}
+                </span>
+              </button>
+            </div>
+          ) : (
+            <form className="stack-md" onSubmit={handleSimulatedPay}>
+              <div className="field">
+                <label htmlFor="pay-method">Payment method</label>
+                <select
+                  id="pay-method"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value as 'UPI' | 'CARD' | 'NETBANKING')}
+                >
+                  <option value="CARD">Card (Visa / Mastercard / RuPay)</option>
+                  <option value="UPI">UPI</option>
+                  <option value="NETBANKING">NetBanking</option>
+                </select>
+              </div>
+
+              <div className="field">
+                <label htmlFor="sim-mode">Dev simulation outcome</label>
+                <select
+                  id="sim-mode"
+                  value={simulate}
+                  onChange={(e) =>
+                    setSimulate(e.target.value as 'success' | 'decline' | 'timeout' | 'flaky')
+                  }
+                >
+                  <option value="success">Success — capture &amp; confirm booking</option>
+                  <option value="decline">Decline — compensate &amp; release seat</option>
+                  <option value="timeout">Timeout — simulate gateway latency</option>
+                  <option value="flaky">Flaky — 50% random failure</option>
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                className="btn btn--primary btn--lg"
+                disabled={submitting || isExpired}
+              >
+                {submitting ? 'Processing...' : `Simulate INR ${booking.totalAmount.toLocaleString()}`}
+              </button>
+            </form>
+          )}
+        </div>
+
+        <aside className="plate stack-md">
           <div className="row-between">
-            <span>Status</span>
-            <span className="figure">{booking.status}</span>
+            <span className="eyebrow" style={{ margin: 0 }}>
+              <Plane size={12} /> FARE SUMMARY
+            </span>
+            <span className="tag tag--info">{booking.status}</span>
           </div>
-          <div className="row-between">
-            <span>Flight ID</span>
-            <span>{booking.flightId.slice(0, 8)}</span>
+
+          <div className="stack-sm">
+            <div className="row-between">
+              <span className="muted-sm">Flight</span>
+              <strong>{flight ? flight.flightNumber : booking.flightId.slice(0, 8)}</strong>
+            </div>
+            {flight && (
+              <div className="row-between">
+                <span className="muted-sm">Departure</span>
+                <span className="mono" style={{ fontSize: '0.82rem' }}>
+                  {new Date(flight.scheduledDepartureUtc).toLocaleString()}
+                </span>
+              </div>
+            )}
+            <div className="row-between">
+              <span className="muted-sm">Booking ID</span>
+              <span className="mono">{booking.id.slice(0, 12)}</span>
+            </div>
+            <div className="row-between">
+              <span className="muted-sm">Seat Lock</span>
+              <span>Active atomic hold</span>
+            </div>
           </div>
+
+          <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,255,0.12)', margin: '4px 0' }} />
+
           <div className="row-between">
-            <span>Amount due</span>
+            <span>Total due</span>
             <span className="figure">INR {booking.totalAmount.toLocaleString()}</span>
           </div>
+
+          <p className="muted-sm" style={{ margin: 0, color: 'var(--ink-on-dark-muted)' }}>
+            Protected by idempotent Saga orchestration: if payment fails, your seat hold is automatically compensated.
+          </p>
         </aside>
       </div>
+
+      {devOrder && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rzp-dev-title">
+          <div className="modal-card card stack-md">
+            <div className="row-between">
+              <div className="row-wrap" style={{ gap: 8 }}>
+                <ShieldCheck size={18} color="#1d4ed8" />
+                <h2 id="rzp-dev-title" style={{ margin: 0, fontSize: '1.05rem' }}>
+                  Razorpay Dev Sandbox
+                </h2>
+              </div>
+              <span className="tag tag--info">{paymentMethod}</span>
+            </div>
+            <div className="stack-xs">
+              <div className="row-between">
+                <span className="muted-sm">Order ID</span>
+                <span className="mono">{devOrder.orderId}</span>
+              </div>
+              <div className="row-between">
+                <span className="muted-sm">Amount</span>
+                <strong className="mono">INR {(devOrder.amountPaise / 100).toLocaleString()}</strong>
+              </div>
+            </div>
+            <p className="muted-sm" style={{ margin: 0 }}>
+              Choose how the sandbox checkout should respond to test your backend signature verification &amp; Saga compensation:
+            </p>
+            <div className="row-wrap" style={{ justifyContent: 'flex-end', gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn--sm"
+                disabled={submitting}
+                onClick={() => setDevOrder(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn--danger btn--sm"
+                disabled={submitting}
+                onClick={() => handleDevOrderComplete(true)}
+              >
+                Simulate Failure
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                disabled={submitting}
+                onClick={() => handleDevOrderComplete(false)}
+              >
+                <CheckCircle2 size={14} />
+                <span>Authorize &amp; Pay</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-export default function CheckoutPage({ params }: { params: Promise<{ bookingId: string }> }) {
+export default function CheckoutPage({
+  params,
+}: {
+  params: Promise<{ bookingId: string }>;
+}) {
   const { bookingId } = use(params);
   return (
     <Suspense fallback={<div className="skeleton" />}>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Compass, LogOut, Moon, Plane, Sun, Ticket, User } from 'lucide-react';
+import { Compass, LogOut, Moon, Plane, Radio, Sun, Ticket, User } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -75,6 +75,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/" className={pathname === '/' ? 'nav-link is-active' : 'nav-link'}>
               <Compass size={15} aria-hidden="true" />
               <span>Search</span>
+            </Link>
+            <Link
+              href="/status"
+              className={pathname.startsWith('/status') ? 'nav-link is-active' : 'nav-link'}
+            >
+              <Radio size={15} aria-hidden="true" />
+              <span>Flight status</span>
             </Link>
             <Link
               href="/bookings"

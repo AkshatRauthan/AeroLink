@@ -116,6 +116,25 @@ export interface PaymentRecord {
   createdAt: string;
 }
 
+export interface PaymentGatewayConfig {
+  activeProvider: 'razorpay' | 'simulated';
+  razorpayConfigured: boolean;
+  razorpayDevFallback: boolean;
+  razorpayKeyId: string;
+  devSimulatorEnabled: boolean;
+}
+
+export interface RazorpayOrderResponse {
+  orderId: string;
+  amountPaise: number;
+  currency: string;
+  keyId: string;
+  isDevOrder: boolean;
+  bookingId: string;
+  flightId: string;
+  amountInr: number;
+}
+
 export interface AuthUser {
   id: string;
   email: string;

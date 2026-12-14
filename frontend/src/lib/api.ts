@@ -8,7 +8,9 @@ import type {
   FlightRecord,
   FlightSearchResponse,
   FlightSeatsResponse,
+  PaymentGatewayConfig,
   PaymentRecord,
+  RazorpayOrderResponse,
 } from './types';
 
 export const API_BASE =
@@ -185,6 +187,32 @@ export const api = {
   },
 
   payments: {
+    async config() {
+      return request<PaymentGatewayConfig>('/payments/config');
+    },
+    async createRazorpayOrder(input: { bookingId: string; flightId: string }) {
+      return request<RazorpayOrderResponse>('/payments/razorpay/order', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    },
+    async verifyRazorpay(input: {
+      bookingId: string;
+      flightId: string;
+      razorpayOrderId: string;
+      razorpayPaymentId: string;
+      razorpaySignature: string;
+      isDevOrder?: boolean;
+    }) {
+      return request<{ payment: PaymentRecord; replayed: boolean; bookingStatus: string }>(
+        '/payments/razorpay/verify',
+        {
+          method: 'POST',
+          headers: { 'Idempotency-Key': crypto.randomUUID() },
+          body: JSON.stringify(input),
+        },
+      );
+    },
     async process(input: {
       bookingId: string;
       flightId: string;

@@ -26,3 +26,20 @@ export interface ProcessPaymentInput {
     idempotencyKey: string;
     simulate?: SimulateMode;
 }
+
+export interface CreateRazorpayOrderInput {
+    userId: string;
+    bookingId: string;
+    flightId: string;
+}
+
+export interface VerifyRazorpayPaymentInput {
+    userId: string;
+    bookingId: string;
+    flightId: string;
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+    isDevOrder?: boolean;
+    idempotencyKey: string;
+}

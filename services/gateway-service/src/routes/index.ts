@@ -24,6 +24,9 @@ router.use(rateLimitMiddleware);
 router.use('/api/v1/auth', proxyTo(AUTH_SERVICE));
 router.use('/api/v1/flights', proxyTo(FLIGHT_SERVICE));
 
+// Public Razorpay webhook (authenticated via X-Razorpay-Signature HMAC)
+router.use('/api/v1/payments/razorpay/webhook', proxyTo(PAYMENT_SERVICE));
+
 // Protected routes (validated via auth-service gRPC ValidateToken)
 router.use('/api/v1/bookings', requireAuth, proxyTo(BOOKING_SERVICE));
 router.use('/api/v1/payments', requireAuth, proxyTo(PAYMENT_SERVICE));
