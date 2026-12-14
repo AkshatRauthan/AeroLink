@@ -111,10 +111,32 @@ function BookingDetailInner({ bookingId }: { bookingId: string }) {
         </div>
         <div className="row-wrap" style={{ gap: 8 }}>
           {booking.status === 'CONFIRMED' && (
-            <button type="button" className="btn btn--sm" onClick={() => window.print()}>
-              <Printer size={14} />
-              <span>Print Boarding Pass</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn--sm"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setError('');
+                  setMessage('');
+                  try {
+                    await api.bookings.sendReminder(booking.id, booking.flightId);
+                    setMessage('Flight & check-in reminder email queued.');
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : 'Unable to queue reminder');
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                <span>Email Reminder</span>
+              </button>
+              <button type="button" className="btn btn--sm" onClick={() => window.print()}>
+                <Printer size={14} />
+                <span>Print Boarding Pass</span>
+              </button>
+            </>
           )}
           <Link href="/bookings" className="btn btn--sm">
             <ArrowLeft size={14} />
@@ -162,7 +184,9 @@ function BookingDetailInner({ bookingId }: { bookingId: string }) {
             <div className="bp-meta-grid">
               <div>
                 <span className="bp-label">PASSENGER</span>
-                <strong>{user?.email || 'Verified Passenger'}</strong>
+                <strong>
+                  {booking.seats?.[0]?.passengerName || user?.email || 'Verified Passenger'}
+                </strong>
               </div>
               <div>
                 <span className="bp-label">DEPARTURE (UTC)</span>

@@ -29,6 +29,24 @@ const FlightIdBodySchema = z.object({
     userId: z.string().uuid().optional(),
 });
 
+const UpdatePassengersSchema = z.object({
+    flightId: z.string().uuid('invalid flightId'),
+    userId: z.string().uuid().optional(),
+    passengers: z
+        .array(
+            z.object({
+                seatDefinitionId: z.string().uuid('invalid seatDefinitionId'),
+                passengerName: z.string().trim().min(2, 'Passenger name is required').max(120),
+                passengerAge: z.number().int().min(1).max(120),
+                passengerGender: z.string().trim().max(24).optional(),
+                passengerPhone: z.string().trim().min(6, 'Phone number is required').max(32),
+                passengerEmail: z.string().trim().email().optional().or(z.literal('')),
+            }),
+        )
+        .min(1)
+        .max(6),
+});
+
 const BookingIdParamsSchema = z.object({
     id: z.string().uuid('invalid booking id'),
 });
@@ -126,6 +144,50 @@ export const BookingController = {
             const userId = resolveUserId(req, body.data.userId);
             const booking = await BookingService.cancelBooking(params.data.id, body.data.flightId, userId);
             res.status(StatusCodes.OK).json({ success: true, data: booking });
+        } catch (err) {
+            next(err);
+        }
+    },
+
+    async updatePassengers(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const params = BookingIdParamsSchema.safeParse(req.params);
+            if (!params.success) {
+                throw new CustomError(params.error.errors[0]?.message ?? 'Invalid booking id', StatusCodes.BAD_REQUEST);
+            }
+            const parsed = UpdatePassengersSchema.safeParse(req.body);
+            if (!parsed.success) {
+                throw new CustomError(parsed.error.errors[0]?.message ?? 'Invalid passenger details', StatusCodes.BAD_REQUEST);
+            }
+            const userId = resolveUserId(req, parsed.data.userId);
+            const booking = await BookingService.updatePassengers(
+                params.data.id,
+                parsed.data.flightId,
+                userId,
+                parsed.data.passengers.map((p) => ({
+                    ...p,
+                    passengerEmail: p.passengerEmail || undefined,
+                })),
+            );
+            res.status(StatusCodes.OK).json({ success: true, data: booking });
+        } catch (err) {
+            next(err);
+        }
+    },
+
+    async sendReminder(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const params = BookingIdParamsSchema.safeParse(req.params);
+            if (!params.success) {
+                throw new CustomError(params.error.errors[0]?.message ?? 'Invalid booking id', StatusCodes.BAD_REQUEST);
+            }
+            const body = FlightIdBodySchema.safeParse(req.body);
+            if (!body.success) {
+                throw new CustomError(body.error.errors[0]?.message ?? 'Invalid payload', StatusCodes.BAD_REQUEST);
+            }
+            const userId = resolveUserId(req, body.data.userId);
+            await BookingService.sendReminder(params.data.id, body.data.flightId, userId);
+            res.status(StatusCodes.OK).json({ success: true, message: 'Reminder email queued' });
         } catch (err) {
             next(err);
         }

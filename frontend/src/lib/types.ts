@@ -97,6 +97,11 @@ export interface BookingSeatItem {
   seatNo: string;
   cabinClass: CabinClass;
   price: number;
+  passengerName?: string | null;
+  passengerAge?: number | null;
+  passengerGender?: string | null;
+  passengerPhone?: string | null;
+  passengerEmail?: string | null;
 }
 
 export interface BookingRecord {

@@ -20,6 +20,7 @@ import type {
     CabinClassType,
     CreateBookingInput,
     CreateBookingSeatInput,
+    PassengerDetailInput,
 } from './booking.types';
 
 function normalizeRequestedSeats(input: CreateBookingInput): CreateBookingSeatInput[] {
@@ -133,6 +134,11 @@ export const BookingService = {
                     seatNo: v.item.seatNo,
                     cabinClass: v.resolvedCabinClass,
                     price: v.authoritativePrice,
+                    passengerName: v.item.passengerName ?? null,
+                    passengerAge: v.item.passengerAge ?? null,
+                    passengerGender: v.item.passengerGender ?? null,
+                    passengerPhone: v.item.passengerPhone ?? null,
+                    passengerEmail: v.item.passengerEmail ?? null,
                 });
             }
 
@@ -228,13 +234,70 @@ export const BookingService = {
                     seatIds,
                     seatDefinitionId: seatDefinitionIds[0],
                     seatDefinitionIds,
+                    seatNo: seatNos.join(', '),
                     seatNos,
+                    seats: booking.seats ?? [],
                     seatCount: seatIds.length,
                     totalAmount: booking.totalAmount,
                 },
             });
 
             return { ...booking, status: 'CONFIRMED' };
+        });
+    },
+
+    async updatePassengers(
+        bookingId: string,
+        flightId: string,
+        userId: string,
+        passengers: PassengerDetailInput[],
+    ): Promise<BookingRecord> {
+        return runBookingShardTransaction(flightId, async (trx) => {
+            const booking = await BookingRepository.findById(trx, bookingId, true);
+            if (!booking) {
+                throw new CustomError(`Booking ${bookingId} not found`, StatusCodes.NOT_FOUND);
+            }
+            if (booking.userId !== userId) {
+                throw new CustomError('Forbidden', StatusCodes.FORBIDDEN);
+            }
+            if (booking.status !== 'PENDING' && booking.status !== 'CONFIRMED') {
+                throw new CustomError(
+                    `Cannot update passengers for booking in status ${booking.status}`,
+                    StatusCodes.CONFLICT,
+                );
+            }
+            await BookingRepository.updatePassengers(trx, bookingId, passengers);
+            const updated = await BookingRepository.findById(trx, bookingId);
+            return updated!;
+        });
+    },
+
+    async sendReminder(bookingId: string, flightId: string, userId: string): Promise<void> {
+        await runBookingShardTransaction(flightId, async (trx) => {
+            const booking = await BookingRepository.findById(trx, bookingId);
+            if (!booking) {
+                throw new CustomError(`Booking ${bookingId} not found`, StatusCodes.NOT_FOUND);
+            }
+            if (booking.userId !== userId) {
+                throw new CustomError('Forbidden', StatusCodes.FORBIDDEN);
+            }
+            if (booking.status !== 'CONFIRMED') {
+                throw new CustomError('Only confirmed bookings can send flight reminders', StatusCodes.CONFLICT);
+            }
+            const seatNos = booking.seats?.map((s) => s.seatNo) ?? [];
+            await OutboxRepository.insert(trx, {
+                eventType: 'booking.reminder',
+                aggregateId: booking.id,
+                payload: {
+                    bookingId: booking.id,
+                    flightId: booking.flightId,
+                    userId: booking.userId,
+                    seatNo: seatNos.join(', '),
+                    seatNos,
+                    seats: booking.seats ?? [],
+                    totalAmount: booking.totalAmount,
+                },
+            });
         });
     },
 

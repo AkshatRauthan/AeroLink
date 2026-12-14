@@ -26,6 +26,11 @@ export interface BookingSeatItem {
     seatNo: string;
     cabinClass: CabinClassType;
     price: number;
+    passengerName?: string | null;
+    passengerAge?: number | null;
+    passengerGender?: string | null;
+    passengerPhone?: string | null;
+    passengerEmail?: string | null;
 }
 
 export interface BookingRecord {
@@ -45,6 +50,20 @@ export interface CreateBookingSeatInput {
     seatDefinitionId: string;
     seatNo: string;
     cabinClass?: CabinClassType;
+    passengerName?: string;
+    passengerAge?: number;
+    passengerGender?: string;
+    passengerPhone?: string;
+    passengerEmail?: string;
+}
+
+export interface PassengerDetailInput {
+    seatDefinitionId: string;
+    passengerName: string;
+    passengerAge: number;
+    passengerGender?: string;
+    passengerPhone: string;
+    passengerEmail?: string;
 }
 
 export interface CreateBookingInput {

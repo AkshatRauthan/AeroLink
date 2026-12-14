@@ -196,6 +196,29 @@ export const api = {
         body: JSON.stringify({ flightId }),
       });
     },
+    async updatePassengers(
+      bookingId: string,
+      flightId: string,
+      passengers: Array<{
+        seatDefinitionId: string;
+        passengerName: string;
+        passengerAge: number;
+        passengerGender?: string;
+        passengerPhone: string;
+        passengerEmail?: string;
+      }>,
+    ) {
+      return request<BookingRecord>(`/bookings/${bookingId}/passengers`, {
+        method: 'PATCH',
+        body: JSON.stringify({ flightId, passengers }),
+      });
+    },
+    async sendReminder(bookingId: string, flightId: string) {
+      return request<{ message: string }>(`/bookings/${bookingId}/reminder`, {
+        method: 'POST',
+        body: JSON.stringify({ flightId }),
+      });
+    },
   },
 
   payments: {

@@ -7,7 +7,9 @@ import { sendEmail } from '../email/email.sender';
 import {
     bookingCancelledTemplate,
     bookingConfirmedTemplate,
+    bookingReminderTemplate,
     emailOtpTemplate,
+    type EmailSeatPassenger,
     type EmailTemplateOutput,
 } from '../email/email.templates';
 
@@ -131,15 +133,27 @@ async function processEmailEvent(
 
 export async function startNotificationConsumers(): Promise<void> {
     await RabbitMQConsumer.consumeQueue(RebbitMQConfig.Queues.bookingConfirmed, async (message) => {
-        await processEmailEvent(message, 'booking.confirmed', (payload) =>
-            bookingConfirmedTemplate({
+        await processEmailEvent(message, 'booking.confirmed', (payload, eventType) => {
+            const seats = Array.isArray(payload.seats)
+                ? (payload.seats as EmailSeatPassenger[])
+                : undefined;
+            if (eventType === 'booking.reminder') {
+                return bookingReminderTemplate({
+                    bookingId: String(payload.bookingId ?? ''),
+                    flightId: String(payload.flightId ?? ''),
+                    seatNo: typeof payload.seatNo === 'string' ? payload.seatNo : undefined,
+                    seats,
+                });
+            }
+            return bookingConfirmedTemplate({
                 bookingId: String(payload.bookingId ?? ''),
                 flightId: String(payload.flightId ?? ''),
                 seatNo: typeof payload.seatNo === 'string' ? payload.seatNo : undefined,
+                seats,
                 totalAmount: typeof payload.totalAmount === 'number' ? payload.totalAmount : undefined,
                 currency: typeof payload.currency === 'string' ? payload.currency : undefined,
-            }),
-        );
+            });
+        });
     });
 
     await RabbitMQConsumer.consumeQueue(RebbitMQConfig.Queues.bookingCancelled, async (message) => {

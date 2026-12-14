@@ -24,6 +24,11 @@ interface BookingSeatRow {
     seat_no: string;
     cabin_class: CabinClassType;
     price: string | number;
+    passenger_name: string | null;
+    passenger_age: number | null;
+    passenger_gender: string | null;
+    passenger_phone: string | null;
+    passenger_email: string | null;
 }
 
 function toBookingRecord(row: BookingRow, seats?: BookingSeatItem[]): BookingRecord {
@@ -48,6 +53,11 @@ function toBookingSeatItem(row: BookingSeatRow): BookingSeatItem {
         seatNo: row.seat_no,
         cabinClass: row.cabin_class,
         price: Number(row.price),
+        passengerName: row.passenger_name,
+        passengerAge: row.passenger_age,
+        passengerGender: row.passenger_gender,
+        passengerPhone: row.passenger_phone,
+        passengerEmail: row.passenger_email,
     };
 }
 
@@ -104,6 +114,11 @@ export const BookingRepository = {
                     seat_no: s.seatNo,
                     cabin_class: s.cabinClass,
                     price: s.price,
+                    passenger_name: s.passengerName ?? null,
+                    passenger_age: s.passengerAge ?? null,
+                    passenger_gender: s.passengerGender ?? null,
+                    passenger_phone: s.passengerPhone ?? null,
+                    passenger_email: s.passengerEmail ?? null,
                 })),
             );
         }
@@ -132,6 +147,35 @@ export const BookingRepository = {
         await trx(TABLE)
             .where({ id: uuidToBinary(id) })
             .update({ status, updated_at: trx.fn.now() });
+    },
+
+    async updatePassengers(
+        trx: Knex.Transaction,
+        bookingId: string,
+        passengers: Array<{
+            seatDefinitionId: string;
+            passengerName: string;
+            passengerAge: number;
+            passengerGender?: string;
+            passengerPhone: string;
+            passengerEmail?: string;
+        }>,
+    ): Promise<void> {
+        const bookingBin = uuidToBinary(bookingId);
+        for (const p of passengers) {
+            await trx(SEATS_TABLE)
+                .where({
+                    booking_id: bookingBin,
+                    seat_definition_id: uuidToBinary(p.seatDefinitionId),
+                })
+                .update({
+                    passenger_name: p.passengerName,
+                    passenger_age: p.passengerAge,
+                    passenger_gender: p.passengerGender ?? null,
+                    passenger_phone: p.passengerPhone,
+                    passenger_email: p.passengerEmail ?? null,
+                });
+        }
     },
 
     async findExpiredPending(trx: Knex.Transaction, now: Date, limit = 50): Promise<BookingRecord[]> {

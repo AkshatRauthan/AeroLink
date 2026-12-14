@@ -67,6 +67,18 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
   // Dev Sandbox Razorpay Modal state (used when RAZORPAY_KEY_ID/SECRET are not set)
   const [devOrder, setDevOrder] = useState<RazorpayOrderResponse | null>(null);
 
+  const [passengerForms, setPassengerForms] = useState<
+    Array<{
+      seatDefinitionId: string;
+      seatNo: string;
+      passengerName: string;
+      passengerAge: string;
+      passengerGender: string;
+      passengerPhone: string;
+      passengerEmail: string;
+    }>
+  >([]);
+
   useEffect(() => {
     if (!flightId) {
       setError('Missing flightId query parameter.');
@@ -84,6 +96,24 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
         setBooking(bk);
         setFlight(fl);
         setGatewayConfig(cfg);
+        const seatsList =
+          bk.seats && bk.seats.length > 0
+            ? bk.seats
+            : [{ seatDefinitionId: bk.seatId, seatNo: 'Assigned' }];
+        setPassengerForms(
+          seatsList.map((s, idx) => ({
+            seatDefinitionId: s.seatDefinitionId,
+            seatNo: s.seatNo,
+            passengerName: ('passengerName' in s && s.passengerName) || '',
+            passengerAge:
+              'passengerAge' in s && s.passengerAge != null ? String(s.passengerAge) : '',
+            passengerGender: ('passengerGender' in s && s.passengerGender) || 'Male',
+            passengerPhone:
+              ('passengerPhone' in s && s.passengerPhone) || (idx === 0 ? user?.phoneNo || '' : ''),
+            passengerEmail:
+              ('passengerEmail' in s && s.passengerEmail) || (idx === 0 ? user?.email || '' : ''),
+          })),
+        );
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to load booking');
@@ -118,11 +148,49 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
     router.push(`/bookings/${booking.id}?flightId=${booking.flightId}`);
   }
 
+  async function savePassengersBeforePay(): Promise<boolean> {
+    if (!booking || passengerForms.length === 0) return true;
+    for (let i = 0; i < passengerForms.length; i++) {
+      const p = passengerForms[i];
+      if (!p.passengerName.trim() || p.passengerName.trim().length < 2) {
+        setError(`Enter full name for Traveler ${i + 1} (Seat ${p.seatNo}).`);
+        return false;
+      }
+      const age = Number(p.passengerAge);
+      if (!Number.isInteger(age) || age < 1 || age > 120) {
+        setError(`Enter a valid age (1–120) for Traveler ${i + 1} (Seat ${p.seatNo}).`);
+        return false;
+      }
+      if (!p.passengerPhone.trim() || p.passengerPhone.trim().length < 6) {
+        setError(`Enter mobile number for Traveler ${i + 1} (Seat ${p.seatNo}).`);
+        return false;
+      }
+    }
+    await api.bookings.updatePassengers(
+      booking.id,
+      booking.flightId,
+      passengerForms.map((p) => ({
+        seatDefinitionId: p.seatDefinitionId,
+        passengerName: p.passengerName.trim(),
+        passengerAge: Number(p.passengerAge),
+        passengerGender: p.passengerGender,
+        passengerPhone: p.passengerPhone.trim(),
+        passengerEmail: p.passengerEmail.trim() || undefined,
+      })),
+    );
+    return true;
+  }
+
   async function handleRazorpayCheckout() {
     if (!booking) return;
     setSubmitting(true);
     setError('');
     try {
+      const ok = await savePassengersBeforePay();
+      if (!ok) {
+        setSubmitting(false);
+        return;
+      }
       const order = await api.payments.createRazorpayOrder({
         bookingId: booking.id,
         flightId: booking.flightId,
@@ -238,6 +306,11 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
     setSubmitting(true);
     setError('');
     try {
+      const ok = await savePassengersBeforePay();
+      if (!ok) {
+        setSubmitting(false);
+        return;
+      }
       const res = await api.payments.process({
         bookingId: booking.id,
         flightId: booking.flightId,
@@ -307,7 +380,119 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
       )}
 
       <div className="seat-workspace">
-        <div className="panel stack-md">
+        <div className="stack-md">
+          {passengerForms.length > 0 && (
+            <div className="panel stack-md">
+              <div className="row-between">
+                <h2 style={{ margin: 0 }}>Traveler details</h2>
+                <span className="muted-sm">{passengerForms.length} {passengerForms.length === 1 ? 'passenger' : 'passengers'}</span>
+              </div>
+              <div className="stack-md">
+                {passengerForms.map((p, idx) => (
+                  <div
+                    key={p.seatDefinitionId}
+                    style={{
+                      padding: 14,
+                      borderRadius: 12,
+                      border: '1px solid var(--border-subtle)',
+                      background: 'var(--bg-subtle)',
+                    }}
+                    className="stack-sm"
+                  >
+                    <div className="row-between">
+                      <strong>Traveler {idx + 1}</strong>
+                      <span className="tag tag--info mono">Seat {p.seatNo}</span>
+                    </div>
+                    <div className="form-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+                      <div className="field">
+                        <label className="field-label" htmlFor={`p-name-${idx}`}>Full name *</label>
+                        <input
+                          id={`p-name-${idx}`}
+                          className="input"
+                          placeholder="e.g. Akshat Rauthan"
+                          value={p.passengerName}
+                          onChange={(e) =>
+                            setPassengerForms((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, passengerName: e.target.value } : item)),
+                            )
+                          }
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label className="field-label" htmlFor={`p-age-${idx}`}>Age *</label>
+                        <input
+                          id={`p-age-${idx}`}
+                          type="number"
+                          min={1}
+                          max={120}
+                          className="input"
+                          placeholder="26"
+                          value={p.passengerAge}
+                          onChange={(e) =>
+                            setPassengerForms((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, passengerAge: e.target.value } : item)),
+                            )
+                          }
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label className="field-label" htmlFor={`p-gender-${idx}`}>Gender</label>
+                        <select
+                          id={`p-gender-${idx}`}
+                          className="select"
+                          value={p.passengerGender}
+                          onChange={(e) =>
+                            setPassengerForms((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, passengerGender: e.target.value } : item)),
+                            )
+                          }
+                        >
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                      <div className="field">
+                        <label className="field-label" htmlFor={`p-phone-${idx}`}>Mobile number *</label>
+                        <input
+                          id={`p-phone-${idx}`}
+                          type="tel"
+                          className="input"
+                          placeholder="+919876543210"
+                          value={p.passengerPhone}
+                          onChange={(e) =>
+                            setPassengerForms((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, passengerPhone: e.target.value } : item)),
+                            )
+                          }
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label className="field-label" htmlFor={`p-email-${idx}`}>Email (optional)</label>
+                        <input
+                          id={`p-email-${idx}`}
+                          type="email"
+                          className="input"
+                          placeholder="traveler@example.com"
+                          value={p.passengerEmail}
+                          onChange={(e) =>
+                            setPassengerForms((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, passengerEmail: e.target.value } : item)),
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="panel stack-md">
           <div className="row-between">
             <h2 style={{ margin: 0 }}>Choose payment rail</h2>
             <span className="tag tag--info">
@@ -427,6 +612,7 @@ function CheckoutInner({ bookingId }: { bookingId: string }) {
               </button>
             </form>
           )}
+          </div>
         </div>
 
         <aside className="plate stack-md">
