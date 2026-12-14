@@ -1,0 +1,126 @@
+{
+  "id": null,
+  "uid": "aerolink-platform-overview",
+  "title": "AeroLink Platform Observability",
+  "tags": ["aerolink", "prometheus", "microservices"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Healthy Scrape Targets",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        { "expr": "sum(up)", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 5 },
+              { "color": "green", "value": 8 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Active Flights (data-gen)",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        { "expr": "aerolink_datagen_active_flights", "refId": "A" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "AeroLink Booked Seats",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        { "expr": "aerolink_datagen_seats_booked{source=\"AEROLINK\"}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Rival Platform Booked Seats",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        { "expr": "aerolink_datagen_seats_booked{source=\"RIVAL\"}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HTTP Requests / sec by Service",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (service) (rate(aerolink_http_requests_total[1m])) or label_replace(sum(rate(aerolink_datagen_http_requests_total[1m])), \"service\", \"aerolink-data-gen\", \"\", \"\")",
+          "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "HTTP P95 Latency (seconds)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (service, le) (rate(aerolink_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{service}} p95",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(aerolink_datagen_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "aerolink-data-gen p95",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Kafka Event Emission Rate (data-gen)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (event_type, status) (rate(aerolink_datagen_kafka_events_total[1m]))",
+          "legendFormat": "{{event_type}} ({{status}})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Node.js Resident Memory & Event Loop Lag",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "aerolink-prometheus" },
+      "targets": [
+        {
+          "expr": "aerolink_nodejs_process_resident_memory_bytes / 1024 / 1024",
+          "legendFormat": "{{service}} RSS (MB)",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

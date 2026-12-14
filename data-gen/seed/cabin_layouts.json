@@ -1,0 +1,3420 @@
+[
+  {
+    "airlineIata": "AI",
+    "modelName": "Airbus A320neo",
+    "name": "AI A320neo Domestic",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      3,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "27F"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 2,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 3,
+        "rowEnd": 27,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AI",
+    "modelName": "Airbus A321neo",
+    "name": "AI A321neo Regional",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      4,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "33F"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 3,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 4,
+        "rowEnd": 33,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AI",
+    "modelName": "Boeing 787-9",
+    "name": "AI 787-9 Long Haul",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "35J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 35,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AI",
+    "modelName": "Boeing 777-300ER",
+    "name": "AI 777-300ER Ultra Long Haul",
+    "layoutVersion": 1,
+    "exitRows": [
+      14,
+      25
+    ],
+    "extraLegroomRows": [
+      14,
+      25
+    ],
+    "blockedSeats": [
+      "38K"
+    ],
+    "zones": [
+      {
+        "name": "First Class",
+        "class": "FIRST",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 2,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 3,
+        "rowEnd": 9,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 10,
+        "rowEnd": 13,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 14,
+        "rowEnd": 38,
+        "displayOrder": 4,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "G"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AI",
+    "modelName": "Airbus A350-900",
+    "name": "AI A350-900 Flagship",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      22
+    ],
+    "extraLegroomRows": [
+      12,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 7,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 8,
+        "rowEnd": 11,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 12,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "name": "6E A320neo Standard",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "30F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 30,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "6E",
+    "modelName": "Airbus A321neo",
+    "name": "6E A321neo High Density",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "38F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 38,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "6E",
+    "modelName": "ATR 72-600",
+    "name": "6E ATR 72-600 Regional",
+    "layoutVersion": 1,
+    "exitRows": [
+      1,
+      9
+    ],
+    "extraLegroomRows": [
+      1,
+      9
+    ],
+    "blockedSeats": [],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 19,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "IX",
+    "modelName": "Boeing 737 MAX 8",
+    "name": "IX 737 MAX 8 Express",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "31F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 31,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "QP",
+    "modelName": "Boeing 737 MAX 8",
+    "name": "QP 737 MAX 8 Akasa",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "31F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 31,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "SG",
+    "modelName": "Boeing 737-800",
+    "name": "SG 737-800 SpiceJet",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "31F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 31,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "9I",
+    "modelName": "ATR 72-600",
+    "name": "9I ATR 72-600 Regional",
+    "layoutVersion": 1,
+    "exitRows": [
+      1,
+      9
+    ],
+    "extraLegroomRows": [
+      1,
+      9
+    ],
+    "blockedSeats": [],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 18,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "S5",
+    "modelName": "Embraer E175",
+    "name": "S5 E175 Regional",
+    "layoutVersion": 1,
+    "exitRows": [
+      1,
+      9
+    ],
+    "extraLegroomRows": [
+      1,
+      9
+    ],
+    "blockedSeats": [],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 22,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "EK",
+    "modelName": "Boeing 777-300ER",
+    "name": "EK 777-300ER 4-Class",
+    "layoutVersion": 1,
+    "exitRows": [
+      14,
+      25
+    ],
+    "extraLegroomRows": [
+      14,
+      25
+    ],
+    "blockedSeats": [
+      "38K"
+    ],
+    "zones": [
+      {
+        "name": "First Class",
+        "class": "FIRST",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 2,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 3,
+        "rowEnd": 9,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 10,
+        "rowEnd": 13,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 14,
+        "rowEnd": 38,
+        "displayOrder": 4,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "G"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "EK",
+    "modelName": "Airbus A380-800",
+    "name": "EK A380-800 Superjumbo",
+    "layoutVersion": 1,
+    "exitRows": [
+      15,
+      28,
+      41
+    ],
+    "extraLegroomRows": [
+      15,
+      28,
+      41
+    ],
+    "blockedSeats": [
+      "50K"
+    ],
+    "zones": [
+      {
+        "name": "First Class Suites",
+        "class": "FIRST",
+        "deck": "UPPER",
+        "rowStart": 1,
+        "rowEnd": 3,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Upper Deck Business",
+        "class": "BUSINESS",
+        "deck": "UPPER",
+        "rowStart": 4,
+        "rowEnd": 14,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Main Deck Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 15,
+        "rowEnd": 50,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "G"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "EY",
+    "modelName": "Boeing 787-9",
+    "name": "EY 787-9 Dreamliner",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "EY",
+    "modelName": "Airbus A321neo",
+    "name": "EY A321neo Regional",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      4,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "32F"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 3,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 4,
+        "rowEnd": 32,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "FZ",
+    "modelName": "Boeing 737 MAX 8",
+    "name": "FZ 737 MAX 8 Standard",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "30F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 30,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "G9",
+    "modelName": "Airbus A320neo",
+    "name": "G9 A320neo Standard",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "29F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 29,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "QR",
+    "modelName": "Airbus A350-1000",
+    "name": "QR A350-1000 Qsuite",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      22
+    ],
+    "extraLegroomRows": [
+      12,
+      22
+    ],
+    "blockedSeats": [
+      "39J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 8,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 9,
+        "rowEnd": 11,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 12,
+        "rowEnd": 39,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "QR",
+    "modelName": "Boeing 787-9",
+    "name": "QR 787-9 Dreamliner",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "SV",
+    "modelName": "Boeing 787-9",
+    "name": "SV 787-9 Saudia",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "WY",
+    "modelName": "Boeing 737 MAX 8",
+    "name": "WY 737 MAX 8 Oman Air",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      4,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "28F"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 3,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 4,
+        "rowEnd": 28,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "GF",
+    "modelName": "Airbus A321neo",
+    "name": "GF A321neo Falcon",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      4,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "30F"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 3,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 4,
+        "rowEnd": 30,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "KU",
+    "modelName": "Airbus A330-300",
+    "name": "KU A330-300 Kuwait",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "SQ",
+    "modelName": "Boeing 777-300ER",
+    "name": "SQ 777-300ER Suites",
+    "layoutVersion": 1,
+    "exitRows": [
+      14,
+      25
+    ],
+    "extraLegroomRows": [
+      14,
+      25
+    ],
+    "blockedSeats": [
+      "38K"
+    ],
+    "zones": [
+      {
+        "name": "First Class",
+        "class": "FIRST",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 2,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 3,
+        "rowEnd": 9,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 10,
+        "rowEnd": 13,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 14,
+        "rowEnd": 38,
+        "displayOrder": 4,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "G"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "SQ",
+    "modelName": "Airbus A350-900",
+    "name": "SQ A350-900 Long Haul",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "TG",
+    "modelName": "Airbus A350-900",
+    "name": "TG A350-900 Royal Silk",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "MH",
+    "modelName": "Airbus A330-300",
+    "name": "MH A330-300 Malaysia",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AK",
+    "modelName": "Airbus A320neo",
+    "name": "AK A320neo AirAsia",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      1,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "30F"
+    ],
+    "zones": [
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 30,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "CX",
+    "modelName": "Airbus A350-900",
+    "name": "CX A350-900 Cathay",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "NH",
+    "modelName": "Boeing 787-9",
+    "name": "NH 787-9 ANA",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "JL",
+    "modelName": "Boeing 787-9",
+    "name": "JL 787-9 JAL",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "KE",
+    "modelName": "Boeing 787-9",
+    "name": "KE 787-9 Korean",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "QF",
+    "modelName": "Boeing 787-9",
+    "name": "QF 787-9 Qantas",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "BA",
+    "modelName": "Boeing 777-300ER",
+    "name": "BA 777-300ER Club Suite",
+    "layoutVersion": 1,
+    "exitRows": [
+      14,
+      25
+    ],
+    "extraLegroomRows": [
+      14,
+      25
+    ],
+    "blockedSeats": [
+      "38K"
+    ],
+    "zones": [
+      {
+        "name": "First Class",
+        "class": "FIRST",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 2,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 3,
+        "rowEnd": 9,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 10,
+        "rowEnd": 13,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 14,
+        "rowEnd": 38,
+        "displayOrder": 4,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "G"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "BA",
+    "modelName": "Boeing 787-9",
+    "name": "BA 787-9 Dreamliner",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "VS",
+    "modelName": "Airbus A350-1000",
+    "name": "VS A350-1000 Upper Class",
+    "layoutVersion": 1,
+    "exitRows": [
+      13,
+      22
+    ],
+    "extraLegroomRows": [
+      13,
+      22
+    ],
+    "blockedSeats": [
+      "38J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 7,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 8,
+        "rowEnd": 12,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 13,
+        "rowEnd": 38,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "LH",
+    "modelName": "Airbus A350-900",
+    "name": "LH A350-900 Allegris",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "LH",
+    "modelName": "Airbus A320neo",
+    "name": "LH A320neo Euro",
+    "layoutVersion": 1,
+    "exitRows": [
+      12,
+      13
+    ],
+    "extraLegroomRows": [
+      4,
+      12,
+      13
+    ],
+    "blockedSeats": [
+      "28F"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 3,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 4,
+        "rowEnd": 28,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "aislesAfterColumns": [
+          "C"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AF",
+    "modelName": "Airbus A350-900",
+    "name": "AF A350-900 Air France",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "KL",
+    "modelName": "Boeing 787-9",
+    "name": "KL 787-9 KLM",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "LX",
+    "modelName": "Airbus A330-300",
+    "name": "LX A330-300 Swiss",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "TK",
+    "modelName": "Boeing 787-9",
+    "name": "TK 787-9 Turkish",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AY",
+    "modelName": "Airbus A350-900",
+    "name": "AY A350-900 Finnair",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "UA",
+    "modelName": "Boeing 787-9",
+    "name": "UA 787-9 Polaris",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AA",
+    "modelName": "Boeing 787-9",
+    "name": "AA 787-9 Flagship",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "DL",
+    "modelName": "Airbus A350-900",
+    "name": "DL A350-900 Delta One",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  },
+  {
+    "airlineIata": "AC",
+    "modelName": "Boeing 787-9",
+    "name": "AC 787-9 Signature",
+    "layoutVersion": 1,
+    "exitRows": [
+      11,
+      22
+    ],
+    "extraLegroomRows": [
+      11,
+      22
+    ],
+    "blockedSeats": [
+      "36J"
+    ],
+    "zones": [
+      {
+        "name": "Business",
+        "class": "BUSINESS",
+        "deck": "MAIN",
+        "rowStart": 1,
+        "rowEnd": 6,
+        "displayOrder": 1,
+        "columns": [
+          "A",
+          "D",
+          "G",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "A",
+          "G"
+        ]
+      },
+      {
+        "name": "Premium Economy",
+        "class": "PREMIUM_ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 7,
+        "rowEnd": 10,
+        "displayOrder": 2,
+        "columns": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "Economy",
+        "class": "ECONOMY",
+        "deck": "MAIN",
+        "rowStart": 11,
+        "rowEnd": 36,
+        "displayOrder": 3,
+        "columns": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "aislesAfterColumns": [
+          "C",
+          "F"
+        ]
+      }
+    ]
+  }
+]

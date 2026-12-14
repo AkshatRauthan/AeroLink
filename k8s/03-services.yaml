@@ -1,0 +1,518 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-gen
+  namespace: aerolink
+spec:
+  ports:
+    - port: 7900
+      targetPort: 7900
+  selector:
+    app: data-gen
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-gen
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-gen
+  template:
+    metadata:
+      labels:
+        app: data-gen
+    spec:
+      containers:
+        - name: data-gen
+          image: aerolink/data-gen:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7900
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "7900"
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DATABASE_URL } }
+            - name: ADMIN_API_KEY
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: ADMIN_API_KEY } }
+          readinessProbe:
+            httpGet: { path: /health, port: 7900 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: aerolink
+spec:
+  ports:
+    - name: http
+      port: 7001
+      targetPort: 7001
+    - name: grpc
+      port: 6001
+      targetPort: 6001
+  selector:
+    app: auth-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: aerolink/auth-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7001
+            - containerPort: 6001
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: PORT
+              value: "7001"
+            - name: GRPC_PORT
+              value: "6001"
+            - name: SERVICE_NAME
+              value: "aerolink-auth-service"
+            - name: AUTH_READ_REPLICA_ENABLED
+              value: "false"
+            - name: AUTH_SHARD_COUNT
+              value: "1"
+            - name: AUTH_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: AUTH_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: AUTH_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: AUTH_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: AUTH_SHARD0_DB_NAME
+              value: "aerolink_auth"
+            - name: AUTH_REDIS_HOST
+              value: "redis"
+            - name: AUTH_REDIS_PORT
+              value: "6379"
+            - name: JWT_ACCESS_SECRET
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: JWT_ACCESS_SECRET } }
+            - name: REFRESH_TOKEN_SECRET
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: REFRESH_TOKEN_SECRET } }
+            - name: RABBITMQ_URL
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: RABBITMQ_URL } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flight-service
+  namespace: aerolink
+spec:
+  ports:
+    - port: 7002
+      targetPort: 7002
+  selector:
+    app: flight-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flight-service
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flight-service
+  template:
+    metadata:
+      labels:
+        app: flight-service
+    spec:
+      containers:
+        - name: flight-service
+          image: aerolink/flight-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7002
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: PORT
+              value: "7002"
+            - name: SERVICE_NAME
+              value: "aerolink-flight-service"
+            - name: FLIGHT_READ_REPLICA_ENABLED
+              value: "false"
+            - name: FLIGHT_SHARD_COUNT
+              value: "1"
+            - name: FLIGHT_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: FLIGHT_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: FLIGHT_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: FLIGHT_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: FLIGHT_SHARD0_DB_NAME
+              value: "aerolink_flight"
+            - name: FLIGHT_REDIS_HOST
+              value: "redis"
+            - name: FLIGHT_REDIS_PORT
+              value: "6379"
+          readinessProbe:
+            httpGet: { path: /health, port: 7002 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service
+  namespace: aerolink
+spec:
+  ports:
+    - port: 7003
+      targetPort: 7003
+  selector:
+    app: booking-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking-service
+  template:
+    metadata:
+      labels:
+        app: booking-service
+    spec:
+      containers:
+        - name: booking-service
+          image: aerolink/booking-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7003
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: PORT
+              value: "7003"
+            - name: SERVICE_NAME
+              value: "aerolink-booking-service"
+            - name: BOOKING_READ_REPLICA_ENABLED
+              value: "false"
+            - name: BOOKING_SHARD_COUNT
+              value: "2"
+            - name: BOOKING_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: BOOKING_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: BOOKING_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: BOOKING_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: BOOKING_SHARD0_DB_NAME
+              value: "aerolink_booking_shard0"
+            - name: BOOKING_SHARD1_PRIMARY_HOST
+              value: "mysql"
+            - name: BOOKING_SHARD1_PRIMARY_PORT
+              value: "3306"
+            - name: BOOKING_SHARD1_DB_NAME
+              value: "aerolink_booking_shard1"
+            - name: BOOKING_REDIS_HOST
+              value: "redis"
+            - name: BOOKING_REDIS_PORT
+              value: "6379"
+            - name: RABBITMQ_URL
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: RABBITMQ_URL } }
+          readinessProbe:
+            httpGet: { path: /health, port: 7003 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: aerolink
+spec:
+  ports:
+    - port: 7004
+      targetPort: 7004
+  selector:
+    app: payment-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: aerolink/payment-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7004
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: PORT
+              value: "7004"
+            - name: SERVICE_NAME
+              value: "aerolink-payment-service"
+            - name: PAYMENT_READ_REPLICA_ENABLED
+              value: "false"
+            - name: PAYMENT_SHARD_COUNT
+              value: "1"
+            - name: PAYMENT_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: PAYMENT_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: PAYMENT_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: PAYMENT_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: PAYMENT_SHARD0_DB_NAME
+              value: "aerolink_payment"
+            - name: PAYMENT_REDIS_HOST
+              value: "redis"
+            - name: PAYMENT_REDIS_PORT
+              value: "6379"
+            - name: RAZORPAY_KEY_ID
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: RAZORPAY_KEY_ID } }
+            - name: RAZORPAY_KEY_SECRET
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: RAZORPAY_KEY_SECRET } }
+            - name: RAZORPAY_WEBHOOK_SECRET
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: RAZORPAY_WEBHOOK_SECRET } }
+          readinessProbe:
+            httpGet: { path: /health, port: 7004 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: aerolink
+spec:
+  ports:
+    - port: 7005
+      targetPort: 7005
+  selector:
+    app: notification-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+        - name: notification-service
+          image: aerolink/notification-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7005
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: PORT
+              value: "7005"
+            - name: SERVICE_NAME
+              value: "aerolink-notification-service"
+            - name: NOTIFICATION_READ_REPLICA_ENABLED
+              value: "false"
+            - name: NOTIFICATION_SHARD_COUNT
+              value: "1"
+            - name: NOTIFICATION_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: NOTIFICATION_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: NOTIFICATION_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: NOTIFICATION_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: NOTIFICATION_SHARD0_DB_NAME
+              value: "aerolink_notification"
+            - name: NOTIFICATION_REDIS_HOST
+              value: "redis"
+            - name: NOTIFICATION_REDIS_PORT
+              value: "6379"
+            - name: RABBITMQ_URL
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: RABBITMQ_URL } }
+          readinessProbe:
+            httpGet: { path: /health, port: 7005 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-service
+  namespace: aerolink
+spec:
+  type: NodePort
+  ports:
+    - port: 7000
+      targetPort: 7000
+      nodePort: 30700
+  selector:
+    app: gateway-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-service
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway-service
+  template:
+    metadata:
+      labels:
+        app: gateway-service
+    spec:
+      containers:
+        - name: gateway-service
+          image: aerolink/gateway-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7000
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: PORT
+              value: "7000"
+            - name: SERVICE_NAME
+              value: "aerolink-gateway-service"
+            - name: GATEWAY_REDIS_HOST
+              value: "redis"
+            - name: GATEWAY_REDIS_PORT
+              value: "6379"
+          readinessProbe:
+            httpGet: { path: /health, port: 7000 }
+            initialDelaySeconds: 8
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: aerolink
+spec:
+  type: NodePort
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30300
+  selector:
+    app: frontend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: aerolink/frontend:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-gen-ui
+  namespace: aerolink
+spec:
+  type: NodePort
+  ports:
+    - port: 3001
+      targetPort: 3001
+      nodePort: 30301
+  selector:
+    app: data-gen-ui
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-gen-ui
+  namespace: aerolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-gen-ui
+  template:
+    metadata:
+      labels:
+        app: data-gen-ui
+    spec:
+      containers:
+        - name: data-gen-ui
+          image: aerolink/data-gen-ui:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+          envFrom:
+            - configMapRef: { name: aerolink-config }
+          env:
+            - name: DATAGEN_ADMIN_KEY
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DATAGEN_ADMIN_KEY } }

@@ -1,6 +1,7 @@
 import knex, { Knex } from 'knex';
 
 import { CustomError } from "@aerolink/shared";
+import { runOnAllShards, runTransactionOnAllShards } from "@aerolink/shared/db";
 import { StatusCodes } from 'http-status-codes';
 import type { BookingShardPool } from './booking-shard.types';
 import { bookingShardConfigs, BOOKING_READ_REPLICA_ENABLED, BOOKING_SHARD_COUNT, buildBookingKnexConfig } from './booking-shard.config';
@@ -18,8 +19,15 @@ export const getBookingShardPool = (shardIndex: number): BookingShardPool => {
     return pools[shardIndex];
 };
 
-/** Used only by the Booking Service migration runner. Replicas are never migrated directly. */
+/** Used by Booking Service's migration runner and cross-shard jobs (e.g. expiry reaper). */
 export const getAllBookingPrimaryPools = (): Knex[] => pools.map(({ primary }) => primary);
+
+export const onAllBookingShards = <T>(fn: (db: Knex) => Promise<T>): Promise<T[]> =>
+    runOnAllShards(getAllBookingPrimaryPools(), fn);
+
+export const runBookingAllShardsTransaction = <T>(
+    work: (trx: Knex.Transaction) => Promise<T>,
+): Promise<T[]> => runTransactionOnAllShards(getAllBookingPrimaryPools(), work);
 
 /** Selects a stale-tolerant read pool, falling back to primary when disabled. */
 export const getBookingReadPool = (shardIndex: number): Knex => {

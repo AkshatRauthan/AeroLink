@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aerolink
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aerolink-config
+  namespace: aerolink
+data:
+  NODE_ENV: "production"
+  MIN_LOG_LEVEL: "info"
+  BOOKING_HOLD_SECONDS: "600"
+  PAYMENT_PROVIDER: "razorpay"
+  GEN_MODE: "normal"
+  EVENTS_PER_SECOND: "5"
+  FLIGHT_HORIZON_DAYS: "14"
+  CORS_ORIGIN: "http://localhost:30300,http://aerolink.local"
+  CORS_ORIGINS: "http://localhost:30300,http://aerolink.local,http://gateway-service:7000"
+  AUTH_GRPC_ADDRESS: "auth-service:6001"
+  GATEWAY_SERVICE: "http://gateway-service:7000"
+  AUTH_SERVICE: "http://auth-service:7001"
+  FLIGHT_SERVICE: "http://flight-service:7002"
+  FLIGHT_SERVICE_URL: "http://flight-service:7002"
+  BOOKING_SERVICE: "http://booking-service:7003"
+  BOOKING_SERVICE_URL: "http://booking-service:7003"
+  PAYMENT_SERVICE: "http://payment-service:7004"
+  NOTIFICATION_SERVICE: "http://notification-service:7005"
+  DATA_GEN_URL: "http://data-gen:7900"
+  DATAGEN_URL: "http://data-gen:7900"
+  INTERNAL_API_BASE_URL: "http://gateway-service:7000/api/v1"
+  KAFKA_BROKER: "kafka:9092"
+  KAFKA_BROKERS: "kafka:9092"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  MYSQL_HOST: "mysql"
+  MYSQL_PORT: "3306"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aerolink-secrets
+  namespace: aerolink
+type: Opaque
+stringData:
+  MYSQL_ROOT_PASSWORD: "aerolink_root_pass"
+  DB_USER: "root"
+  DB_PASSWORD: "aerolink_root_pass"
+  POSTGRES_USER: "aerolink"
+  POSTGRES_PASSWORD: "aerolinkpass"
+  POSTGRES_DB: "aerolink_datagen"
+  DATABASE_URL: "postgres://aerolink:aerolinkpass@postgres:5432/aerolink_datagen?sslmode=disable"
+  RABBITMQ_URL: "amqp://aerolink:aerolinkpass@rabbitmq:5672"
+  JWT_ACCESS_SECRET: "aerolink-k3s-access-secret-change-in-prod"
+  REFRESH_TOKEN_SECRET: "aerolink-k3s-refresh-secret-change-in-prod"
+  ADMIN_API_KEY: "dev-admin-key"
+  DATAGEN_ADMIN_KEY: "dev-admin-key"
+  RAZORPAY_KEY_ID: ""
+  RAZORPAY_KEY_SECRET: ""
+  RAZORPAY_WEBHOOK_SECRET: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aerolink-mysql-init
+  namespace: aerolink
+data:
+  01-init.sql: |
+    CREATE DATABASE IF NOT EXISTS aerolink_auth;
+    CREATE DATABASE IF NOT EXISTS aerolink_flight;
+    CREATE DATABASE IF NOT EXISTS aerolink_booking_shard0;
+    CREATE DATABASE IF NOT EXISTS aerolink_booking_shard1;
+    CREATE DATABASE IF NOT EXISTS aerolink_payment;
+    CREATE DATABASE IF NOT EXISTS aerolink_notification;

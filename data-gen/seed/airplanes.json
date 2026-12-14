@@ -1,0 +1,639 @@
+[
+  {
+    "tailNumber": "VT-ANB",
+    "airlineIata": "AI",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "AI 787-9 Long Haul",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-ANC",
+    "airlineIata": "AI",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "AI 787-9 Long Haul",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-AND",
+    "airlineIata": "AI",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "AI 787-9 Long Haul",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-ALX",
+    "airlineIata": "AI",
+    "modelName": "Boeing 777-300ER",
+    "cabinLayoutName": "AI 777-300ER Ultra Long Haul",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-ALY",
+    "airlineIata": "AI",
+    "modelName": "Boeing 777-300ER",
+    "cabinLayoutName": "AI 777-300ER Ultra Long Haul",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-JRA",
+    "airlineIata": "AI",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "AI A350-900 Flagship",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-JRB",
+    "airlineIata": "AI",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "AI A350-900 Flagship",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-EXK",
+    "airlineIata": "AI",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "AI A320neo Domestic",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-EXL",
+    "airlineIata": "AI",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "AI A320neo Domestic",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-EXM",
+    "airlineIata": "AI",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "AI A320neo Domestic",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-EXN",
+    "airlineIata": "AI",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "AI A320neo Domestic",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-RTA",
+    "airlineIata": "AI",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "AI A321neo Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-RTB",
+    "airlineIata": "AI",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "AI A321neo Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-RTC",
+    "airlineIata": "AI",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "AI A321neo Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJA",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJB",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJC",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJD",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJE",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJF",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJG",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJH",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJI",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJJ",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJK",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IJL",
+    "airlineIata": "6E",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "6E A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IUA",
+    "airlineIata": "6E",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "6E A321neo High Density",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IUB",
+    "airlineIata": "6E",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "6E A321neo High Density",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IUC",
+    "airlineIata": "6E",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "6E A321neo High Density",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IUD",
+    "airlineIata": "6E",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "6E A321neo High Density",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IUE",
+    "airlineIata": "6E",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "6E A321neo High Density",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IUF",
+    "airlineIata": "6E",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "6E A321neo High Density",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IRA",
+    "airlineIata": "6E",
+    "modelName": "ATR 72-600",
+    "cabinLayoutName": "6E ATR 72-600 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IRB",
+    "airlineIata": "6E",
+    "modelName": "ATR 72-600",
+    "cabinLayoutName": "6E ATR 72-600 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IRC",
+    "airlineIata": "6E",
+    "modelName": "ATR 72-600",
+    "cabinLayoutName": "6E ATR 72-600 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-IRD",
+    "airlineIata": "6E",
+    "modelName": "ATR 72-600",
+    "cabinLayoutName": "6E ATR 72-600 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-BXA",
+    "airlineIata": "IX",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "IX 737 MAX 8 Express",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-BXB",
+    "airlineIata": "IX",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "IX 737 MAX 8 Express",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-BXC",
+    "airlineIata": "IX",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "IX 737 MAX 8 Express",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-BXD",
+    "airlineIata": "IX",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "IX 737 MAX 8 Express",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-BXE",
+    "airlineIata": "IX",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "IX 737 MAX 8 Express",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-YAA",
+    "airlineIata": "QP",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "QP 737 MAX 8 Akasa",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-YAB",
+    "airlineIata": "QP",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "QP 737 MAX 8 Akasa",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-YAC",
+    "airlineIata": "QP",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "QP 737 MAX 8 Akasa",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-YAD",
+    "airlineIata": "QP",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "QP 737 MAX 8 Akasa",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-YAE",
+    "airlineIata": "QP",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "QP 737 MAX 8 Akasa",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-SZA",
+    "airlineIata": "SG",
+    "modelName": "Boeing 737-800",
+    "cabinLayoutName": "SG 737-800 SpiceJet",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-SZB",
+    "airlineIata": "SG",
+    "modelName": "Boeing 737-800",
+    "cabinLayoutName": "SG 737-800 SpiceJet",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-SZC",
+    "airlineIata": "SG",
+    "modelName": "Boeing 737-800",
+    "cabinLayoutName": "SG 737-800 SpiceJet",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-SZD",
+    "airlineIata": "SG",
+    "modelName": "Boeing 737-800",
+    "cabinLayoutName": "SG 737-800 SpiceJet",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-ABA",
+    "airlineIata": "9I",
+    "modelName": "ATR 72-600",
+    "cabinLayoutName": "9I ATR 72-600 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-ABB",
+    "airlineIata": "9I",
+    "modelName": "ATR 72-600",
+    "cabinLayoutName": "9I ATR 72-600 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-GSA",
+    "airlineIata": "S5",
+    "modelName": "Embraer E175",
+    "cabinLayoutName": "S5 E175 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VT-GSB",
+    "airlineIata": "S5",
+    "modelName": "Embraer E175",
+    "cabinLayoutName": "S5 E175 Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A6-EEO",
+    "airlineIata": "EK",
+    "modelName": "Airbus A380-800",
+    "cabinLayoutName": "EK A380-800 Superjumbo",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A6-EPU",
+    "airlineIata": "EK",
+    "modelName": "Boeing 777-300ER",
+    "cabinLayoutName": "EK 777-300ER 4-Class",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A6-EPV",
+    "airlineIata": "EK",
+    "modelName": "Boeing 777-300ER",
+    "cabinLayoutName": "EK 777-300ER 4-Class",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A6-BLN",
+    "airlineIata": "EY",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "EY 787-9 Dreamliner",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A6-AEA",
+    "airlineIata": "EY",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "EY A321neo Regional",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A6-FMA",
+    "airlineIata": "FZ",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "FZ 737 MAX 8 Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A6-AOA",
+    "airlineIata": "G9",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "G9 A320neo Standard",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A7-ANA",
+    "airlineIata": "QR",
+    "modelName": "Airbus A350-1000",
+    "cabinLayoutName": "QR A350-1000 Qsuite",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A7-BHA",
+    "airlineIata": "QR",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "QR 787-9 Dreamliner",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "HZ-AR24",
+    "airlineIata": "SV",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "SV 787-9 Saudia",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A4O-MA",
+    "airlineIata": "WY",
+    "modelName": "Boeing 737 MAX 8",
+    "cabinLayoutName": "WY 737 MAX 8 Oman Air",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "A9C-NA",
+    "airlineIata": "GF",
+    "modelName": "Airbus A321neo",
+    "cabinLayoutName": "GF A321neo Falcon",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "9K-APF",
+    "airlineIata": "KU",
+    "modelName": "Airbus A330-300",
+    "cabinLayoutName": "KU A330-300 Kuwait",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "9V-SWZ",
+    "airlineIata": "SQ",
+    "modelName": "Boeing 777-300ER",
+    "cabinLayoutName": "SQ 777-300ER Suites",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "9V-SMF",
+    "airlineIata": "SQ",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "SQ A350-900 Long Haul",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "HS-THB",
+    "airlineIata": "TG",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "TG A350-900 Royal Silk",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "9M-MTK",
+    "airlineIata": "MH",
+    "modelName": "Airbus A330-300",
+    "cabinLayoutName": "MH A330-300 Malaysia",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "9M-AGA",
+    "airlineIata": "AK",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "AK A320neo AirAsia",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "B-LRG",
+    "airlineIata": "CX",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "CX A350-900 Cathay",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "JA891A",
+    "airlineIata": "NH",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "NH 787-9 ANA",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "JA878J",
+    "airlineIata": "JL",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "JL 787-9 JAL",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "HL8082",
+    "airlineIata": "KE",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "KE 787-9 Korean",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "VH-ZNA",
+    "airlineIata": "QF",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "QF 787-9 Qantas",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "G-STBA",
+    "airlineIata": "BA",
+    "modelName": "Boeing 777-300ER",
+    "cabinLayoutName": "BA 777-300ER Club Suite",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "G-ZBKA",
+    "airlineIata": "BA",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "BA 787-9 Dreamliner",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "G-VLUX",
+    "airlineIata": "VS",
+    "modelName": "Airbus A350-1000",
+    "cabinLayoutName": "VS A350-1000 Upper Class",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "D-AIXA",
+    "airlineIata": "LH",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "LH A350-900 Allegris",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "D-AINA",
+    "airlineIata": "LH",
+    "modelName": "Airbus A320neo",
+    "cabinLayoutName": "LH A320neo Euro",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "F-HTYA",
+    "airlineIata": "AF",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "AF A350-900 Air France",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "PH-BHA",
+    "airlineIata": "KL",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "KL 787-9 KLM",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "HB-JHA",
+    "airlineIata": "LX",
+    "modelName": "Airbus A330-300",
+    "cabinLayoutName": "LX A330-300 Swiss",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "TC-LLA",
+    "airlineIata": "TK",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "TK 787-9 Turkish",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "OH-LWA",
+    "airlineIata": "AY",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "AY A350-900 Finnair",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "N29971",
+    "airlineIata": "UA",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "UA 787-9 Polaris",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "N820AL",
+    "airlineIata": "AA",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "AA 787-9 Flagship",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "N501DN",
+    "airlineIata": "DL",
+    "modelName": "Airbus A350-900",
+    "cabinLayoutName": "DL A350-900 Delta One",
+    "status": "ACTIVE"
+  },
+  {
+    "tailNumber": "C-FNOE",
+    "airlineIata": "AC",
+    "modelName": "Boeing 787-9",
+    "cabinLayoutName": "AC 787-9 Signature",
+    "status": "ACTIVE"
+  }
+]

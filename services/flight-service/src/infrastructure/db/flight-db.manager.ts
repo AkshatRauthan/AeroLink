@@ -1,6 +1,8 @@
 import knex, { Knex } from 'knex';
 
-import { CustomError } from "@aerolink/shared"
+import { createHash } from 'crypto';
+import { CustomError } from "@aerolink/shared";
+import { runTransaction, runOnAllShards, runTransactionOnAllShards } from "@aerolink/shared/db";
 import { FlightShardPool } from './flight-shard.types';
 import { buildFlightKnexConfig, FLIGHT_READ_REPLICA_ENABLED, FLIGHT_SHARD_COUNT, flightShardConfigs } from './flight-shard.config';
 import { StatusCodes } from 'http-status-codes';
@@ -65,3 +67,23 @@ export const connectFlightDatabases = async (): Promise<void> => {
 export const closeFlightDatabaseConnections = async (): Promise<void> => {
     await Promise.all(pools.flatMap(({ primary, replica }) => [primary.destroy(), ...(replica ? [replica.destroy()] : [])]));
 };
+
+export const resolveShard = (flightId: string): number =>
+    createHash('md5').update(flightId).digest().readUInt32BE(0) % FLIGHT_SHARD_COUNT;
+
+export const resolveDatabase = (flightId: string, isRead = false): Knex => {
+    const shard = resolveShard(flightId);
+    return isRead ? getFlightReadPool(shard) : getFlightShardPool(shard).primary;
+};
+
+export const runFlightShardTransaction = <T>(
+    flightId: string,
+    work: (trx: Knex.Transaction) => Promise<T>,
+): Promise<T> => runTransaction(resolveDatabase(flightId, false), work);
+
+export const onAllFlightShards = <T>(fn: (db: Knex) => Promise<T>): Promise<T[]> =>
+    runOnAllShards(getAllFlightPrimaryPools(), fn);
+
+export const runFlightAllShardsTransaction = <T>(
+    work: (trx: Knex.Transaction) => Promise<T>,
+): Promise<T[]> => runTransactionOnAllShards(getAllFlightPrimaryPools(), work);

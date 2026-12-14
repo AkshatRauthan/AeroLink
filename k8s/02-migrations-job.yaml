@@ -1,0 +1,136 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: aerolink-db-migrate
+  namespace: aerolink
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate-auth
+          image: aerolink/auth-service:local
+          imagePullPolicy: IfNotPresent
+          command: ["pnpm", "--filter", "@aerolink/auth-service", "db::migration:run"]
+          env:
+            - name: AUTH_READ_REPLICA_ENABLED
+              value: "false"
+            - name: AUTH_SHARD_COUNT
+              value: "1"
+            - name: AUTH_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: AUTH_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: AUTH_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: AUTH_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: AUTH_SHARD0_DB_NAME
+              value: "aerolink_auth"
+            - name: AUTH_REDIS_HOST
+              value: "redis"
+            - name: AUTH_REDIS_PORT
+              value: "6379"
+            - name: JWT_ACCESS_SECRET
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: JWT_ACCESS_SECRET } }
+            - name: REFRESH_TOKEN_SECRET
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: REFRESH_TOKEN_SECRET } }
+        - name: migrate-flight
+          image: aerolink/flight-service:local
+          imagePullPolicy: IfNotPresent
+          command: ["pnpm", "--filter", "@aerolink/flight-service", "db::migration:run"]
+          env:
+            - name: FLIGHT_READ_REPLICA_ENABLED
+              value: "false"
+            - name: FLIGHT_SHARD_COUNT
+              value: "1"
+            - name: FLIGHT_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: FLIGHT_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: FLIGHT_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: FLIGHT_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: FLIGHT_SHARD0_DB_NAME
+              value: "aerolink_flight"
+            - name: FLIGHT_REDIS_HOST
+              value: "redis"
+            - name: FLIGHT_REDIS_PORT
+              value: "6379"
+        - name: migrate-booking
+          image: aerolink/booking-service:local
+          imagePullPolicy: IfNotPresent
+          command: ["pnpm", "--filter", "@aerolink/booking-service", "db:migrate"]
+          env:
+            - name: BOOKING_READ_REPLICA_ENABLED
+              value: "false"
+            - name: BOOKING_SHARD_COUNT
+              value: "2"
+            - name: BOOKING_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: BOOKING_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: BOOKING_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: BOOKING_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: BOOKING_SHARD0_DB_NAME
+              value: "aerolink_booking_shard0"
+            - name: BOOKING_SHARD1_PRIMARY_HOST
+              value: "mysql"
+            - name: BOOKING_SHARD1_PRIMARY_PORT
+              value: "3306"
+            - name: BOOKING_SHARD1_DB_NAME
+              value: "aerolink_booking_shard1"
+            - name: BOOKING_REDIS_HOST
+              value: "redis"
+            - name: BOOKING_REDIS_PORT
+              value: "6379"
+        - name: migrate-payment
+          image: aerolink/payment-service:local
+          imagePullPolicy: IfNotPresent
+          command: ["pnpm", "--filter", "@aerolink/payment-service", "db:migrate"]
+          env:
+            - name: PAYMENT_READ_REPLICA_ENABLED
+              value: "false"
+            - name: PAYMENT_SHARD_COUNT
+              value: "1"
+            - name: PAYMENT_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: PAYMENT_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: PAYMENT_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: PAYMENT_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: PAYMENT_SHARD0_DB_NAME
+              value: "aerolink_payment"
+            - name: PAYMENT_REDIS_HOST
+              value: "redis"
+            - name: PAYMENT_REDIS_PORT
+              value: "6379"
+        - name: migrate-notification
+          image: aerolink/notification-service:local
+          imagePullPolicy: IfNotPresent
+          command: ["pnpm", "--filter", "@aerolink/notification-service", "db:migrate"]
+          env:
+            - name: NOTIFICATION_READ_REPLICA_ENABLED
+              value: "false"
+            - name: NOTIFICATION_SHARD_COUNT
+              value: "1"
+            - name: NOTIFICATION_DB_USER
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_USER } }
+            - name: NOTIFICATION_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: aerolink-secrets, key: DB_PASSWORD } }
+            - name: NOTIFICATION_SHARD0_PRIMARY_HOST
+              value: "mysql"
+            - name: NOTIFICATION_SHARD0_PRIMARY_PORT
+              value: "3306"
+            - name: NOTIFICATION_SHARD0_DB_NAME
+              value: "aerolink_notification"
+            - name: NOTIFICATION_REDIS_HOST
+              value: "redis"
+            - name: NOTIFICATION_REDIS_PORT
+              value: "6379"

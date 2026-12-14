@@ -8,10 +8,18 @@
         "pnpm": ">=9.0.0"
     },
     "scripts": {
-        "dev:env:up": "docker compose -f docker-compose.dev.yaml up -d",
+       "dev:env:up": "docker compose -f docker-compose.dev.yaml up -d --build --remove-orphans",
         "dev:env:stop": "docker compose -f docker-compose.dev.yaml stop",
         "dev:env:start": "docker compose -f docker-compose.dev.yaml start",
-        "dev:env:delete": "docker compose -f docker-compose.dev.yaml down"
+        "dev:env:delete": "docker compose -f docker-compose.dev.yaml down -v",
+        "dev:start": "bash scripts/dev-all.sh start",
+        "dev:stop": "bash scripts/dev-all.sh stop",
+        "dev:status": "bash scripts/dev-all.sh status",
+        "dev:health": "bash scripts/dev-all.sh health",
+        "dev:frontend": "pnpm --filter @aerolink/frontend dev",
+        "dev:datagen-ui": "pnpm --filter @aerolink/data-gen-ui dev",
+        "build:all": "pnpm --filter @aerolink/shared build && pnpm --filter @aerolink/frontend build && pnpm --filter @aerolink/data-gen-ui build",
+        "test:e2e": "node scripts/e2e-smoke.mjs"
     },
     "devDependencies": {
         "@types/express": "4.17.21",

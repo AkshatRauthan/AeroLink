@@ -57,6 +57,7 @@ desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+.agents/
 *.suo
 *.ntvs*
 *.njsproj
@@ -92,3 +93,6 @@ test-results/
 .tmp/
 *.tgz
 *.tar.gz
+.hallmark
+# Local agent skills
+.agents/

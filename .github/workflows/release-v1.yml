@@ -1,0 +1,90 @@
+name: Release v1 Containers to GHCR
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-containers:
+    name: Build & Push ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: data-gen
+            dockerfile: data-gen/Dockerfile
+            build_args: ""
+          - name: gateway-service
+            dockerfile: services/gateway-service/Dockerfile
+            build_args: ""
+          - name: auth-service
+            dockerfile: services/auth-service/Dockerfile
+            build_args: ""
+          - name: flight-service
+            dockerfile: services/flight-service/Dockerfile
+            build_args: ""
+          - name: booking-service
+            dockerfile: services/booking-service/Dockerfile
+            build_args: ""
+          - name: payment-service
+            dockerfile: services/payment-service/Dockerfile
+            build_args: ""
+          - name: notification-service
+            dockerfile: services/notification-service/Dockerfile
+            build_args: ""
+          - name: frontend
+            dockerfile: frontend/Dockerfile
+            build_args: "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:7000/api/v1"
+          - name: data-gen-ui
+            dockerfile: data-gen-ui/Dockerfile
+            build_args: ""
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/aerolink-${{ matrix.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=ref,event=tag
+            type=raw,value=v1.0.0,enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=raw,value=latest
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ matrix.build_args }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

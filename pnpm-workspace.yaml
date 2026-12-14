@@ -1,3 +1,5 @@
 packages:
+  - 'frontend'
+  - 'data-gen-ui'
   - 'services/*'
   - 'shared'

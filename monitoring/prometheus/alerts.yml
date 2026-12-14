@@ -1,0 +1,47 @@
+groups:
+  - name: aerolink.rules
+    rules:
+      - alert: AeroLinkServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "AeroLink scrape target {{ $labels.job }} is down"
+          description: "{{ $labels.instance }} has been unreachable by Prometheus for more than 1 minute."
+
+      - alert: HighHTTP5xxErrorRate
+        expr: |
+          (
+            sum by (service) (rate(aerolink_http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum by (service) (rate(aerolink_http_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate on {{ $labels.service }}"
+          description: "Service {{ $labels.service }} exceeded 5% HTTP 5xx responses over the last 5 minutes."
+
+      - alert: HighHTTPLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service, le) (rate(aerolink_http_request_duration_seconds_bucket[5m]))
+          ) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High P95 HTTP latency on {{ $labels.service }}"
+          description: "Service {{ $labels.service }} P95 latency exceeded 1.0s over the last 5 minutes."
+
+      - alert: DataGenKafkaPublishErrors
+        expr: sum(rate(aerolink_datagen_kafka_events_total{status="error"}[5m])) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "data-gen Kafka publish errors detected"
+          description: "data-gen failed to produce one or more events to Kafka in the last 5 minutes."

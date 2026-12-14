@@ -20,36 +20,13 @@ backend work interesting:
 - scaling reads without letting stale data sell the same seat twice.
 
 The objective is to learn the trade-offs, implement the safety rails, and be
-able to explain *why* each decision exists. Production-grade aspirations,
+able to explain _why_ each decision exists. Production-grade aspirations,
 portfolio-project budget, and a healthy respect for distributed systems are all
 welcome here.
 
 ## The Project in One Picture
 
-```text
-                     ┌───────────────────────────┐
-                     │    Go Data-Gen Service    │
-                     │ (simulates airline feeds) │
-                     └──────────────┬────────────┘
-                                  Kafka
-                                    │
-                                    ▼
-Client ──REST──> API Gateway ──> Flight Service
-                    │                    │
-                    │                    ▼
-                    │              Flight projection
-                    │
-                    ├──────────────> Auth Service (gRPC)
-                    │
-                    └──────────────> Booking Service ──> Booking database
-                                                │
-                                                │ transactional outbox
-                                                ▼
-                                             RabbitMQ
-                                                │
-                                                ▼
-                                      Notification Service
-```
+![AeroLink System Architecture](docs/assets/aerolink-architecture.jpg)
 
 Payment Service fits into the Booking lifecycle as the project grows. It is
 shown in the repository because payments are where idempotency stops being a
@@ -57,29 +34,29 @@ nice word and starts being a personality trait.
 
 ## Architecture at a Glance
 
-| Area | Choice | Why it is interesting |
-|---|---|---|
-| Language | Node.js + TypeScript | Product-facing services stay quick to build and strongly typed. |
-| Synthetic provider | Go Data Generator | Simulates an external airline feed without coupling the project to a real API. |
-| External API | REST through API Gateway | A single edge for routing, authentication, CORS, and rate limiting. |
-| Internal auth | gRPC | Typed, low-latency service-to-service token validation. |
-| Flight-event stream | Kafka | Replayable, partitioned event stream for catalogue and price updates. |
-| Notification work | RabbitMQ | Durable task-queue semantics with retry and DLQ support. |
-| Relational data | MySQL + Knex | Explicit SQL, transactions, locks, and direct topology control. |
-| Cache | Redis | Read optimisation and rate-limit counters, never booking truth. |
-| Database ownership | Service-owned schemas/users | Stops "shared DB" from quietly becoming the real monolith. |
+| Area                | Choice                      | Why it is interesting                                                          |
+| ------------------- | --------------------------- | ------------------------------------------------------------------------------ |
+| Language            | Node.js + TypeScript        | Product-facing services stay quick to build and strongly typed.                |
+| Synthetic provider  | Go Data Generator           | Simulates an external airline feed without coupling the project to a real API. |
+| External API        | REST through API Gateway    | A single edge for routing, authentication, CORS, and rate limiting.            |
+| Internal auth       | gRPC                        | Typed, low-latency service-to-service token validation.                        |
+| Flight-event stream | Kafka                       | Replayable, partitioned event stream for catalogue and price updates.          |
+| Notification work   | RabbitMQ                    | Durable task-queue semantics with retry and DLQ support.                       |
+| Relational data     | MySQL + Knex                | Explicit SQL, transactions, locks, and direct topology control.                |
+| Cache               | Redis                       | Read optimisation and rate-limit counters, never booking truth.                |
+| Database ownership  | Service-owned schemas/users | Stops "shared DB" from quietly becoming the real monolith.                     |
 
 ## Services and Ownership
 
-| Service | Owns | Main job |
-|---|---|---|
-| API Gateway | Edge concerns | Routes requests and becomes the security/rate-limit boundary. |
-| Auth Service | Identity and sessions | Issues and validates JWTs. |
-| Flight Service | Flight catalogue/search projection | Consumes provider events and serves flight discovery. |
-| Booking Service | Seats, bookings, idempotency, outbox | Protects seat allocation and runs the booking lifecycle. |
-| Payment Service | Payment attempts/provider references | Handles idempotent payment processing when implemented. |
-| Notification Service | Notification preferences/delivery attempts | Sends asynchronous booking updates. |
-| Go Data Generator *(external)* | Synthetic provider behaviour | Publishes realistic and occasionally annoying flight events. |
+| Service                        | Owns                                       | Main job                                                      |
+| ------------------------------ | ------------------------------------------ | ------------------------------------------------------------- |
+| API Gateway                    | Edge concerns                              | Routes requests and becomes the security/rate-limit boundary. |
+| Auth Service                   | Identity and sessions                      | Issues and validates JWTs.                                    |
+| Flight Service                 | Flight catalogue/search projection         | Consumes provider events and serves flight discovery.         |
+| Booking Service                | Seats, bookings, idempotency, outbox       | Protects seat allocation and runs the booking lifecycle.      |
+| Payment Service                | Payment attempts/provider references       | Handles idempotent payment processing when implemented.       |
+| Notification Service           | Notification preferences/delivery attempts | Sends asynchronous booking updates.                           |
+| Go Data Generator _(external)_ | Synthetic provider behaviour               | Publishes realistic and occasionally annoying flight events.  |
 
 ## The Hard Problems This Project Is Built to Explore
 
@@ -89,11 +66,7 @@ Booking uses `flight_id` as its logical shard key. Every seat and booking for a
 flight resolves to the same Booking shard, allowing checkout to use one MySQL
 transaction and `SELECT ... FOR UPDATE` safely.
 
-```text
-flight_id ──hash──> booking_shard0 or booking_shard1
-                         │
-                         └── lock seat → create booking → write outbox event
-```
+![AeroLink Database & Outbox](docs/assets/database-sharding-outbox.jpg)
 
 The important rule: cache state and stale replica data never decide whether a
 seat can be sold. The authoritative Booking database does.
@@ -105,15 +78,7 @@ Booking creation eventually needs to write both a booking record and a
 the event if RabbitMQ is down at exactly the wrong moment—because of course it
 will be down at exactly the wrong moment.
 
-The intended solution is a **transactional outbox**:
-
-```text
-Booking transaction
-├── update seat / create booking
-└── insert booking_outbox event
-
-Outbox publisher ──> RabbitMQ ──> Notification consumer
-```
+The intended solution is a **transactional outbox** (illustrated in the diagram above): booking creation writes both the booking row and the `booking_outbox` row inside one shard transaction, and the outbox publisher relays it to RabbitMQ for `Notification Service`.
 
 ### Idempotency
 
@@ -173,19 +138,16 @@ Read the full explanation in [Database Architecture](docs/Database_Architecture.
 The Go generator is a fake airline provider today and can become an API
 ingestion adapter tomorrow:
 
-```text
-Today:  Go generator ──> Kafka ──> Flight Service
-Later:  Airline APIs ──> Go adapter ──> Kafka ──> Flight Service
-```
+![Go Data Generator & Event Flow](docs/assets/datagen-event-flow.jpg)
 
 Suggested profiles:
 
-| Mode | Suggested rate | Use |
-|---|---:|---|
-| `seed` | 500–2,000 flights over 1–2 minutes | Populate local projections. |
-| `normal` | 1–5 events/second | Routine price and schedule updates. |
-| `burst` | 50–100 events/second for 30–120 seconds | Consumer/backpressure testing. |
-| `chaos` | Variable with duplicates and delays | Idempotency and observability testing. |
+| Mode     |                          Suggested rate | Use                                    |
+| -------- | --------------------------------------: | -------------------------------------- |
+| `seed`   |      500–2,000 flights over 1–2 minutes | Populate local projections.            |
+| `normal` |                       1–5 events/second | Routine price and schedule updates.    |
+| `burst`  | 50–100 events/second for 30–120 seconds | Consumer/backpressure testing.         |
+| `chaos`  |     Variable with duplicates and delays | Idempotency and observability testing. |
 
 It may accept protected operational controls—mode, rate, seed, pause/resume,
 and injected delays/cancellations—but it must not accept booking requests or
@@ -250,12 +212,11 @@ that is normal here, not a hidden launch countdown.
 
 ## Documentation
 
-- [System Design](docs/AeroLink_System_Design.md) — broader service, messaging,
-  security, and deployment decisions.
-- [Database Architecture](docs/Database_Architecture.md) — ownership, logical
-  Booking shards, migrations, replicas, and operational rules.
-- [Data Generator Service](docs/Data_Generator_Service.md) — simulated airline
-  feed, Kafka contracts, traffic profiles, and chaos controls.
+- **[Backend Architecture, Services & APIs](docs/backend/README.md)** — service responsibilities, MySQL sharding, transactional outbox, Saga orchestration, Razorpay integration, and full API reference.
+- **[Data Generator (`data-gen`) & Event Streaming](docs/datagen/README.md)** — Go simulation engine, flexi pricing, rival traffic, PostgreSQL schema, Kafka contracts, and Admin API reference.
+- **[Frontends (`frontend` & `data-gen-ui`)](docs/frontend/README.md)** — Next.js 15 SSR booking app, Stitch airplane seat map, per-passenger checkout, 3D SSE radar globe, and HMAC Admin Mode.
+- **[Observability & Monitoring (`Prometheus + Grafana`)](docs/monitoring/README.md)** — Service `/metrics` exporters, alert rules (`alerts.yml`), and auto-provisioned Grafana dashboards.
+- **[Docker & Automated K3s Deployment](docs/k3s/README.md)** — multi-stage Dockerfiles, `docker-compose.yaml`, K3s manifests (`k8s/`), and `./scripts/k3s-deploy.sh`.
 
 ## Learning Roadmap
 

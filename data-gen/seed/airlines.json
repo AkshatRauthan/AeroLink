@@ -1,0 +1,261 @@
+[
+  {
+    "name": "Air India",
+    "icaoCode": "AIC",
+    "iataCode": "AI",
+    "countryCode": "IN",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "IndiGo",
+    "icaoCode": "IGO",
+    "iataCode": "6E",
+    "countryCode": "IN",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Air India Express",
+    "icaoCode": "AXB",
+    "iataCode": "IX",
+    "countryCode": "IN",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Akasa Air",
+    "icaoCode": "AKJ",
+    "iataCode": "QP",
+    "countryCode": "IN",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "SpiceJet",
+    "icaoCode": "SEJ",
+    "iataCode": "SG",
+    "countryCode": "IN",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Alliance Air",
+    "icaoCode": "LLR",
+    "iataCode": "9I",
+    "countryCode": "IN",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Star Air",
+    "icaoCode": "SDG",
+    "iataCode": "S5",
+    "countryCode": "IN",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Emirates",
+    "icaoCode": "UAE",
+    "iataCode": "EK",
+    "countryCode": "AE",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Etihad Airways",
+    "icaoCode": "ETD",
+    "iataCode": "EY",
+    "countryCode": "AE",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "flydubai",
+    "icaoCode": "FDB",
+    "iataCode": "FZ",
+    "countryCode": "AE",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Air Arabia",
+    "icaoCode": "ABY",
+    "iataCode": "G9",
+    "countryCode": "AE",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Qatar Airways",
+    "icaoCode": "QTR",
+    "iataCode": "QR",
+    "countryCode": "QA",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Saudia",
+    "icaoCode": "SVA",
+    "iataCode": "SV",
+    "countryCode": "SA",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Oman Air",
+    "icaoCode": "OMA",
+    "iataCode": "WY",
+    "countryCode": "OM",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Gulf Air",
+    "icaoCode": "GFA",
+    "iataCode": "GF",
+    "countryCode": "BH",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Kuwait Airways",
+    "icaoCode": "KAC",
+    "iataCode": "KU",
+    "countryCode": "KW",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Singapore Airlines",
+    "icaoCode": "SIA",
+    "iataCode": "SQ",
+    "countryCode": "SG",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Thai Airways",
+    "icaoCode": "THA",
+    "iataCode": "TG",
+    "countryCode": "TH",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Malaysia Airlines",
+    "icaoCode": "MAS",
+    "iataCode": "MH",
+    "countryCode": "MY",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "AirAsia",
+    "icaoCode": "AXM",
+    "iataCode": "AK",
+    "countryCode": "MY",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Cathay Pacific",
+    "icaoCode": "CPA",
+    "iataCode": "CX",
+    "countryCode": "HK",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "All Nippon Airways",
+    "icaoCode": "ANA",
+    "iataCode": "NH",
+    "countryCode": "JP",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Japan Airlines",
+    "icaoCode": "JAL",
+    "iataCode": "JL",
+    "countryCode": "JP",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Korean Air",
+    "icaoCode": "KAL",
+    "iataCode": "KE",
+    "countryCode": "KR",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Qantas",
+    "icaoCode": "QFA",
+    "iataCode": "QF",
+    "countryCode": "AU",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "British Airways",
+    "icaoCode": "BAW",
+    "iataCode": "BA",
+    "countryCode": "GB",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Virgin Atlantic",
+    "icaoCode": "VIR",
+    "iataCode": "VS",
+    "countryCode": "GB",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Lufthansa",
+    "icaoCode": "DLH",
+    "iataCode": "LH",
+    "countryCode": "DE",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Air France",
+    "icaoCode": "AFR",
+    "iataCode": "AF",
+    "countryCode": "FR",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "KLM Royal Dutch Airlines",
+    "icaoCode": "KLM",
+    "iataCode": "KL",
+    "countryCode": "NL",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Swiss International Air Lines",
+    "icaoCode": "SWR",
+    "iataCode": "LX",
+    "countryCode": "CH",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Turkish Airlines",
+    "icaoCode": "THY",
+    "iataCode": "TK",
+    "countryCode": "TR",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Finnair",
+    "icaoCode": "FIN",
+    "iataCode": "AY",
+    "countryCode": "FI",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "United Airlines",
+    "icaoCode": "UAL",
+    "iataCode": "UA",
+    "countryCode": "US",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "American Airlines",
+    "icaoCode": "AAL",
+    "iataCode": "AA",
+    "countryCode": "US",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Delta Air Lines",
+    "icaoCode": "DAL",
+    "iataCode": "DL",
+    "countryCode": "US",
+    "status": "ACTIVE"
+  },
+  {
+    "name": "Air Canada",
+    "icaoCode": "ACA",
+    "iataCode": "AC",
+    "countryCode": "CA",
+    "status": "ACTIVE"
+  }
+]
